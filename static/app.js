@@ -37,7 +37,7 @@
   var now = new Date();
   var state = {
     view: "cal",
-    mode: "month",
+    mode: "year",
     y: now.getFullYear(),
     m: now.getMonth() + 1,
     student: false,
@@ -239,23 +239,46 @@
   }
 
   function headerHTML() {
-    var vn = L.zonedParts(Date.now(), 7);
-    var t = today();
-    var note = (vn.day !== t.d || vn.month !== t.m)
-      ? '<div class="sub">Việt Nam ' + vn.day + "/" + vn.month + "</div>"
-      : '<div class="sub">Ngày dương · ngày âm</div>';
-    var student = state.view === "cal"
-      ? '<label class="switch' + (state.student ? " on" : "") + '" title="Student Calendar">' + ico("student") +
-        '<input type="checkbox" id="stu"' + (state.student ? " checked" : "") + ">Học</label>"
+    var sub;
+    if (state.view !== "cal") {
+      var vn = L.zonedParts(Date.now(), 7);
+      var lvn = lunOf(vn.year, vn.month, vn.day);
+      sub = "Việt Nam " + vn.day + "/" + vn.month + " · " + L.yearCanChi(lvn.year).text;
+    } else if (state.mode === "year") {
+      var tet = L.lunarToSolar(1, 1, state.y, 0);
+      sub = "Tết " + (tet ? tet.day + "/" + tet.month : "") + " · " + L.yearCanChi(state.y).text;
+    } else {
+      var lun1 = lunOf(state.y, state.m, 1);
+      var last = daysIn(state.y, state.m);
+      var lunN = lunOf(state.y, state.m, last);
+      var span = L.monthLabel(lun1.month, lun1.leap);
+      if (lunN.month !== lun1.month || lunN.year !== lun1.year) span += " – " + L.monthLabel(lunN.month, lunN.leap);
+      sub = span + " · " + L.yearCanChi(lun1.year).text;
+    }
+    var navLabel = state.mode === "year" ? String(state.y) : MONTHS[state.m] + " " + state.y;
+    var nav = state.view === "cal"
+      ? '<div class="nav"><button class="navbtn" data-act="prev" aria-label="Trước">' + ico("left") +
+        '</button><button class="navlabel" data-act="today" title="Về hôm nay">' + esc(navLabel) +
+        '</button><button class="navbtn" data-act="next" aria-label="Sau">' + ico("right") + "</button></div>"
       : "";
     var seg = state.view === "cal"
-      ? '<div class="seg"><button data-act="month" class="' + (state.mode === "month" ? "on" : "") + '">Tháng</button><button data-act="year" class="' + (state.mode === "year" ? "on" : "") + '">Năm</button></div>'
+      ? '<div class="seg"><button data-act="year" class="' + (state.mode === "year" ? "on" : "") + '">Năm</button><button data-act="month" class="' + (state.mode === "month" ? "on" : "") + '">Tháng</button></div>'
       : "";
-    return '<div class="lock"><div class="brand"><img src="' + url("apple-touch-icon.png") + '" alt="Lịch Việt"></div><div><div class="title">Lịch <em>Việt</em></div>' + note + '</div></div><div class="grow"></div>' + student + seg;
+    var student = state.view === "cal"
+      ? '<label class="switch' + (state.student ? " on" : "") + '" title="Student Calendar">' + ico("student") +
+        '<input type="checkbox" id="stu"' + (state.student ? " checked" : "") + '><span class="sw-txt">Học</span></label>'
+      : "";
+    return '<div class="bar' + (state.view === "cal" ? "" : " slim") + '"><div class="brand"><img src="' + url("apple-touch-icon.png") + '" alt="Lịch Việt"></div>' +
+      '<div class="who"><div class="title">Lịch <em>Việt</em></div><div class="sub">' + esc(sub) + "</div></div>" +
+      nav + seg + student + "</div>";
   }
   function onHeader(e) {
-    var act = e.target.getAttribute && e.target.getAttribute("data-act");
+    var el = e.target.closest ? e.target.closest("[data-act]") : null;
+    var act = el && el.getAttribute("data-act");
     if (act === "month" || act === "year") { state.mode = act; render(); }
+    else if (act === "prev") move(-1);
+    else if (act === "next") move(1);
+    else if (act === "today") { var t = today(); state.y = t.y; state.m = t.m; render(); }
   }
   function onHeaderChange(e) {
     if (e.target.id === "stu") {
@@ -268,15 +291,8 @@
 
   function monthHTML() {
     var y = state.y, m = state.m;
-    var lun1 = lunOf(y, m, 1);
     var last = daysIn(y, m);
-    var lunN = lunOf(y, m, last);
-    var span = L.monthLabel(lun1.month, lun1.leap);
-    if (lunN.month !== lun1.month || lunN.year !== lun1.year) span += " – " + L.monthLabel(lunN.month, lunN.leap);
-    span += " · " + L.yearCanChi(lun1.year).text;
-    var html = '<div class="wrap"><div class="month-head"><button class="iconbtn" data-act="prev" aria-label="Tháng trước">' + ico("left") + '</button><div class="grow"><h1>' +
-      MONTHS[m] + " " + y + "</h1><p>" + esc(span) + '</p></div><button class="iconbtn" data-act="today" aria-label="Hôm nay">' + ico("today") + '</button><button class="iconbtn" data-act="next" aria-label="Tháng sau">' + ico("right") + "</button></div>";
-    html += '<div class="wk">' + WK.map(function (w) { return "<span>" + w + "</span>"; }).join("") + "</div>";
+    var html = '<div class="wrap month"><div class="wk">' + WK.map(function (w) { return "<span>" + w + "</span>"; }).join("") + "</div>";
     if (state.student) {
       html += '<div class="sch-legend">' +
         '<span><i class="lg-closed"></i>Nghỉ</span>' +
@@ -349,12 +365,11 @@
 
   function yearHTML() {
     var y = state.y;
-    var tet = L.lunarToSolar(1, 1, y, 0);
-    var html = '<div class="wrap"><div class="year-head"><button class="iconbtn" data-act="prev" aria-label="Năm trước">' + ico("left") + '</button><div class="grow"><h1>' +
-      y + '</h1><p>Tết ' + (tet ? tet.day + "/" + tet.month : "") + " · " + esc(L.yearCanChi(y).text) +
-      '</p></div><button class="iconbtn" data-act="today" aria-label="Hôm nay">' + ico("today") + '</button><button class="iconbtn" data-act="next" aria-label="Năm sau">' + ico("right") + '</button></div><div class="year-grid">';
+    var now = new Date();
+    var html = '<div class="wrap year"><div class="year-grid">';
     for (var m = 1; m <= 12; m++) {
-      html += '<button class="mini card" data-month="' + m + '"><h3>' + MONTHS[m] + "</h3>";
+      var isNow = y === now.getFullYear() && m === now.getMonth() + 1;
+      html += '<button class="mini' + (isNow ? " now" : "") + '" data-month="' + m + '"><h3>' + MONTHS[m] + "</h3>";
       html += '<div class="wk">' + WK.map(function (w) { return "<span>" + w + "</span>"; }).join("") + "</div><div class=\"grid\">";
       var start = new Date(y, m - 1, 1).getDay();
       var last = daysIn(y, m);
@@ -363,7 +378,8 @@
         var d = i - start + 1;
         var lun = lunOf(y, m, d);
         var t = today();
-        var cls = "day" + (i % 7 === 0 ? " sun" : "") + (t.y === y && t.m === m && t.d === d ? " today" : "");
+        var cls = "day" + (i % 7 === 0 ? " sun" : "") + (t.y === y && t.m === m && t.d === d ? " today" : "") +
+          (lun.day === 1 ? " l1" : "");
         if (!lun.leap && lun.month === 1 && lun.day <= 3) cls += " tet";
         var sinfo = state.student ? S.lookup(iso(y, m, d)) : null;
         var sdot = "";
@@ -428,7 +444,7 @@
     if (e.target.id === "pq") { state.q = e.target.value; renderListOnly(); return; }
     if (e.target.id === "pdate") { state.prayerDate = e.target.value; render(); }
     if (e.target.name === "anchor" || e.target.name === "repeat") return;
-    if (e.target.id === "veil") {
+    if (e.target.id === "veilRange") {
       state.prefs.veil = +e.target.value;
       applyVeil();
       savePrefs();
@@ -1068,8 +1084,8 @@
       '<label class="fld">Đổi nền sau</label><select id="interval"><option value="30"' + sel(30) + '>30 giây</option><option value="45"' + sel(45) +
       '>45 giây</option><option value="60"' + sel(60) + '>1 phút</option><option value="300"' + sel(300) + '>5 phút</option><option value="900"' + sel(900) +
       '>15 phút</option></select><label class="fld">Che nền để dễ đọc · ' + state.prefs.veil +
-      '%</label><input id="veil" type="range" min="0" max="70" value="' + state.prefs.veil + '">' +
-      '<label class="fld">Thêm hình</label><input id="bgFile" type="file" accept="image/*"></section>' +
+      '%</label><input id="veilRange" type="range" min="0" max="70" value="' + state.prefs.veil + '">' +
+      '<label class="fld">Thêm hình</label><label class="filebtn">Chọn hình ảnh<input id="bgFile" type="file" accept="image/*"></label></section>' +
       '<section class="panel"><h2>iPhone / iPad</h2>' +
       '<p>Mở trang này, không cần máy nhà:</p><p><b>miphan888.github.io/calendar</b></p>' +
       '<p class="muted">Share → Add to Home Screen. Tên và sự kiện lưu trên từng máy.</p></section></div>';

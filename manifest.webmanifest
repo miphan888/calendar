@@ -3,6 +3,7 @@
   "short_name": "Lịch Việt",
   "start_url": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#f4efe6",
   "theme_color": "#8a5a16",
   "icons": [
