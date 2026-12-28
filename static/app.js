@@ -233,6 +233,7 @@
     main.onclick = onMain;
     main.onchange = onMainChange;
     mountPrint();
+    if (state.view === "convert") requestAnimationFrame(runConvert);
     if (state.view === "prayer" && state.prayerId) requestAnimationFrame(fitPreview);
     if (state.sheet) paintSheet();
   }
@@ -250,7 +251,7 @@
     var seg = state.view === "cal"
       ? '<div class="seg"><button data-act="month" class="' + (state.mode === "month" ? "on" : "") + '">Tháng</button><button data-act="year" class="' + (state.mode === "year" ? "on" : "") + '">Năm</button></div>'
       : "";
-    return '<div class="lock"><div class="brand"><img src="apple-touch-icon.png" alt=""></div><div><div class="title">Lịch <em>Việt</em></div>' + note + '</div></div><div class="grow"></div>' + student + seg;
+    return '<div class="lock"><div class="brand"><img src="' + url("apple-touch-icon.png") + '" alt="Lịch Việt"></div><div><div class="title">Lịch <em>Việt</em></div>' + note + '</div></div><div class="grow"></div>' + student + seg;
   }
   function onHeader(e) {
     var act = e.target.getAttribute && e.target.getAttribute("data-act");
@@ -622,62 +623,93 @@
     });
   }
 
+  var DOW = ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"];
+  var HOUR_SPAN = ["23–01", "01–03", "03–05", "05–07", "07–09", "09–11", "11–13", "13–15", "15–17", "17–19", "19–21", "21–23"];
   function convertHTML() {
     var t = today();
-    var off = localOffset();
     var n = new Date();
-    return '<div class="page"><section class="panel"><h2 class="sec">Đổi ngày</h2>' +
-      '<div class="seg" id="cmode"><button data-cmode="s2l" class="on">Dương → Âm</button><button data-cmode="l2s">Âm → Dương</button></div>' +
-      '<div id="cform">' + solarForm(t, n, off) + "</div>" +
-      '<button class="primary" style="margin-top:12px" data-act="convert">Đổi</button>' +
-      '<div id="cresult"></div>' +
-      '<p class="muted" style="margin-top:12px">Lịch âm tính theo giờ Việt Nam (UTC+7). Tết 2030 là 2/2 ở Việt Nam, 3/2 ở Hồng Kông.</p></section></div>';
+    return '<div class="page"><section class="panel conv">' +
+      '<div class="conv-head"><img src="' + url("apple-touch-icon.png") + '" alt=""><div><h2>Đổi ngày</h2><p class="muted">Theo nửa đêm giờ Việt Nam, chính xác tới giờ</p></div></div>' +
+      '<div class="seg conv-seg" id="cmode"><button data-cmode="s2l" class="on">Dương → Âm</button><button data-cmode="l2s">Âm → Dương</button></div>' +
+      '<div id="cform">' + solarForm(t, n, localOffset()) + '</div>' +
+      '<div id="cresult"></div></section></div>';
   }
   function solarForm(t, n, off) {
     return '<div class="row2"><div><label class="fld">Ngày dương</label><input id="cDate" type="date" value="' + iso(t.y, t.m, t.d) +
       '"></div><div><label class="fld">Giờ</label><input id="cTime" type="time" value="' + pad(n.getHours()) + ":" + pad(n.getMinutes()) +
-      '"></div></div><label class="fld">Múi giờ của ngày giờ vừa nhập</label><select id="cTz"><option value="' + off +
-      '">Máy này (UTC' + (off >= 0 ? "+" : "") + off + ')</option><option value="7">Việt Nam (UTC+7)</option><option value="-8">Pacific chuẩn (UTC−8)</option><option value="-7">Pacific mùa hè (UTC−7)</option></select>';
+      '"></div></div><label class="fld">Múi giờ đang nhập</label><select id="cTz"><option value="' + off +
+      '">Máy này · UTC' + (off >= 0 ? "+" : "") + off + '</option><option value="7">Việt Nam · UTC+7</option><option value="-8">Pacific mùa đông · UTC−8</option><option value="-7">Pacific mùa hè · UTC−7</option></select>';
   }
   function lunarForm() {
     var t = today();
     var lun = lunOf(t.y, t.m, t.d);
-    var leap = L.leapMonthOf(lun.year);
-    return '<div class="row3"><div><label class="fld">Ngày âm</label><input id="lDay" type="number" min="1" max="30" value="' + lun.day +
-      '"></div><div><label class="fld">Tháng</label><input id="lMonth" type="number" min="1" max="12" value="' + lun.month +
-      '"></div><div><label class="fld">Năm</label><input id="lYear" type="number" value="' + lun.year +
+    var months = L.MONTH_NAME.map(function (name, i) {
+      if (!i) return "";
+      return '<option value="' + i + '"' + (i === lun.month ? " selected" : "") + ">Tháng " + name + "</option>";
+    }).join("");
+    return '<div class="row3"><div><label class="fld">Ngày</label><input id="lDay" type="number" min="1" max="30" value="' + lun.day +
+      '"></div><div><label class="fld">Tháng</label><select id="lMonth">' + months +
+      '</select></div><div><label class="fld">Năm âm</label><input id="lYear" type="number" value="' + lun.year +
       '"></div></div><label class="check"><input id="lLeap" type="checkbox"' + (lun.leap ? " checked" : "") +
-      ">Tháng nhuận" + (leap ? " · năm này có tháng " + leap + " nhuận" : " · năm này không nhuận") + "</label>" +
-      '<label class="fld">Giờ tại Việt Nam</label><input id="lTime" type="time" value="08:00">';
+      '>Tháng nhuận <span id="leapHint"></span></label>' +
+      '<label class="fld">Giờ tại Việt Nam</label><input id="lTime" type="time" value="' + pad(new Date().getHours()) + ":" + pad(new Date().getMinutes()) + '">';
+  }
+  function hourStrip(dayChi, current) {
+    var good = {};
+    L.hoangDao(dayChi).forEach(function (h) { good[h.chi] = 1; });
+    return '<div class="hours">' + L.CHI.map(function (name, i) {
+      var cls = "hour" + (good[i] ? " good" : "") + (i === current ? " now" : "");
+      return '<div class="' + cls + '"><b>' + name + "</b><span>" + HOUR_SPAN[i] + "</span></div>";
+    }).join("") + "</div>";
+  }
+  function canTiles(inst) {
+    return '<div class="cans">' +
+      '<div><span>Năm</span><b>' + esc(inst.yearCanChi.text) + "</b></div>" +
+      '<div><span>Tháng</span><b>' + esc(inst.monthCanChi.text) + "</b></div>" +
+      '<div><span>Ngày</span><b>' + esc(inst.dayCanChi.text) + "</b></div>" +
+      '<div><span>Giờ</span><b>' + esc(inst.hourCanChi.text) + "</b></div></div>";
+  }
+  function plaque(kicker, phrase, line, inst, note) {
+    var tiet = inst.tiet && inst.tiet.starts ? '<p class="tiet">Tiết ' + esc(inst.tiet.name) + " bắt đầu trong ngày này</p>" : "";
+    return '<article class="plaque"><p class="plaque-k">' + kicker + '</p><h3>' + esc(phrase) + '</h3><p class="plaque-line">' +
+      line + '</p>' + canTiles(inst) + hourStrip(inst.dayCanChi.chi, inst.hourCanChi.chi) + tiet +
+      '<p class="plaque-note">' + note + '</p></article>';
   }
   function runConvert() {
-    var mode = document.querySelector("#cmode .on");
-    mode = mode ? mode.getAttribute("data-cmode") : "s2l";
+    var modeBtn = document.querySelector("#cmode .on");
+    var mode = modeBtn ? modeBtn.getAttribute("data-cmode") : "s2l";
     var box = document.getElementById("cresult");
+    if (!box) return;
     if (mode === "l2s") {
-      var got = L.lunarInstantToSolar(+document.getElementById("lDay").value, +document.getElementById("lMonth").value, +document.getElementById("lYear").value, document.getElementById("lLeap").checked, 8, 0);
+      var dayEl = document.getElementById("lDay");
+      if (!dayEl) return;
+      var ly = +document.getElementById("lYear").value;
+      var leapMonth = L.leapMonthOf(ly);
+      var hint = document.getElementById("leapHint");
+      if (hint) hint.textContent = leapMonth ? "· năm này có tháng " + L.MONTH_NAME[leapMonth] + " nhuận" : "· năm này không nhuận";
       var tm = (document.getElementById("lTime").value || "08:00").split(":");
-      got = L.lunarInstantToSolar(+document.getElementById("lDay").value, +document.getElementById("lMonth").value, +document.getElementById("lYear").value, document.getElementById("lLeap").checked, +tm[0], +tm[1]);
-      if (!got) { box.innerHTML = '<div class="result">Năm này không có tháng nhuận đó.</div>'; return; }
+      var got = L.lunarInstantToSolar(+dayEl.value, +document.getElementById("lMonth").value, ly, document.getElementById("lLeap").checked, +tm[0], +tm[1]);
+      if (!got) {
+        box.innerHTML = '<article class="plaque"><p class="plaque-k">Không đổi được</p><h3>Năm này không có tháng nhuận đó</h3></article>';
+        return;
+      }
       var local = L.zonedParts(got.utc, localOffset());
-      box.innerHTML = '<div class="result"><strong>' + got.solar.day + "/" + got.solar.month + "/" + got.solar.year +
-        '</strong><p>Giờ Việt Nam ' + pad(+tm[0]) + ":" + pad(+tm[1]) + " · tại máy " +
-        local.day + "/" + local.month + "/" + local.year + " " + pad(local.hh) + ":" + pad(local.mm) +
-        "</p><p>" + esc(got.phrase) + "</p><p>Ngày " + esc(got.dayCanChi.text) + " · giờ " + esc(got.hourCanChi.text) +
-        (got.hourCanChi ? " (" + got.hourCanChi.range + ")" : "") + "</p></div>";
+      var solarDate = new Date(got.solar.year, got.solar.month - 1, got.solar.day);
+      var line = DOW[solarDate.getDay()] + ", " + got.solar.day + " tháng " + got.solar.month + " năm " + got.solar.year;
+      box.innerHTML = plaque("Dương lịch", line, "Giờ Việt Nam " + pad(+tm[0]) + ":" + pad(+tm[1]) + " · tại máy " +
+        pad(local.hh) + ":" + pad(local.mm) + " ngày " + local.day + "/" + local.month + "/" + local.year, got,
+        "Ngày âm đổi sang dương theo lịch Việt Nam, múi giờ UTC+7.");
       return;
     }
-    var ds = document.getElementById("cDate").value.split("-");
+    var dateEl = document.getElementById("cDate");
+    if (!dateEl || !dateEl.value) return;
+    var ds = dateEl.value.split("-");
     var ts = (document.getElementById("cTime").value || "12:00").split(":");
     var inst = L.instantToLunar(+ds[0], +ds[1], +ds[2], +ts[0], +ts[1], +document.getElementById("cTz").value);
-    var hd = L.hoangDao(inst.dayCanChi.chi).map(function (h) { return h.text; }).join(", ");
-    box.innerHTML = '<div class="result"><strong>' + esc(inst.phrase) + "</strong><p>Tại Việt Nam: " +
-      inst.ict.day + "/" + inst.ict.month + "/" + inst.ict.year + " " + pad(inst.ict.hh) + ":" + pad(inst.ict.mm) +
-      "</p><p>Năm " + esc(inst.yearCanChi.text) + " · tháng " + esc(inst.monthCanChi.text) + " · ngày " + esc(inst.dayCanChi.text) +
-      "</p><p>Giờ " + esc(inst.hourCanChi.text) + " (" + inst.hourCanChi.range + ") · " + (inst.hoang ? "hoàng đạo" : "hắc đạo") +
-      "</p><p class=\"muted\">Giờ hoàng đạo trong ngày: " + esc(hd) + "</p>" +
-      (inst.tiet.starts ? "<p>Tiết " + esc(inst.tiet.name) + " bắt đầu trong ngày này tại Việt Nam.</p>" : "") +
-      "</div>";
+    var mark = inst.hoang ? "Hoàng đạo" : "Hắc đạo";
+    box.innerHTML = plaque("Âm lịch · " + mark, inst.phrase,
+      "Tại Việt Nam: " + inst.ict.day + " tháng " + inst.ict.month + " năm " + inst.ict.year + ", " + pad(inst.ict.hh) + ":" + pad(inst.ict.mm),
+      inst, "Giờ đang chọn thuộc " + inst.hourCanChi.text + " (" + inst.hourCanChi.range + "). Ngày âm tính theo nửa đêm Việt Nam.");
   }
 
   function prayerHTML() {
@@ -1133,6 +1165,13 @@
       var t = today();
       form.innerHTML = solarForm(t, new Date(), localOffset());
     }
+    runConvert();
+  });
+  document.addEventListener("input", function (e) {
+    if (e.target.closest && e.target.closest("#cform")) runConvert();
+  });
+  document.addEventListener("change", function (e) {
+    if (e.target.closest && e.target.closest("#cform")) runConvert();
   });
 
   window.__lich = { state: state, Lunar: L, School: S, openDay: openDay };
