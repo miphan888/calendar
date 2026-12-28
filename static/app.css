@@ -504,7 +504,7 @@ textarea { min-height: 88px; resize: vertical; }
 .pitem b { display: block; font-size: 15px; }
 .pitem span { color: var(--muted); font-size: 12px; }
 
-.conv { max-width: 840px; margin: 0 auto; padding: 18px 20px 20px; }
+.conv { max-width: 480px; margin: 0 auto; padding: 18px 20px 20px; }
 .conv-top h2 {
   margin: 0; font-family: Palatino, "Times New Roman", serif;
   font-size: 27px; font-weight: 600; letter-spacing: -.02em;
@@ -524,9 +524,9 @@ textarea { min-height: 88px; resize: vertical; }
 }
 .conv-wlabels { margin-top: 8px; }
 .conv-wlabels span, .conv-wcol {
-  flex: 1 1 0; min-width: 0; max-width: 170px;
+  flex: 1 1 0; min-width: 0; max-width: 140px;
 }
-.conv-wlabels span.year, .conv-wcol.year { max-width: 210px; }
+.conv-wlabels span.year, .conv-wcol.year { max-width: 170px; }
 .conv-wlabels span {
   text-align: center; font-size: 9px; font-weight: 750; letter-spacing: .14em;
   text-transform: uppercase; color: #9a7a4a;
@@ -735,6 +735,83 @@ textarea { min-height: 88px; resize: vertical; }
   .mini .n { font-size: 8px; }
   .mini .day.today .n { width: 12px; height: 12px; font-size: 7px; }
 }
+/* Desktop: the whole app is shown exactly as the phone layout inside a centred device frame.
+   The class is set by the head script and kept in sync on resize (tablets stay full screen). */
+html.deskframe #app {
+  top: 18px; bottom: 18px; left: 50%; right: auto;
+  width: 430px; height: auto;
+  transform: translateX(-50%);
+  border-radius: 34px;
+  box-shadow: 0 36px 90px rgba(28, 16, 6, .42), 0 0 0 1px rgba(60, 36, 16, .14);
+}
+html.deskframe #top { padding: 6px 10px 6px; }
+html.deskframe #main { margin: 0; padding: 6px 12px 10px; }
+html.deskframe #tab { margin: 0; border-radius: 0; }
+html.deskframe .bar:not(.slim) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 7px;
+  align-items: center;
+}
+html.deskframe .bar-right { display: contents; }
+html.deskframe .bar-left { grid-column: 1; grid-row: 1; }
+html.deskframe .bar-right .switch { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; }
+html.deskframe .nav { grid-column: 1; grid-row: 2; justify-self: start; margin: 0; }
+html.deskframe .bar-right .seg { grid-column: 2; grid-row: 2; justify-self: end; margin: 0; }
+html.deskframe .sw-txt { display: none; }
+html.deskframe .switch { padding: 0 7px; }
+html.deskframe .navlabel { font-size: 13px; }
+html.deskframe .page { padding: 12px 14px 0; }
+html.deskframe .year-grid {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+html.deskframe .mini h3 { font-size: 14px; }
+html.deskframe .mini .n { font-size: 10px; }
+html.deskframe .mini .day.today .n { width: 15px; height: 15px; font-size: 9px; }
+html.deskframe .mini .wk { font-size: 7.5px; }
+html.deskframe .mini .l { display: none; }
+html.deskframe .mini .day.l1::after { display: block; }
+html.deskframe .grid { gap: 4px; padding: 4px 10px 8px; }
+html.deskframe .sch { font-size: 8px; padding: 1px 5px; }
+html.deskframe .sch.min { width: 17px; height: 17px; font-size: 9px; }
+html.deskframe .row2,
+html.deskframe .row3,
+html.deskframe .stack { grid-template-columns: minmax(0, 1fr); }
+html.deskframe .actions { grid-template-columns: 1fr 1fr; }
+html.deskframe .bgrid { grid-template-columns: 1fr 1fr; }
+html.deskframe #sheet {
+  top: 18px; bottom: 18px; left: 50%; right: auto; width: 430px;
+  transform: translateX(-50%);
+  align-items: flex-end;
+}
+html.deskframe #sheet .sheet {
+  width: 100%;
+  margin: auto 0 0;
+  border-radius: 20px 20px 34px 34px;
+}
+html.deskframe .conv { padding: 10px 16px 12px; }
+html.deskframe .conv-top h2 { font-size: 20px; }
+html.deskframe .conv-solar-head { margin-top: 6px; }
+html.deskframe .conv-wlabels { margin-top: 4px; }
+html.deskframe .conv-wheels { --wi: 36px; --wh: 150px; }
+html.deskframe .conv-wheel .wi { font-size: 16px; }
+html.deskframe .conv-wheel .wi.on { font-size: 24px; }
+html.deskframe .conv-wcol.year .wi { font-size: 13px; }
+html.deskframe .conv-wcol.year .wi.on { font-size: 21px; }
+html.deskframe .conv-divider { margin: 8px 0 7px; }
+html.deskframe .conv-lunar { padding: 8px 12px 8px; }
+html.deskframe .conv-big { font-size: 20px; }
+html.deskframe .conv-cans b { font-size: 13px; }
+html.deskframe .conv-note { margin-top: 6px; font-size: 9px; }
+html.deskframe #main,
+html.deskframe .page,
+html.deskframe #sheet .sheet { scrollbar-width: none; -ms-overflow-style: none; }
+html.deskframe #main::-webkit-scrollbar,
+html.deskframe .page::-webkit-scrollbar,
+html.deskframe #sheet .sheet::-webkit-scrollbar { display: none; }
+
 @media (display-mode: standalone) {
   #tab { margin: 0; border-radius: 0; }
 }

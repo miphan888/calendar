@@ -1297,6 +1297,17 @@
     });
   });
 
+  function applyDeskFrame() {
+    var ua = navigator.userAgent;
+    var tablet = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var on = window.innerWidth >= 900 && !tablet;
+    var was = document.documentElement.classList.contains("deskframe");
+    document.documentElement.classList.toggle("deskframe", on);
+    if (was !== on && state.view === "convert") requestAnimationFrame(initConv);
+  }
+  applyDeskFrame();
+  window.addEventListener("resize", applyDeskFrame);
+
   window.__lich = { state: state, Lunar: L, School: S, openDay: openDay };
   document.getElementById("bgA").style.opacity = "1";
   document.getElementById("bgB").style.opacity = "0";
