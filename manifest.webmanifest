@@ -1,0 +1,11 @@
+{
+  "name": "Lịch Việt",
+  "short_name": "Lịch Việt",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4efe6",
+  "theme_color": "#6b2a22",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}
