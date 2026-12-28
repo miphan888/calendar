@@ -609,7 +609,7 @@
       '<label class="check"><input id="evLeap" type="checkbox"' + (ev && ev.leap ? " checked" : "") + ">Tháng nhuận</label>" +
       '<div class="seg"><button type="button" data-repeat="yearly" class="' + (!ev || ev.repeat === "yearly" ? "on" : "") +
       '">Hằng năm</button><button type="button" data-repeat="once" class="' + (ev && ev.repeat === "once" ? "on" : "") + '">Một lần</button></div>' +
-      '<label class="fld">Hình nhỏ</label><input id="evImg" type="file" accept="image/*">' +
+      '<label class="fld">Hình nhỏ</label><label class="filebtn icononly" aria-label="Chọn hình nhỏ" title="Chọn hình nhỏ">' + ico("image") + '<input id="evImg" type="file" accept="image/*"></label>' +
       '<div class="actions"><button class="primary icononly" id="evSave" aria-label="Lưu" title="Lưu">' + ico("check") + '</button>' +
       (ev ? '<button class="ghost icononly" id="evDel" aria-label="Xóa" title="Xóa">' + ico("trash") + '</button>' : "") +
       '<button class="ghost icononly" id="evCancel" aria-label="Đóng" title="Đóng">' + ico("close") + '</button></div></div>';
