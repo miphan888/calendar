@@ -196,7 +196,7 @@
   function finishBoot() {
     if (!state.profile.children) state.profile.children = [];
     if (!state.prefs.bgOn.length) state.prefs.bgOn = SHIPPED.map(function (b) { return b.id; });
-    if (state.prefs.veil == null || state.prefs.veil === 32) state.prefs.veil = 12;
+    if (state.prefs.veil == null || state.prefs.veil === 32 || state.prefs.veil === 12) state.prefs.veil = 0;
     state.student = !!state.prefs.student;
     applyVeil();
     measureBgs().then(function () { armBg(true); });
@@ -250,7 +250,7 @@
     var seg = state.view === "cal"
       ? '<div class="seg"><button data-act="month" class="' + (state.mode === "month" ? "on" : "") + '">Tháng</button><button data-act="year" class="' + (state.mode === "year" ? "on" : "") + '">Năm</button></div>'
       : "";
-    return '<div class="brand"><img src="apple-touch-icon.png" alt=""></div><div class="grow"><div class="title">Lịch <em>Việt</em></div>' + note + '</div>' + student + seg;
+    return '<div class="lock"><div class="brand"><img src="apple-touch-icon.png" alt=""></div><div><div class="title">Lịch <em>Việt</em></div>' + note + '</div></div><div class="grow"></div>' + student + seg;
   }
   function onHeader(e) {
     var act = e.target.getAttribute && e.target.getAttribute("data-act");
