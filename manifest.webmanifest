@@ -1,6 +1,6 @@
 {
-  "name": "Lịch Việt Nam",
-  "short_name": "Lịch Việt Nam",
+  "name": "My Calendar",
+  "short_name": "My Calendar",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",

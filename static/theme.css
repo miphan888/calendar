@@ -5,6 +5,8 @@
    ===================================================================== */
 
 :root {
+  --serif: "Baskerville", "Hoefler Text", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: "Avenir Next", "Avenir", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
   --ink: #f3ead9;
   --muted: rgba(243, 234, 217, .62);
   --lunar: #d9b66c;
@@ -22,7 +24,7 @@
 }
 
 html, body { background: #0e140f; }
-body { color: var(--ink); }
+body { color: var(--ink); font-family: var(--sans); }
 .bg { background-color: #0e140f; }
 
 /* painting + dark vignette; the painting must stay visible in the middle */
@@ -42,20 +44,21 @@ body { color: var(--ink); }
 .topbar { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .logo {
   width: 38px; height: 38px; flex: none; border-radius: 12px; overflow: hidden;
-  border: 1px solid rgba(217, 182, 108, .42);
+  border: 0;
   background: #1a221a;
   box-shadow: 0 4px 14px rgba(0, 0, 0, .38), inset 0 0 0 1px rgba(255, 255, 255, .05);
 }
 .logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .brandtitle {
-  font-family: Palatino, "Iowan Old Style", "Times New Roman", serif;
+  font-family: var(--serif);
   font-size: 18px; font-weight: 700; letter-spacing: .15em;
   color: var(--cream); text-shadow: 0 2px 10px rgba(0, 0, 0, .45);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .brandtitle.long { font-size: 15.5px; letter-spacing: .11em; }
+.topacts { margin-left: auto; display: flex; align-items: center; gap: 6px; }
 .hocbtn {
-  margin-left: auto; width: 36px; height: 36px; flex: none; border-radius: 50%;
+  margin-left: 0; width: 36px; height: 36px; flex: none; border-radius: 50%;
   display: grid; place-items: center; border: 1px solid var(--line);
   background: rgba(24, 34, 26, .55); color: rgba(243, 234, 217, .62);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
@@ -68,13 +71,13 @@ body { color: var(--ink); }
 
 /* ------------------------------------------------------------------ nav */
 #tab {
-  margin: 0 14px calc(8px + var(--safe-b));
-  padding: 5px 7px;
+  margin: 0; width: 100%;
+  padding: 5px 7px calc(5px + var(--safe-b));
   display: grid; grid-template-columns: repeat(5, 1fr);
-  background: var(--panel-2); border: 1px solid var(--line); border-radius: 20px;
+  background: var(--panel-2); border: 0; border-top: 1px solid var(--line); border-radius: 0;
   -webkit-backdrop-filter: blur(20px) saturate(1.15);
   backdrop-filter: blur(20px) saturate(1.15);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .05);
+  box-shadow: 0 -10px 34px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .05);
 }
 .tabbtn {
   height: 48px; border-radius: 14px;
@@ -101,7 +104,7 @@ body { color: var(--ink); }
 .titlenav:hover { color: var(--gold); border-color: rgba(217, 182, 108, .28); }
 .titletext {
   border: 0; background: none; padding: 4px 0; text-align: center;
-  font-family: Palatino, "Iowan Old Style", "Times New Roman", serif;
+  font-family: var(--serif);
   font-size: 19px; font-weight: 700; letter-spacing: .14em; color: var(--cream);
   text-shadow: 0 2px 12px rgba(0, 0, 0, .5); white-space: nowrap;
 }
@@ -111,11 +114,11 @@ body { color: var(--ink); }
 }
 .month-title .mtt { min-width: 0; padding-left: 2px; }
 .month-title .mtt b {
-  display: block; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  display: block; font-family: var(--sans);
   font-size: 15px; font-weight: 700; letter-spacing: .09em; color: var(--cream);
 }
 .month-title .mtt span {
-  display: block; margin-top: 2px; font-family: Palatino, "Iowan Old Style", serif;
+  display: block; margin-top: 2px; font-family: var(--serif);
   font-style: italic; font-size: 12px; color: rgba(243, 234, 217, .66);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
@@ -123,17 +126,17 @@ body { color: var(--ink); }
 .month-title .back { background: rgba(24, 34, 26, .45); }
 .subpage-title { margin: 12px 0 12px; }
 .subpage-title h2 {
-  margin: 0; font-family: Palatino, "Iowan Old Style", serif; font-size: 19px;
+  margin: 0; font-family: var(--serif); font-size: 19px;
   font-weight: 700; letter-spacing: .16em; color: var(--cream);
 }
 .conv-title {
   margin: 18px 0 24px; text-align: center; color: var(--cream);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--sans);
   font-size: 16px; font-weight: 700; letter-spacing: .14em;
 }
 .day-title {
   margin: 4px 0 12px; text-align: center; color: var(--cream);
-  font-family: Palatino, "Iowan Old Style", serif; font-size: 16px;
+  font-family: var(--serif); font-size: 16px;
   text-shadow: 0 2px 10px rgba(0, 0, 0, .45);
 }
 
@@ -148,7 +151,7 @@ body { color: var(--ink); }
   box-shadow: 0 10px 24px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .05);
 }
 .mini h3 {
-  margin: 0 0 3px; font-family: Palatino, "Iowan Old Style", serif;
+  margin: 0 0 3px; font-family: var(--serif);
   font-size: 14px; font-weight: 600; letter-spacing: .02em; color: var(--cream);
 }
 .mini .wk { color: rgba(243, 234, 217, .46); font-size: 7px; }
@@ -162,8 +165,11 @@ body { color: var(--ink); }
 .mini .day.l1::after { background: var(--gold); }
 .mini .l { color: var(--gold); }
 .mini .dots i.lunar { background: var(--gold); }
-.mini .day.sch-closed, .mini .day.sch-summer, .mini .day.sch-prep,
-.mini .day.sch-inservice, .mini .day.sch-min { background: rgba(217, 182, 108, .13); }
+.mini .day { position: relative; }
+.mini .day.sch-off { background: rgba(209, 84, 74, .22); }
+.mini .day.sch-min { background: rgba(230, 180, 90, .22); }
+.mini .day .bdot { position: absolute; left: 50%; bottom: 1px; margin-left: -1.5px; width: 3px; height: 3px; border-radius: 50%; background: #96b182; }
+.mini .day.l1::after { left: auto; right: 2px; bottom: auto; top: 1px; background: var(--gold); }
 .mini.now {
   border-color: rgba(217, 182, 108, .55);
   background: rgba(43, 58, 45, .70);
@@ -192,6 +198,10 @@ body { color: var(--ink); }
 .day .l { color: var(--gold); }
 .day.sun .n { color: #e3736a; }
 .day.out { visibility: hidden; }
+.day.bcrew { background: rgba(120, 150, 100, .16); }
+.day.sch-off { background: rgba(209, 84, 74, .20); }
+.day.sch-min { background: rgba(230, 180, 90, .20); }
+.day.sch-off::before, .day.sch-min::before { display: none; }
 .day.today { background: rgba(217, 182, 108, .12); }
 .day.today .n { background: var(--gold); color: #1c241c; border-radius: 50%; }
 .day.today .l { color: var(--gold); }
@@ -216,7 +226,7 @@ body { color: var(--ink); }
 .day.sch-summer { background: rgba(111, 143, 88, .14); }
 .day.sch-prep { background: rgba(185, 106, 69, .13); }
 .day.sch-inservice { background: rgba(74, 114, 160, .13); }
-.day.sch-min { background: rgba(209, 84, 74, .10); }
+.day.sch-min { background: rgba(230, 180, 90, .20); }
 .sch-legend { color: rgba(243, 234, 217, .6); }
 .sch-legend .lg-closed { background: #c69a45; }
 .sch-legend .lg-summer { background: #6f8f58; }
@@ -225,6 +235,9 @@ body { color: var(--ink); }
 .sch-legend .lg-min { background: var(--red); }
 
 /* ------------------------------------------------------------------ day */
+.date-row { align-items: stretch; }
+.date-row input[type="date"] { height: 46px; padding: 0 12px; }
+.date-row .ghost { height: 46px; min-width: 46px; padding: 0 12px; }
 .day-page { padding-top: 2px; }
 .day-extra {
   display: flex; flex-direction: column; gap: 10px; padding: 14px;
@@ -245,12 +258,12 @@ body { color: var(--ink); }
 }
 .day-big { display: flex; align-items: baseline; gap: 10px; }
 .day-big .dnum {
-  font-family: Palatino, "Iowan Old Style", serif; font-size: 52px; font-weight: 700;
+  font-family: var(--serif); font-size: 52px; font-weight: 700;
   line-height: .9; letter-spacing: -.02em; color: var(--gold);
 }
 .day-big .dsep { font-size: 26px; color: rgba(243, 234, 217, .4); }
 .day-big .dmonth {
-  font-family: Palatino, "Iowan Old Style", serif; font-size: 21px;
+  font-family: var(--serif); font-size: 21px;
   font-weight: 600; line-height: 1.05; color: var(--cream);
 }
 .day-pill {
@@ -269,7 +282,7 @@ body { color: var(--ink); }
 }
 .day-info { margin-top: 12px; font-size: 12px; color: rgba(243, 234, 217, .70); }
 .day-foot {
-  margin-top: 16px; text-align: center; font-family: Palatino, "Iowan Old Style", serif;
+  margin-top: 16px; text-align: center; font-family: var(--serif);
   font-style: italic; font-size: 14px; color: var(--gold);
 }
 .day-note { margin-top: 8px; text-align: center; font-size: 10px; color: rgba(243, 234, 217, .45); }
@@ -395,7 +408,7 @@ body { color: var(--ink); }
   box-shadow: 0 16px 40px rgba(0, 0, 0, .30), inset 0 1px 0 rgba(255, 255, 255, .04);
 }
 .panel h2, h2.sec {
-  font-family: Palatino, "Iowan Old Style", serif; font-weight: 600;
+  font-family: var(--serif); font-weight: 600;
   color: var(--cream); letter-spacing: .02em;
 }
 .panel p, .muted { color: var(--muted); }
@@ -451,7 +464,7 @@ input[type="range"]::-webkit-slider-thumb { background: var(--gold); }
   background: #1b241c; color: var(--cream); border: 1px solid var(--line);
   box-shadow: 0 -20px 60px rgba(0, 0, 0, .55);
 }
-.sheet h2 { color: var(--cream); font-family: Palatino, "Iowan Old Style", serif; }
+.sheet h2 { color: var(--cream); font-family: var(--serif); }
 .grab { background: rgba(243, 234, 217, .25); }
 .x { background: rgba(255, 255, 255, .07); border-color: var(--line); color: var(--cream); }
 
@@ -459,8 +472,7 @@ input[type="range"]::-webkit-slider-thumb { background: var(--gold); }
 html.deskframe #top { padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 3px; }
 html.deskframe #main { padding: 4px 12px 8px; }
 html.deskframe #tab {
-  margin: 0 12px calc(10px + env(safe-area-inset-bottom, 0px));
-  border-radius: 18px;
+  margin: 0; width: 100%; border-radius: 0;
 }
 html.deskframe .topbar { min-height: 40px; }
 html.deskframe .logo { width: 34px; height: 34px; border-radius: 11px; }
@@ -518,7 +530,7 @@ html.deskframe #sheet .sheet {
   .conv-value { font-size: 15px; }
   .prayer-card { padding: 14px; }
   .prayer-excerpt { font-size: 12.5px; }
-  #tab { margin: 0 12px calc(8px + var(--safe-b)); }
+  #tab { margin: 0; }
   .tabbtn { height: 46px; }
 }
 
@@ -533,5 +545,39 @@ html.deskframe #sheet .sheet {
 
 /* standalone PWA: keep the floating nav, add the home-indicator room */
 @media (display-mode: standalone) {
-  #tab { margin: 0 14px calc(8px + env(safe-area-inset-bottom, 0px)); border-radius: 20px; }
+  #tab { margin: 0; border-radius: 0; padding-bottom: calc(5px + env(safe-area-inset-bottom, 0px)); }
 }
+
+
+/* refined reading type */
+.read h3, .a4 h2 { font-family: var(--serif); }
+.read .read-body, .a4 .pr-body { font-family: var(--serif); }
+
+
+/* icon-only actions (the dock keeps its labels) */
+.icononly { width: 44px; height: 44px; padding: 0 !important; border-radius: 50%; display: grid; place-items: center; }
+.icononly .ico { width: 19px; height: 19px; margin: 0; }
+.actions .icononly { width: 100%; height: 46px; border-radius: 12px; }
+.conv-btn { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border-radius: 50%; margin: 4px auto 18px; background: var(--gold); color: #1a221a; border-color: transparent; box-shadow: 0 8px 20px rgba(0, 0, 0, .28); }
+.conv-btn .ico { width: 20px; height: 20px; flex: none; }
+.conv-btn .ico { stroke: #1a221a; color: #1a221a; }
+.conv-btn .ico { width: 20px; height: 20px; }
+.prayer-more { width: 40px; height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+.prayer-more .ico { width: 18px; height: 18px; }
+.filebtn.icononly { width: 44px; height: 44px; border-radius: 50%; padding: 0; display: grid; place-items: center; }
+.filebtn.icononly .ico { width: 19px; height: 19px; }
+
+/* day detail: design card + a small icon-only add + optional extras */
+.day-card { padding: 24px 20px 22px; }
+.day-pill { margin-top: 14px; }
+.day-line { margin-top: 12px; }
+.day-canchi { margin-top: 9px; }
+.day-hours { margin-top: 16px; }
+.day-info { margin-top: 14px; }
+.day-foot { margin-top: 18px; }
+.day-title { position: relative; display: flex; align-items: center; justify-content: center; }
+.day-addicon { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); background: rgba(255, 255, 255, .05); color: var(--cream); }
+.day-addicon .ico { width: 16px; height: 16px; }
+.day-schoolchip { padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 650; }
+.day-schoolchip.off { background: rgba(209, 84, 74, .20); color: #f2c4be; border: 1px solid rgba(209, 84, 74, .35); }
+.day-schoolchip.early { background: rgba(230, 180, 90, .18); color: #f0d7a4; border: 1px solid rgba(230, 180, 90, .35); }
