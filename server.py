@@ -1,9 +1,8 @@
-# Household calendar. No login. One folder, one port, LAN only.
-# Bind 0.0.0.0 so an iPhone on the same Wi-Fi can open it.
+# Household calendar. Localhost only. Do not bind 0.0.0.0.
+# Phone use is the public GitHub Pages site, not this machine.
 import json
 import os
 import re
-import socket
 import threading
 import time
 import uuid
@@ -51,17 +50,6 @@ def write_json(name, obj):
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(obj, f, ensure_ascii=False, indent=2)
     os.replace(tmp, path)
-
-
-def lan_ip():
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    try:
-        s.connect(("8.8.8.8", 80))
-        return s.getsockname()[0]
-    except OSError:
-        return ""
-    finally:
-        s.close()
 
 
 def safe_name(name):
@@ -129,11 +117,10 @@ class App(BaseHTTPRequestHandler):
             self.send(200, json.dumps({"ok": True, "app": "lich-viet"}), "application/json")
             return
         if path == "/api/info":
-            ip = lan_ip()
             self.send(200, json.dumps({
                 "port": PORT,
-                "lan": "http://%s:%s" % (ip, PORT) if ip else "",
                 "local": "http://127.0.0.1:%s" % PORT,
+                "pages": "https://miphan888.github.io/calendar/",
             }), "application/json")
             return
         if path == "/api/events":
@@ -465,11 +452,8 @@ def paragraph(text, half, bold=False, center=False, after=80):
 
 
 def main():
-    server = ThreadingHTTPServer(("0.0.0.0", PORT), App)
-    ip = lan_ip()
+    server = ThreadingHTTPServer(("127.0.0.1", PORT), App)
     print("Lich Viet  http://127.0.0.1:%s" % PORT)
-    if ip:
-        print("iPhone     http://%s:%s" % (ip, PORT))
     server.serve_forever()
 
 

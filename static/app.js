@@ -1018,8 +1018,8 @@
       '%</label><input id="veil" type="range" min="0" max="70" value="' + state.prefs.veil + '">' +
       '<label class="fld">Thêm hình</label><input id="bgFile" type="file" accept="image/*"></section>' +
       '<section class="panel"><h2>iPhone / iPad</h2>' +
-      (state.info.lan ? '<p>Cùng Wi-Fi, mở Safari:</p><p><b>' + esc(state.info.lan) + '</b></p>' : '<p>Sự kiện và tên gia đình nằm trên máy này.</p>') +
-      '<p class="muted">Share → Add to Home Screen.</p></section></div>';
+      '<p>Mở trang này, không cần máy nhà:</p><p><b>miphan888.github.io/calendar</b></p>' +
+      '<p class="muted">Share → Add to Home Screen. Tên và sự kiện lưu trên từng máy.</p></section></div>';
   }
   function sel(n) { return state.prefs.interval === n ? " selected" : ""; }
   function saveProfile() {
