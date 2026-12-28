@@ -68,14 +68,18 @@ button { cursor: pointer; }
   -webkit-backdrop-filter: blur(18px) saturate(1.35);
 }
 .brand {
-  width: 34px; height: 34px; border-radius: 10px; flex: none;
-  color: #fff; background: var(--red);
-  display: grid; place-items: center;
-  box-shadow: 0 6px 16px rgba(163, 32, 44, .28);
+  width: 44px; height: 44px; border-radius: 13px; flex: none;
+  overflow: hidden; background: #1c3a36;
+  box-shadow: 0 4px 14px rgba(40, 24, 8, .22);
 }
-.brand .ico { width: 18px; height: 18px; stroke: #fff; }
-.title { font-weight: 650; font-size: 16px; letter-spacing: -.02em; }
-.sub { color: var(--muted); font-size: 12px; margin-top: 1px; }
+.brand img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.title {
+  font-family: Palatino, "Iowan Old Style", "Times New Roman", serif;
+  font-weight: 600; font-size: 20px; letter-spacing: .01em; line-height: 1;
+  color: #2c1c10;
+}
+.title em { font-style: italic; color: #8a5a16; font-weight: 600; }
+.sub { color: #6d5340; font-size: 11px; margin-top: 3px; letter-spacing: .04em; }
 .grow { flex: 1; min-width: 0; }
 .iconbtn, .seg button, .tabbtn, .primary, .ghost { border: 0; background: transparent; }
 .iconbtn {

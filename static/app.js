@@ -241,7 +241,8 @@
     var vn = L.zonedParts(Date.now(), 7);
     var t = today();
     var note = (vn.day !== t.d || vn.month !== t.m)
-      ? '<div class="sub">Ở Việt Nam đang là ' + vn.day + "/" + vn.month + "</div>" : "";
+      ? '<div class="sub">Việt Nam ' + vn.day + "/" + vn.month + "</div>"
+      : '<div class="sub">Ngày dương · ngày âm</div>';
     var student = state.view === "cal"
       ? '<label class="switch' + (state.student ? " on" : "") + '" title="Student Calendar">' + ico("student") +
         '<input type="checkbox" id="stu"' + (state.student ? " checked" : "") + ">Học</label>"
@@ -249,7 +250,7 @@
     var seg = state.view === "cal"
       ? '<div class="seg"><button data-act="month" class="' + (state.mode === "month" ? "on" : "") + '">Tháng</button><button data-act="year" class="' + (state.mode === "year" ? "on" : "") + '">Năm</button></div>'
       : "";
-    return '<div class="brand">' + ico("cal") + '</div><div class="grow"><div class="title">Lịch Việt</div>' + note + '</div>' + student + seg;
+    return '<div class="brand"><img src="apple-touch-icon.png" alt=""></div><div class="grow"><div class="title">Lịch <em>Việt</em></div>' + note + '</div>' + student + seg;
   }
   function onHeader(e) {
     var act = e.target.getAttribute && e.target.getAttribute("data-act");

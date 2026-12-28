@@ -122,7 +122,7 @@ class App(BaseHTTPRequestHandler):
         if path == "/manifest.webmanifest":
             self.send_file(os.path.join(ROOT, "manifest.webmanifest"))
             return
-        if path in ("/icon-180.png", "/favicon.png"):
+        if path in ("/icon-180.png", "/icon-192.png", "/icon-512.png", "/favicon.png", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"):
             self.send_file(os.path.join(ROOT, path.lstrip("/")))
             return
         if path == "/api/health":
