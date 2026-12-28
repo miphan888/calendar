@@ -277,6 +277,14 @@
     var html = '<div class="wrap"><div class="month-head"><button class="iconbtn" data-act="prev" aria-label="Tháng trước">' + ico("left") + '</button><div class="grow"><h1>' +
       MONTHS[m] + " " + y + "</h1><p>" + esc(span) + '</p></div><button class="iconbtn" data-act="today" aria-label="Hôm nay">' + ico("today") + '</button><button class="iconbtn" data-act="next" aria-label="Tháng sau">' + ico("right") + "</button></div>";
     html += '<div class="wk">' + WK.map(function (w) { return "<span>" + w + "</span>"; }).join("") + "</div>";
+    if (state.student) {
+      html += '<div class="sch-legend">' +
+        '<span><i class="lg-closed"></i>Nghỉ</span>' +
+        '<span><i class="lg-summer"></i>Hè</span>' +
+        '<span><i class="lg-prep"></i>Prep</span>' +
+        '<span><i class="lg-insvc"></i>Học vụ</span>' +
+        '<span><i class="lg-min"></i>Tan sớm</span></div>';
+    }
     html += '<div class="grid">';
     var start = new Date(y, m - 1, 1).getDay();
     var prevN = daysIn(shift(y, m, -1).y, shift(y, m, -1).m);
@@ -319,15 +327,24 @@
     var sch = "";
     if (state.student) {
       var info = S.lookup(iso(y, m, d));
-      if (info && info.chip) sch = '<span class="sch">' + esc(info.chip) + "</span>";
-      if (info && info.off) cls += " off";
+      if (info && info.kind === "min") {
+        cls += " sch-min";
+        sch = '<span class="sch min">' + esc(info.code || "M") + "</span>";
+      } else if (info && info.off) {
+        cls += " sch-off sch-" + info.kind;
+        sch = '<span class="sch ' + info.kind + '">' + esc(info.chip || "") + "</span>";
+      } else if (info && info.chip) {
+        cls += " sch-day";
+        sch = '<span class="sch school">' + esc(info.chip) + "</span>";
+      }
     }
     var thumb = "";
     var withImg = ev.filter(function (e) { return e.image; })[0];
     if (withImg && !out) thumb = '<img class="thumb-dot" alt="" src="' + esc(evImg(withImg)) + '">';
+    var dotRow = sch ? "" : '<div class="dots">' + dots + "</div>";
     return '<button class="' + cls + '" data-date="' + iso(y, m, d) + '"><div class="n">' + d +
       '</div><div class="l' + (lun.day === 1 || lun.day === 15 ? " one" : "") + '">' + lunarTxt +
-      '</div><div class="dots">' + dots + "</div>" + sch + thumb + "</button>";
+      "</div>" + dotRow + sch + thumb + "</button>";
   }
 
   function yearHTML() {
@@ -348,9 +365,13 @@
         var t = today();
         var cls = "day" + (i % 7 === 0 ? " sun" : "") + (t.y === y && t.m === m && t.d === d ? " today" : "");
         if (!lun.leap && lun.month === 1 && lun.day <= 3) cls += " tet";
+        var sinfo = state.student ? S.lookup(iso(y, m, d)) : null;
+        var sdot = "";
+        if (sinfo && sinfo.kind === "min") { cls += " sch-min"; sdot = '<i class="smin"></i>'; }
+        else if (sinfo && sinfo.off) { cls += " sch-off sch-" + sinfo.kind; sdot = '<i class="soff"></i>'; }
         var mark = holsOf(y, m, d, lun).length || eventsOn(y, m, d, lun).length;
         html += '<div class="' + cls + '"><div class="n">' + d + '</div><div class="l">' + (lun.day === 1 ? "1/" + lun.month : lun.day) +
-          '</div><div class="dots">' + (mark ? '<i class="lunar"></i>' : "") + "</div></div>";
+          '</div><div class="dots">' + sdot + (mark ? '<i class="lunar"></i>' : "") + "</div></div>";
       }
       html += "</div></button>";
     }
