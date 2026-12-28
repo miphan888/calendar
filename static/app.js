@@ -232,6 +232,7 @@
     else main.innerHTML = settingsHTML();
     main.onclick = onMain;
     main.onchange = onMainChange;
+    mountPrint();
     if (state.view === "prayer" && state.prayerId) requestAnimationFrame(fitPreview);
     if (state.sheet) paintSheet();
   }
@@ -624,12 +625,12 @@
     var t = today();
     var off = localOffset();
     var n = new Date();
-    return '<div class="card wrap pad"><h2 class="sec">Đổi ngày</h2>' +
+    return '<div class="page"><section class="panel"><h2 class="sec">Đổi ngày</h2>' +
       '<div class="seg" id="cmode"><button data-cmode="s2l" class="on">Dương → Âm</button><button data-cmode="l2s">Âm → Dương</button></div>' +
       '<div id="cform">' + solarForm(t, n, off) + "</div>" +
       '<button class="primary" style="margin-top:12px" data-act="convert">Đổi</button>' +
       '<div id="cresult"></div>' +
-      '<p class="muted" style="margin-top:12px">Lịch âm tính theo giờ Việt Nam (UTC+7), thuật toán thiên văn dùng cho lịch bloc. Tết 2030 là 2/2 ở Việt Nam, 3/2 ở Hồng Kông — lệch một giờ quanh nửa đêm.</p></div>';
+      '<p class="muted" style="margin-top:12px">Lịch âm tính theo giờ Việt Nam (UTC+7). Tết 2030 là 2/2 ở Việt Nam, 3/2 ở Hồng Kông.</p></section></div>';
   }
   function solarForm(t, n, off) {
     return '<div class="row2"><div><label class="fld">Ngày dương</label><input id="cDate" type="date" value="' + iso(t.y, t.m, t.d) +
@@ -680,19 +681,19 @@
 
   function prayerHTML() {
     if (!state.prayerId) {
-      return '<div class="card wrap pad"><h2 class="sec">Văn khấn</h2><input id="pq" type="search" placeholder="Tìm giao thừa, táo quân, vu lan…" value="' +
-        esc(state.q) + '"><div id="plist" class="plist" style="margin-top:10px">' + prayerList() + "</div></div>";
+      return '<div class="page"><section class="panel"><h2 class="sec">Văn khấn</h2><input id="pq" type="search" placeholder="Tìm giao thừa, táo quân, vu lan…" value="' +
+        esc(state.q) + '"><div id="plist" class="plist" style="margin-top:10px">' + prayerList() + "</div></section></div>";
     }
     var item = V.items.filter(function (it) { return it.id === state.prayerId; })[0];
     var filled = filledPrayer();
-    return '<div class="wrap pad no-print"><button class="ghost" data-act="back-prayer">' + ico("left") + ' Danh sách</button><h2 class="sec" style="margin-top:8px">' +
-      esc(item.title) + '</h2><label class="fld">Ngày làm lễ</label><div class="row2"><input id="pdate" type="date" value="' +
+    return '<div class="page"><section class="panel">' +
+      '<div class="toolbar"><button class="iconbtn" data-act="back-prayer" aria-label="Danh sách">' + ico("left") + '</button><h2>' + esc(item.title) + '</h2></div>' +
+      '<label class="fld">Ngày làm lễ</label><div class="date-row"><input id="pdate" type="date" value="' +
       state.prayerDate + '"><button class="ghost" data-act="use-today">Hôm nay</button></div>' +
-      (filled.missing ? '<p class="muted">Chưa có tên. Vào Cài đặt để điền, bài khấn sẽ thay chỗ trống.</p>' : "") +
-      '<div class="actions"><button class="primary" data-act="export-pdf">' + ico("pdf") + ' PDF</button><button class="ghost" data-act="export-docx">' + ico("doc") + ' Word</button><button class="ghost" data-act="export-img">' + ico("image") + ' Ảnh</button><button class="ghost" data-act="export-print">' + ico("print") + " In</button></div></div>" +
-      '<div class="a4wrap" id="a4wrap"><article class="a4" id="a4page"><div class="rule"></div><p class="kicker">VĂN KHẤN</p><h2>' +
-      esc(item.title) + '</h2><p class="when">' + esc(filled.whenLine) + '</p><div class="pr-body" id="prBody">' +
-      esc(filled.text) + '</div><div class="sign"><span>' + esc(filled.place) + "</span><b>Tín chủ</b><span>" + esc(filled.names) + "</span></div></article></div>";
+      (filled.missing ? '<p class="muted">Chưa có tên. Vào Cài đặt để điền.</p>' : "") +
+      '<div class="actions"><button class="primary" data-act="export-pdf">' + ico("pdf") + ' PDF</button><button class="ghost" data-act="export-docx">' + ico("doc") + ' Word</button><button class="ghost" data-act="export-img">' + ico("image") + ' Ảnh</button><button class="ghost" data-act="export-print">' + ico("print") + ' In</button></div></section>' +
+      '<article class="read"><p class="kicker">VĂN KHẤN</p><h3>' + esc(item.title) + '</h3><p class="when">' + esc(filled.whenLine) +
+      '</p><div class="read-body">' + esc(filled.text) + '</div><div class="sign"><span>' + esc(filled.place) + '</span><b>Tín chủ</b><span>' + esc(filled.names) + '</span></div></article></div>';
   }
   function prayerList() {
     return V.search(state.q).map(function (it) {
@@ -717,14 +718,27 @@
     filled.item = item;
     return filled;
   }
+  function a4Markup(filled) {
+    return '<article class="a4" id="a4page"><div class="rule"></div><p class="kicker">VĂN KHẤN</p><h2>' +
+      esc(filled.item.title) + '</h2><p class="when">' + esc(filled.whenLine) + '</p><div class="pr-body" id="prBody">' +
+      esc(filled.text) + '</div><div class="sign"><span>' + esc(filled.place) + '</span><b>Tín chủ</b><span>' + esc(filled.names) + '</span></div></article>';
+  }
+  function mountPrint() {
+    var root = document.getElementById("printRoot");
+    if (!root) return;
+    if (state.view === "prayer" && state.prayerId) {
+      document.body.classList.add("has-print");
+      root.innerHTML = a4Markup(filledPrayer());
+    } else {
+      document.body.classList.remove("has-print");
+      root.innerHTML = "";
+    }
+  }
   function fitPreview() {
-    var wrap = document.getElementById("a4wrap");
     var page = document.getElementById("a4page");
     var body = document.getElementById("prBody");
-    if (!wrap || !page || !body) return;
-    var s = wrap.clientWidth / page.offsetWidth;
-    page.style.transform = "scale(" + s + ")";
-    var size = 15;
+    if (!page || !body) return;
+    var size = 13.5;
     body.style.fontSize = size + "pt";
     var guard = 0;
     while (body.scrollHeight > body.clientHeight + 1 && size > 8 && guard++ < 40) {
@@ -966,7 +980,7 @@
 
   function eventsHTML() {
     var rows = state.events.slice().sort(function (a, b) { return (a.month - b.month) || (a.day - b.day); });
-    var html = '<div class="wrap pad"><h2 class="sec">Sự kiện</h2><button class="primary" data-act="add-event">' + ico("plus") + ' Thêm sự kiện</button><div style="margin-top:8px">';
+    var html = '<div class="page"><section class="panel"><h2 class="sec">Sự kiện</h2><button class="primary" data-act="add-event">' + ico("plus") + ' Thêm sự kiện</button><div style="margin-top:8px">';
     if (!rows.length) html += '<p class="muted">Chưa có sự kiện. Giỗ, sinh nhật, ngày riêng — dương lịch hoặc âm lịch, hằng năm.</p>';
     rows.forEach(function (ev) {
       var when = (ev.anchor === "lunar" ? "Âm " : "") + ev.day + "/" + ev.month + (ev.leap ? " nhuận" : "") + (ev.repeat === "yearly" ? " · hằng năm" : " · " + (ev.year || ""));
@@ -974,37 +988,37 @@
         '<div class="grow"><b>' + esc(ev.title) + '</b><div class="muted">' + esc(when) + (ev.note ? " · " + esc(ev.note) : "") +
         '</div></div><button class="ghost" data-act="edit-event" data-id="' + ev.id + '">Sửa</button></div>';
     });
-    return html + "</div></div>";
+    return html + "</div></section></div>";
   }
 
   function settingsHTML() {
     var p = state.profile;
     var kids = (p.children || []).map(function (k, i) {
-      return '<div class="row2"><input data-kid="' + i + '" value="' + esc(k) + '"><button class="ghost rm" data-act="rm-kid" data-i="' + i + '">×</button></div>';
+      return '<div class="kid"><input data-kid="' + i + '" value="' + esc(k) + '" aria-label="Tên con"><button class="iconbtn" data-act="rm-kid" data-i="' + i + '" aria-label="Xóa">' + ico("close") + "</button></div>";
     }).join("");
     var bgs = state.backgrounds.map(function (b) {
       var on = state.prefs.bgOn.indexOf(b.id) >= 0;
       return '<button class="bcell' + (on ? " on" : "") + '" data-act="toggle-bg" data-bg="' + esc(b.id) + '"><img alt="" src="' +
         esc(bgUrl(b.id)) + '"><i>' + (on ? "✓" : "") + "</i></button>";
     }).join("");
-    return '<div class="card wrap pad"><h2 class="sec">Gia đình</h2><p class="muted">Tên này được điền vào mọi bài văn khấn. iPhone và iPad dùng chung.</p>' +
+    return '<div class="page"><section class="panel"><h2>Gia đình</h2><p class="muted">Tên này được điền vào mọi bài văn khấn.</p>' +
       '<div class="row2"><div><label class="fld">Tên chồng</label><input data-field="husband" value="' + esc(p.husband) + '"></div>' +
       '<div><label class="fld">Tên vợ</label><input data-field="wife" value="' + esc(p.wife) + '"></div></div>' +
-      '<label class="fld">Các con</label><div class="kids">' + kids + '</div><button class="ghost" data-act="add-kid" style="margin-top:6px">Thêm con</button>' +
+      '<label class="fld">Các con</label><div class="kids">' + kids + '</div><button class="ghost" data-act="add-kid" style="margin-top:8px">' + ico("plus") + ' Thêm con</button>' +
       '<label class="fld">Địa chỉ đang ở</label><input data-field="address" value="' + esc(p.address) + '">' +
       '<label class="fld">Quê</label><input data-field="hometown" value="' + esc(p.hometown) + '">' +
       '<div class="row2"><div><label class="fld">Họ nội</label><input data-field="hoNoi" value="' + esc(p.hoNoi) + '"></div>' +
       '<div><label class="fld">Họ ngoại</label><input data-field="hoNgoai" value="' + esc(p.hoNgoai) + '"></div></div>' +
-      '<button class="primary" style="margin-top:12px" data-act="save-profile">Lưu gia đình</button></div>' +
-      '<div class="card wrap pad" style="margin-top:10px"><h2 class="sec">Hình nền</h2><div class="bgrid">' + bgs + "</div>" +
+      '<button class="primary" data-act="save-profile">Lưu gia đình</button></section>' +
+      '<section class="panel"><h2>Hình nền</h2><div class="bgrid">' + bgs + "</div>" +
       '<label class="fld">Đổi nền sau</label><select id="interval"><option value="30"' + sel(30) + '>30 giây</option><option value="45"' + sel(45) +
       '>45 giây</option><option value="60"' + sel(60) + '>1 phút</option><option value="300"' + sel(300) + '>5 phút</option><option value="900"' + sel(900) +
       '>15 phút</option></select><label class="fld">Che nền để dễ đọc · ' + state.prefs.veil +
       '%</label><input id="veil" type="range" min="0" max="70" value="' + state.prefs.veil + '">' +
-      '<label class="fld">Thêm hình</label><input id="bgFile" type="file" accept="image/*"></div>' +
-      '<div class="card wrap pad" style="margin-top:10px"><h2 class="sec">Trên iPhone / iPad</h2>' +
-      (state.info.lan ? '<p>Cùng Wi-Fi, mở Safari:</p><p><b>' + esc(state.info.lan) + '</b></p>' : '<p>Đang mở không qua máy nhà. Sự kiện và tên gia đình nằm trên máy này.</p>') +
-      '<p class="muted">Safari → Share → Add to Home Screen. Nền đã chọn đổi ngẫu nhiên: ảnh dọc cho điện thoại, ảnh ngang khi iPad nằm.</p></div>';
+      '<label class="fld">Thêm hình</label><input id="bgFile" type="file" accept="image/*"></section>' +
+      '<section class="panel"><h2>iPhone / iPad</h2>' +
+      (state.info.lan ? '<p>Cùng Wi-Fi, mở Safari:</p><p><b>' + esc(state.info.lan) + '</b></p>' : '<p>Sự kiện và tên gia đình nằm trên máy này.</p>') +
+      '<p class="muted">Share → Add to Home Screen.</p></section></div>';
   }
   function sel(n) { return state.prefs.interval === n ? " selected" : ""; }
   function saveProfile() {
