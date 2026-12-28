@@ -268,9 +268,10 @@
       ? '<label class="switch' + (state.student ? " on" : "") + '" title="Student Calendar">' + ico("student") +
         '<input type="checkbox" id="stu"' + (state.student ? " checked" : "") + '><span class="sw-txt">Học</span></label>'
       : "";
-    return '<div class="bar' + (state.view === "cal" ? "" : " slim") + '"><div class="brand"><img src="' + url("apple-touch-icon.png") + '" alt="Lịch Việt"></div>' +
-      '<div class="who"><div class="title">Lịch <em>Việt</em></div><div class="sub">' + esc(sub) + "</div></div>" +
-      nav + seg + student + "</div>";
+    return '<div class="bar' + (state.view === "cal" ? "" : " slim") + '">' +
+      '<div class="bar-left"><div class="brand"><img src="' + url("apple-touch-icon.png") + '" alt="Lịch Việt"></div>' +
+      '<div class="who"><div class="title">Lịch <em>Việt</em></div><div class="sub">' + esc(sub) + "</div></div></div>" +
+      nav + '<div class="bar-right">' + seg + student + "</div></div>";
   }
   function onHeader(e) {
     var el = e.target.closest ? e.target.closest("[data-act]") : null;
@@ -366,14 +367,17 @@
   function yearHTML() {
     var y = state.y;
     var now = new Date();
+    var tallCard = window.matchMedia && window.matchMedia("(min-width: 700px) and (min-height: 700px)").matches;
     var html = '<div class="wrap year"><div class="year-grid">';
     for (var m = 1; m <= 12; m++) {
       var isNow = y === now.getFullYear() && m === now.getMonth() + 1;
       html += '<button class="mini' + (isNow ? " now" : "") + '" data-month="' + m + '"><h3>' + MONTHS[m] + "</h3>";
-      html += '<div class="wk">' + WK.map(function (w) { return "<span>" + w + "</span>"; }).join("") + "</div><div class=\"grid\">";
       var start = new Date(y, m - 1, 1).getDay();
       var last = daysIn(y, m);
-      for (var i = 0; i < 42; i++) {
+      var weeks = tallCard ? 6 : Math.ceil((start + last) / 7);
+      html += '<div class="wk">' + WK.map(function (w) { return "<span>" + w + "</span>"; }).join("") +
+        '</div><div class="grid"' + (weeks !== 6 ? ' style="grid-template-rows:repeat(' + weeks + ',minmax(0,1fr))"' : "") + ">";
+      for (var i = 0; i < weeks * 7; i++) {
         if (i < start || i >= start + last) { html += '<div class="day"></div>'; continue; }
         var d = i - start + 1;
         var lun = lunOf(y, m, d);
