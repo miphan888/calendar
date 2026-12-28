@@ -8,12 +8,31 @@
   var MONTHS = ["", "Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6", "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"];
   var WK = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
   var TABS = [
-    ["cal", "Lịch", "▦"],
-    ["convert", "Đổi ngày", "⇄"],
-    ["prayer", "Văn khấn", "文"],
-    ["events", "Sự kiện", "＋"],
-    ["settings", "Cài đặt", "⚙"]
+    ["cal", "Lịch", "cal"],
+    ["convert", "Đổi ngày", "swap"],
+    ["prayer", "Văn khấn", "scroll"],
+    ["events", "Sự kiện", "plus"],
+    ["settings", "Cài đặt", "gear"]
   ];
+  var ICONS = {
+    cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3.5v3M16 3.5v3M4 10h16"/>',
+    swap: '<path d="M7 8h11M15 5l3 3-3 3M17 16H6M9 13l-3 3 3 3"/>',
+    scroll: '<path d="M7 4.5h8.5A2.5 2.5 0 0 1 18 7v12.5l-3-1.4-3 1.4-3-1.4L6 19.5V7A2.5 2.5 0 0 1 8.5 4.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.2v2M12 18.8v2M3.2 12h2M18.8 12h2M5.8 5.8l1.4 1.4M16.8 16.8l1.4 1.4M18.2 5.8l-1.4 1.4M7.2 16.8l-1.4 1.4"/>',
+    left: '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
+    right: '<path d="M9.5 5.5 16 12l-6.5 6.5"/>',
+    today: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3.5v3M16 3.5v3M4 10h16"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/>',
+    close: '<path d="M7 7l10 10M17 7 7 17"/>',
+    student: '<path d="M3 10 12 6l9 4-9 4-9-4z"/><path d="M7 12.2V16c0 .5 2.2 2.2 5 2.2s5-1.7 5-2.2v-3.8"/>',
+    pdf: '<path d="M7 3.5h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5A1 1 0 0 1 7 3.5z"/><path d="M14 3.5V8h4"/>',
+    doc: '<path d="M7 3.5h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5A1 1 0 0 1 7 3.5z"/><path d="M9 12.5h6M9 16h6"/>',
+    image: '<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.3"/><path d="m5.5 16 3.8-3 2.4 1.8 2.2-1.6L18.5 16"/>',
+    print: '<path d="M7 8V4.5h10V8"/><path d="M6 14h12v5.5H6z"/><path d="M6 10.5h12a1 1 0 0 1 1 1V15H5v-3.5a1 1 0 0 1 1-1z"/>'
+  };
+  function ico(name) {
+    return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
+  }
 
   var now = new Date();
   var state = {
@@ -24,7 +43,7 @@
     student: false,
     events: [],
     profile: { husband: "", wife: "", children: [], address: "", hometown: "", hoNoi: "", hoNgoai: "" },
-    prefs: { bgOn: [], interval: 45, veil: 32, student: false },
+    prefs: { bgOn: [], interval: 45, veil: 12, student: false },
     backgrounds: [],
     info: { lan: "", local: "" },
     sheet: null,
@@ -177,6 +196,7 @@
   function finishBoot() {
     if (!state.profile.children) state.profile.children = [];
     if (!state.prefs.bgOn.length) state.prefs.bgOn = SHIPPED.map(function (b) { return b.id; });
+    if (state.prefs.veil == null || state.prefs.veil === 32) state.prefs.veil = 12;
     state.student = !!state.prefs.student;
     applyVeil();
     measureBgs().then(function () { armBg(true); });
@@ -185,7 +205,7 @@
 
   function bindTabs() {
     document.getElementById("tab").innerHTML = TABS.map(function (t) {
-      return '<button class="tabbtn" data-view="' + t[0] + '"><b>' + t[2] + "</b>" + t[1] + "</button>";
+      return '<button class="tabbtn" data-view="' + t[0] + '">' + ico(t[2]) + t[1] + "</button>";
     }).join("");
     document.getElementById("tab").addEventListener("click", function (e) {
       var b = e.target.closest("[data-view]");
@@ -222,12 +242,13 @@
     var note = (vn.day !== t.d || vn.month !== t.m)
       ? '<div class="sub">Ở Việt Nam đang là ' + vn.day + "/" + vn.month + "</div>" : "";
     var student = state.view === "cal"
-      ? '<label class="switch"><input type="checkbox" id="stu"' + (state.student ? " checked" : "") + ">Student Calendar</label>"
+      ? '<label class="switch' + (state.student ? " on" : "") + '" title="Student Calendar">' + ico("student") +
+        '<input type="checkbox" id="stu"' + (state.student ? " checked" : "") + ">Học</label>"
       : "";
     var seg = state.view === "cal"
       ? '<div class="seg"><button data-act="month" class="' + (state.mode === "month" ? "on" : "") + '">Tháng</button><button data-act="year" class="' + (state.mode === "year" ? "on" : "") + '">Năm</button></div>'
       : "";
-    return '<div class="brand">L</div><div class="grow"><div class="title">Lịch Việt</div>' + note + '</div>' + student + seg;
+    return '<div class="brand">' + ico("cal") + '</div><div class="grow"><div class="title">Lịch Việt</div>' + note + '</div>' + student + seg;
   }
   function onHeader(e) {
     var act = e.target.getAttribute && e.target.getAttribute("data-act");
@@ -250,8 +271,8 @@
     var span = L.monthLabel(lun1.month, lun1.leap);
     if (lunN.month !== lun1.month || lunN.year !== lun1.year) span += " – " + L.monthLabel(lunN.month, lunN.leap);
     span += " · " + L.yearCanChi(lun1.year).text;
-    var html = '<div class="card wrap"><div class="month-head"><button class="iconbtn" data-act="prev">‹</button><div class="grow"><h1>' +
-      MONTHS[m] + " " + y + "</h1><p>" + esc(span) + '</p></div><button class="iconbtn" data-act="today">•</button><button class="iconbtn" data-act="next">›</button></div>';
+    var html = '<div class="wrap"><div class="month-head"><button class="iconbtn" data-act="prev" aria-label="Tháng trước">' + ico("left") + '</button><div class="grow"><h1>' +
+      MONTHS[m] + " " + y + "</h1><p>" + esc(span) + '</p></div><button class="iconbtn" data-act="today" aria-label="Hôm nay">' + ico("today") + '</button><button class="iconbtn" data-act="next" aria-label="Tháng sau">' + ico("right") + "</button></div>";
     html += '<div class="wk">' + WK.map(function (w) { return "<span>" + w + "</span>"; }).join("") + "</div>";
     html += '<div class="grid">';
     var start = new Date(y, m - 1, 1).getDay();
@@ -309,9 +330,9 @@
   function yearHTML() {
     var y = state.y;
     var tet = L.lunarToSolar(1, 1, y, 0);
-    var html = '<div class="card wrap"><div class="year-head"><button class="iconbtn" data-act="prev">‹</button><div class="grow"><h1>' +
+    var html = '<div class="wrap"><div class="year-head"><button class="iconbtn" data-act="prev" aria-label="Năm trước">' + ico("left") + '</button><div class="grow"><h1>' +
       y + '</h1><p>Tết ' + (tet ? tet.day + "/" + tet.month : "") + " · " + esc(L.yearCanChi(y).text) +
-      '</p></div><button class="iconbtn" data-act="today">•</button><button class="iconbtn" data-act="next">›</button></div><div class="year-grid">';
+      '</p></div><button class="iconbtn" data-act="today" aria-label="Hôm nay">' + ico("today") + '</button><button class="iconbtn" data-act="next" aria-label="Năm sau">' + ico("right") + '</button></div><div class="year-grid">';
     for (var m = 1; m <= 12; m++) {
       html += '<button class="mini card" data-month="' + m + '"><h3>' + MONTHS[m] + "</h3>";
       html += '<div class="wk">' + WK.map(function (w) { return "<span>" + w + "</span>"; }).join("") + "</div><div class=\"grid\">";
@@ -437,7 +458,7 @@
     var vn = L.zonedParts(Date.now(), 7);
     var html = '<div class="sheet"><div class="grab"></div><div style="display:flex;align-items:flex-start"><div class="grow"><h2>' +
       d + " " + MONTHS[m] + " " + y + "</h2><p class=\"muted\" style=\"margin:4px 0 0\">" + esc(L.phrase(lun)) + "</p></div>" +
-      '<button class="x" id="sheetx">×</button></div>';
+      '<button class="x" id="sheetx" aria-label="Đóng">' + ico("close") + "</button></div>";
     html += '<p style="margin:8px 0 0">Ngày ' + esc(cc.text) + " · tháng " + esc(mc.text) + " · năm " + esc(yc.text) + "</p>";
     if (tiet.starts) html += '<p class="muted">Tiết ' + esc(tiet.name) + "</p>";
     if (vn.year === y && vn.month === m && vn.day === d) html += '<p class="muted">Hôm nay theo giờ Việt Nam</p>';
@@ -464,7 +485,7 @@
         return '<button class="ghost" data-act="open-prayer" data-id="' + it.id + '">' + esc(it.title) + "</button>";
       }).join("") + "</div>";
     }
-    html += '<div class="actions"><button class="primary" data-act="add-event">Thêm sự kiện</button></div></div>';
+    html += '<div class="actions"><button class="primary" data-act="add-event">' + ico("plus") + " Thêm sự kiện</button></div></div>";
     var sheet = document.getElementById("sheet");
     sheet.hidden = false;
     sheet.innerHTML = html;
@@ -664,11 +685,11 @@
     }
     var item = V.items.filter(function (it) { return it.id === state.prayerId; })[0];
     var filled = filledPrayer();
-    return '<div class="card wrap pad no-print"><button class="ghost" data-act="back-prayer">‹ Danh sách</button><h2 class="sec" style="margin-top:8px">' +
+    return '<div class="wrap pad no-print"><button class="ghost" data-act="back-prayer">' + ico("left") + ' Danh sách</button><h2 class="sec" style="margin-top:8px">' +
       esc(item.title) + '</h2><label class="fld">Ngày làm lễ</label><div class="row2"><input id="pdate" type="date" value="' +
       state.prayerDate + '"><button class="ghost" data-act="use-today">Hôm nay</button></div>' +
       (filled.missing ? '<p class="muted">Chưa có tên. Vào Cài đặt để điền, bài khấn sẽ thay chỗ trống.</p>' : "") +
-      '<div class="actions"><button class="primary" data-act="export-pdf">PDF</button><button class="ghost" data-act="export-docx">Word</button><button class="ghost" data-act="export-img">Ảnh</button><button class="ghost" data-act="export-print">In</button></div></div>' +
+      '<div class="actions"><button class="primary" data-act="export-pdf">' + ico("pdf") + ' PDF</button><button class="ghost" data-act="export-docx">' + ico("doc") + ' Word</button><button class="ghost" data-act="export-img">' + ico("image") + ' Ảnh</button><button class="ghost" data-act="export-print">' + ico("print") + " In</button></div></div>" +
       '<div class="a4wrap" id="a4wrap"><article class="a4" id="a4page"><div class="rule"></div><p class="kicker">VĂN KHẤN</p><h2>' +
       esc(item.title) + '</h2><p class="when">' + esc(filled.whenLine) + '</p><div class="pr-body" id="prBody">' +
       esc(filled.text) + '</div><div class="sign"><span>' + esc(filled.place) + "</span><b>Tín chủ</b><span>" + esc(filled.names) + "</span></div></article></div>";
@@ -945,7 +966,7 @@
 
   function eventsHTML() {
     var rows = state.events.slice().sort(function (a, b) { return (a.month - b.month) || (a.day - b.day); });
-    var html = '<div class="card wrap pad"><h2 class="sec">Sự kiện</h2><button class="primary" data-act="add-event">Thêm sự kiện</button><div style="margin-top:8px">';
+    var html = '<div class="wrap pad"><h2 class="sec">Sự kiện</h2><button class="primary" data-act="add-event">' + ico("plus") + ' Thêm sự kiện</button><div style="margin-top:8px">';
     if (!rows.length) html += '<p class="muted">Chưa có sự kiện. Giỗ, sinh nhật, ngày riêng — dương lịch hoặc âm lịch, hằng năm.</p>';
     rows.forEach(function (ev) {
       var when = (ev.anchor === "lunar" ? "Âm " : "") + ev.day + "/" + ev.month + (ev.leap ? " nhuận" : "") + (ev.repeat === "yearly" ? " · hằng năm" : " · " + (ev.year || ""));
