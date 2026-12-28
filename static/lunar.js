@@ -369,6 +369,20 @@
     return hit;
   }
 
+  /* Twelve day officers (Trực) and the day's auspicious departure direction
+     (Hỷ thần). The officer starts at Kiến on the day whose chi equals the
+     lunar month's chi; the direction follows the day's can. */
+  var TRUC = ["Kiến", "Trừ", "Mãn", "Bình", "Định", "Chấp", "Phá", "Nguy", "Thành", "Thâu", "Khai", "Bế"];
+  function trucOf(lun) {
+    var monthChi = (lun.month + 1) % 12;
+    var dayChi = dayCanChi(lun.jd).chi;
+    return TRUC[((dayChi - monthChi) % 12 + 12) % 12];
+  }
+  var HUONG = ["Đông Bắc", "Đông Bắc", "Tây Nam", "Tây Nam", "Đông Nam", "Đông Nam", "Tây Bắc", "Tây Bắc", "Nam", "Nam"];
+  function huongOf(dayCan) {
+    return HUONG[((dayCan % 10) + 10) % 10];
+  }
+
   return {
     VN: VN,
     CAN: CAN,
@@ -389,6 +403,8 @@
     hoangDao: hoangDao,
     isHoang: isHoang,
     tietKhi: tietKhi,
+    trucOf: trucOf,
+    huongOf: huongOf,
     monthLabel: monthLabel,
     dayLabel: dayLabel,
     phrase: phrase,

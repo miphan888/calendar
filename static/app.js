@@ -6,12 +6,12 @@
   var V = window.VanKhan;
 
   var MONTHS = ["", "Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6", "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"];
-  var WK = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+  var WK = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
   var TABS = [
     ["cal", "Lịch", "cal"],
     ["convert", "Đổi ngày", "swap"],
-    ["prayer", "Văn khấn", "scroll"],
-    ["events", "Sự kiện", "plus"],
+    ["prayer", "Văn khấn", "book"],
+    ["events", "Sự kiện", "event"],
     ["settings", "Cài đặt", "gear"]
   ];
   var ICONS = {
@@ -19,6 +19,9 @@
     swap: '<path d="M7 8h11M15 5l3 3-3 3M17 16H6M9 13l-3 3 3 3"/>',
     scroll: '<path d="M7 4.5h8.5A2.5 2.5 0 0 1 18 7v12.5l-3-1.4-3 1.4-3-1.4L6 19.5V7A2.5 2.5 0 0 1 8.5 4.5"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    book: '<path d="M7 4.5h10v15l-5-3-5 3z"/>',
+    event: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3.5v3M16 3.5v3M4 10h16"/><circle cx="16" cy="16" r="1.7" fill="currentColor" stroke="none"/>',
+    search: '<circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.2v2M12 18.8v2M3.2 12h2M18.8 12h2M5.8 5.8l1.4 1.4M16.8 16.8l1.4 1.4M18.2 5.8l-1.4 1.4M7.2 16.8l-1.4 1.4"/>',
     left: '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
     right: '<path d="M9.5 5.5 16 12l-6.5 6.5"/>',
@@ -47,8 +50,11 @@
     backgrounds: [],
     info: { lan: "", local: "" },
     sheet: null,
+    day: null,
     conv: null,
+    convOut: null,
     prayerId: null,
+    prayerCat: "le-tet",
     prayerDate: iso(now.getFullYear(), now.getMonth() + 1, now.getDate()),
     q: "",
     bgSize: {}
@@ -149,9 +155,12 @@
       if (e.target.id === "sheet") closeSheet();
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") closeSheet();
+      if (e.key === "Escape") {
+        if (state.day) { state.day = null; render(); return; }
+        closeSheet();
+      }
       if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
-      if (state.view !== "cal") return;
+      if (state.view !== "cal" || state.day) return;
       if (e.key === "ArrowLeft") move(-1);
       if (e.key === "ArrowRight") move(1);
     });
@@ -159,7 +168,7 @@
     var main = document.getElementById("main");
     main.addEventListener("touchstart", function (e) { touchX = e.touches[0].clientX; }, { passive: true });
     main.addEventListener("touchend", function (e) {
-      if (state.view !== "cal" || state.mode !== "month") return;
+      if (state.view !== "cal" || state.day) return;
       var dx = e.changedTouches[0].clientX - touchX;
       if (Math.abs(dx) > 56) move(dx < 0 ? 1 : -1);
     });
@@ -211,7 +220,15 @@
     document.getElementById("tab").addEventListener("click", function (e) {
       var b = e.target.closest("[data-view]");
       if (!b) return;
-      state.view = b.getAttribute("data-view");
+      var view = b.getAttribute("data-view");
+      if (view === "cal") {
+        if (state.day) { state.day = null; state.view = "cal"; render(); return; }
+        if (state.view === "cal" && state.mode === "month") { state.mode = "year"; render(); return; }
+        state.view = "cal"; state.mode = "year"; closeSheet(); render(); return;
+      }
+      if (view === "prayer") state.prayerId = null;
+      state.view = view;
+      state.day = null;
       closeSheet();
       render();
     });
@@ -225,66 +242,34 @@
     var main = document.getElementById("main");
     top.innerHTML = headerHTML();
     top.onclick = onHeader;
-    top.onchange = onHeaderChange;
-    if (state.view === "cal") main.innerHTML = state.mode === "year" ? yearHTML() : monthHTML();
+    if (state.view === "cal") {
+      if (state.day) main.innerHTML = dayHTML();
+      else main.innerHTML = state.mode === "year" ? yearHTML() : monthHTML();
+    }
     else if (state.view === "convert") main.innerHTML = convPageHTML();
     else if (state.view === "prayer") main.innerHTML = prayerHTML();
     else if (state.view === "events") main.innerHTML = eventsHTML();
     else main.innerHTML = settingsHTML();
     main.onclick = onMain;
     main.onchange = onMainChange;
+    main.oninput = onMainInput;
     mountPrint();
     if (state.view === "convert") requestAnimationFrame(initConv);
     if (state.view === "prayer" && state.prayerId) requestAnimationFrame(fitPreview);
-    if (state.sheet) paintSheet();
   }
 
   function headerHTML() {
-    var sub;
-    if (state.view !== "cal") {
-      var vn = L.zonedParts(Date.now(), 7);
-      var lvn = lunOf(vn.year, vn.month, vn.day);
-      sub = "Việt Nam " + vn.day + "/" + vn.month + " · " + L.yearCanChi(lvn.year).text;
-    } else if (state.mode === "year") {
-      var tet = L.lunarToSolar(1, 1, state.y, 0);
-      sub = "Tết " + (tet ? tet.day + "/" + tet.month : "") + " · " + L.yearCanChi(state.y).text;
-    } else {
-      var lun1 = lunOf(state.y, state.m, 1);
-      var last = daysIn(state.y, state.m);
-      var lunN = lunOf(state.y, state.m, last);
-      var span = L.monthLabel(lun1.month, lun1.leap);
-      if (lunN.month !== lun1.month || lunN.year !== lun1.year) span += " – " + L.monthLabel(lunN.month, lunN.leap);
-      sub = span + " · " + L.yearCanChi(lun1.year).text;
-    }
-    var navLabel = state.mode === "year" ? String(state.y) : MONTHS[state.m] + " " + state.y;
-    var nav = state.view === "cal"
-      ? '<div class="nav"><button class="navbtn" data-act="prev" aria-label="Trước">' + ico("left") +
-        '</button><button class="navlabel" data-act="today" title="Về hôm nay">' + esc(navLabel) +
-        '</button><button class="navbtn" data-act="next" aria-label="Sau">' + ico("right") + "</button></div>"
+    var title = state.view === "prayer" ? "VĂN KHẤN CỔ TRUYỀN" : "LỊCH VIỆT NAM";
+    var hoc = state.view === "cal"
+      ? '<button class="hocbtn' + (state.student ? " on" : "") + '" data-act="student" aria-label="Lịch học">' + ico("student") + "</button>"
       : "";
-    var seg = state.view === "cal"
-      ? '<div class="seg"><button data-act="year" class="' + (state.mode === "year" ? "on" : "") + '">Năm</button><button data-act="month" class="' + (state.mode === "month" ? "on" : "") + '">Tháng</button></div>'
-      : "";
-    var student = state.view === "cal"
-      ? '<label class="switch' + (state.student ? " on" : "") + '" title="Student Calendar">' + ico("student") +
-        '<input type="checkbox" id="stu"' + (state.student ? " checked" : "") + '><span class="sw-txt">Học</span></label>'
-      : "";
-    return '<div class="bar' + (state.view === "cal" ? "" : " slim") + '">' +
-      '<div class="bar-left"><div class="brand"><img src="' + url("apple-touch-icon.png") + '" alt="Lịch Việt"></div>' +
-      '<div class="who"><div class="title">Lịch <em>Việt</em></div><div class="sub">' + esc(sub) + "</div></div></div>" +
-      nav + '<div class="bar-right">' + seg + student + "</div></div>";
+    return '<div class="topbar"><div class="logo"><img src="' + url("static/logo.png") + '" alt="Lịch Việt Nam"></div>' +
+      '<div class="brandtitle' + (state.view === "prayer" ? " long" : "") + '">' + title + "</div>" + hoc + "</div>";
   }
   function onHeader(e) {
     var el = e.target.closest ? e.target.closest("[data-act]") : null;
-    var act = el && el.getAttribute("data-act");
-    if (act === "month" || act === "year") { state.mode = act; render(); }
-    else if (act === "prev") move(-1);
-    else if (act === "next") move(1);
-    else if (act === "today") { var t = today(); state.y = t.y; state.m = t.m; render(); }
-  }
-  function onHeaderChange(e) {
-    if (e.target.id === "stu") {
-      state.student = e.target.checked;
+    if (el && el.getAttribute("data-act") === "student") {
+      state.student = !state.student;
       state.prefs.student = state.student;
       api("/api/prefs", { method: "POST", body: state.prefs }).catch(function () {});
       render();
@@ -294,7 +279,16 @@
   function monthHTML() {
     var y = state.y, m = state.m;
     var last = daysIn(y, m);
-    var html = '<div class="wrap month"><div class="wk">' + WK.map(function (w) { return "<span>" + w + "</span>"; }).join("") + "</div>";
+    var lun1 = lunOf(y, m, 1);
+    var lunN = lunOf(y, m, last);
+    var span = L.monthLabel(lun1.month, lun1.leap);
+    if (lunN.month !== lun1.month || lunN.year !== lun1.year) span += " – " + L.monthLabel(lunN.month, lunN.leap);
+    var html = '<div class="page-shell month-page"><div class="page-title month-title">' +
+      '<button class="titlenav back" data-act="back-year" aria-label="Về năm">' + ico("left") + "</button>" +
+      '<div class="mtt"><b>THÁNG ' + m + " / " + y + "</b><span>" + esc(span) + " · " + esc(L.yearCanChi(lun1.year).text) + "</span></div>" +
+      '<button class="titlenav" data-act="prev" aria-label="Tháng trước">' + ico("left") + "</button>" +
+      '<button class="titlenav" data-act="next" aria-label="Tháng sau">' + ico("right") + "</button></div>" +
+      '<div class="wrap month"><div class="wk">' + WK.map(function (w) { return "<span>" + w + "</span>"; }).join("") + "</div>";
     if (state.student) {
       html += '<div class="sch-legend">' +
         '<span><i class="lg-closed"></i>Nghỉ</span>' +
@@ -304,7 +298,7 @@
         '<span><i class="lg-min"></i>Tan sớm</span></div>';
     }
     html += '<div class="grid">';
-    var start = new Date(y, m - 1, 1).getDay();
+    var start = (new Date(y, m - 1, 1).getDay() + 6) % 7;
     var prevN = daysIn(shift(y, m, -1).y, shift(y, m, -1).m);
     var cells = 42;
     for (var i = 0; i < cells; i++) {
@@ -318,9 +312,9 @@
       } else {
         yy = y; mm = m; dayNum = i - start + 1;
       }
-      html += dayCell(yy, mm, dayNum, out, i % 7 === 0);
+      html += dayCell(yy, mm, dayNum, out, i % 7 === 6);
     }
-    html += "</div></div>";
+    html += "</div></div></div>";
     return html;
   }
 
@@ -331,9 +325,10 @@
     var t = today();
     var cls = "day" + (out ? " out" : "") + (sun ? " sun" : "");
     if (t.y === y && t.m === m && t.d === d) cls += " today";
-    if (!lun.leap && lun.month === 1 && lun.day <= 3) cls += " tet";
+    var tet = !lun.leap && lun.month === 1 && lun.day === 1;
+    if (tet) cls += " tet";
     else if (!lun.leap && ((lun.month === 12 && lun.day === 23) || (lun.month === 12 && lun.day >= 29))) cls += " gold";
-    var lunarTxt = lun.day === 1 ? ("1/" + lun.month + (lun.leap ? "*" : "")) : String(lun.day);
+    var lunarTxt = tet ? "Mùng 1" : (lun.day === 1 ? ("1/" + lun.month + (lun.leap ? "*" : "")) : String(lun.day));
     var dots = "";
     var seen = {};
     hol.forEach(function (h) {
@@ -369,11 +364,16 @@
     var y = state.y;
     var now = new Date();
     var tallCard = window.matchMedia && window.matchMedia("(min-width: 700px) and (min-height: 700px)").matches;
-    var html = '<div class="wrap year"><div class="year-grid">';
+    var ycc = L.yearCanChi(y).text.toUpperCase();
+    var html = '<div class="page-shell year-page"><div class="page-title year-title">' +
+      '<button class="titlenav" data-act="prev" aria-label="Năm trước">' + ico("left") + "</button>" +
+      '<button class="titletext" data-act="today" title="Về năm nay">NĂM ' + y + " · " + esc(ycc) + "</button>" +
+      '<button class="titlenav" data-act="next" aria-label="Năm sau">' + ico("right") + "</button></div>" +
+      '<div class="wrap year"><div class="year-grid">';
     for (var m = 1; m <= 12; m++) {
       var isNow = y === now.getFullYear() && m === now.getMonth() + 1;
       html += '<button class="mini' + (isNow ? " now" : "") + '" data-month="' + m + '"><h3>' + MONTHS[m] + "</h3>";
-      var start = new Date(y, m - 1, 1).getDay();
+      var start = (new Date(y, m - 1, 1).getDay() + 6) % 7;
       var last = daysIn(y, m);
       var weeks = tallCard ? 6 : Math.ceil((start + last) / 7);
       html += '<div class="wk">' + WK.map(function (w) { return "<span>" + w + "</span>"; }).join("") +
@@ -383,9 +383,9 @@
         var d = i - start + 1;
         var lun = lunOf(y, m, d);
         var t = today();
-        var cls = "day" + (i % 7 === 0 ? " sun" : "") + (t.y === y && t.m === m && t.d === d ? " today" : "") +
+        var cls = "day" + (i % 7 === 6 ? " sun" : "") + (t.y === y && t.m === m && t.d === d ? " today" : "") +
           (lun.day === 1 ? " l1" : "");
-        if (!lun.leap && lun.month === 1 && lun.day <= 3) cls += " tet";
+        if (!lun.leap && lun.month === 1 && lun.day === 1) cls += " tet";
         var sinfo = state.student ? S.lookup(iso(y, m, d)) : null;
         var sdot = "";
         if (sinfo && sinfo.kind === "min") { cls += " sch-min"; sdot = '<i class="smin"></i>'; }
@@ -396,7 +396,7 @@
       }
       html += "</div></button>";
     }
-    html += "</div></div>";
+    html += "</div></div></div>";
     return html;
   }
 
@@ -404,7 +404,7 @@
     var date = e.target.closest && e.target.closest("[data-date]");
     if (date && state.view === "cal") { openDay(date.getAttribute("data-date")); return; }
     var month = e.target.closest && e.target.closest("[data-month]");
-    if (month) { state.m = +month.getAttribute("data-month"); state.mode = "month"; render(); return; }
+    if (month) { state.m = +month.getAttribute("data-month"); state.mode = "month"; state.day = null; render(); return; }
     var act = e.target.getAttribute && e.target.getAttribute("data-act");
     if (!act && e.target.closest) {
       var b = e.target.closest("[data-act]");
@@ -412,20 +412,29 @@
     }
     if (act === "prev") move(-1);
     if (act === "next") move(1);
+    if (act === "back-year") { state.mode = "year"; render(); return; }
     if (act === "today") {
       var t = today();
-      state.y = t.y; state.m = t.m; render();
+      state.y = t.y; state.m = t.m; state.day = null; render(); return;
     }
     if (act === "open-prayer") {
-      state.prayerId = e.target.getAttribute("data-id");
+      var pid = e.target.getAttribute("data-id");
+      if (!pid && e.target.closest) {
+        var pn = e.target.closest("[data-id]");
+        pid = pn && pn.getAttribute("data-id");
+      }
+      state.prayerId = pid;
+      if (state.day) state.prayerDate = state.day;
       state.view = "prayer";
+      state.day = null;
       render();
+      return;
     }
-    if (act === "back-prayer") { state.prayerId = null; render(); }
-    if (act === "add-event") openEventForm(state.sheet);
+    if (act === "back-prayer") { state.prayerId = null; render(); return; }
+    if (act === "add-event") { openEventForm(state.day || null); return; }
     if (act === "save-event") saveEvent();
     if (act === "del-event") deleteEvent(e.target.getAttribute("data-id"));
-    if (act === "edit-event") openEventForm(null, e.target.getAttribute("data-id"));
+    if (act === "edit-event") { openEventForm(state.day || null, e.target.getAttribute("data-id")); return; }
     if (act === "add-kid") { state.profile.children.push(""); render(); }
     if (act === "rm-kid") { state.profile.children.splice(+e.target.getAttribute("data-i"), 1); saveProfile(); }
     if (act === "save-profile") saveProfile();
@@ -435,14 +444,26 @@
     if (act === "export-docx") exportDocx();
     if (act === "export-print") window.print();
     if (act === "pick-prayer") {
-      state.prayerId = e.target.closest("[data-id]").getAttribute("data-id");
+      var pb = e.target.closest("[data-id]");
+      state.prayerId = pb.getAttribute("data-id");
       render();
+      return;
     }
+    if (act === "cat") {
+      state.prayerCat = e.target.closest("[data-cat]").getAttribute("data-cat");
+      render();
+      return;
+    }
+    if (act === "convert") { convApply(); return; }
     if (act === "use-today") {
       var t2 = today();
       state.prayerDate = iso(t2.y, t2.m, t2.d);
       render();
     }
+  }
+  function onMainInput(e) {
+    if (e.target.id === "pq") { state.q = e.target.value; renderListOnly(); return; }
+    if (e.target.id === "convDate") convDateChanged();
   }
   function onMainChange(e) {
     if (e.target.id === "pq") { state.q = e.target.value; renderListOnly(); return; }
@@ -479,18 +500,20 @@
   }
 
   function openDay(id) {
-    state.sheet = id;
-    paintSheet();
+    state.day = id;
+    state.view = "cal";
+    state.sheet = null;
+    document.getElementById("sheet").hidden = true;
+    render();
   }
   function closeSheet() {
     state.sheet = null;
     document.getElementById("sheet").hidden = true;
   }
-  function paintSheet() {
-    var id = state.sheet;
-    if (!id) return;
-    var p = id.split("-");
-    var y = +p[0], m = +p[1], d = +p[2];
+  function dayHTML() {
+    var id = state.day;
+    if (!id) return "";
+    var p = id.split("-"), y = +p[0], m = +p[1], d = +p[2];
     var lun = lunOf(y, m, d);
     var cc = L.dayCanChi(lun.jd);
     var yc = L.yearCanChi(lun.year);
@@ -498,56 +521,61 @@
     var hol = holsOf(y, m, d, lun);
     var ev = eventsOn(y, m, d, lun);
     var tiet = L.tietKhi(d, m, y);
+    var truc = L.trucOf(lun);
+    var huong = L.huongOf(cc.can);
     var school = state.student ? S.lookup(id) : null;
     var vn = L.zonedParts(Date.now(), 7);
-    var html = '<div class="sheet"><div class="grab"></div><div style="display:flex;align-items:flex-start"><div class="grow"><h2>' +
-      d + " " + MONTHS[m] + " " + y + "</h2><p class=\"muted\" style=\"margin:4px 0 0\">" + esc(L.phrase(lun)) + "</p></div>" +
-      '<button class="x" id="sheetx" aria-label="Đóng">' + ico("close") + "</button></div>";
-    html += '<p style="margin:8px 0 0">Ngày ' + esc(cc.text) + " · tháng " + esc(mc.text) + " · năm " + esc(yc.text) + "</p>";
-    if (tiet.starts) html += '<p class="muted">Tiết ' + esc(tiet.name) + "</p>";
-    if (vn.year === y && vn.month === m && vn.day === d) html += '<p class="muted">Hôm nay theo giờ Việt Nam</p>';
-    if (hol.length) {
-      html += '<div class="hol">' + hol.map(function (h) {
+    var dow = DOW[new Date(y, m - 1, d).getDay()];
+    var tet = !lun.leap && lun.month === 1 && lun.day === 1;
+    var pill = tet ? "MÙNG 1 TẾT NGUYÊN ĐÁN" : (hol[0] ? hol[0].name.toUpperCase() : (lun.day === 15 ? "NGÀY RẰM" : ""));
+    var extraHols = hol.filter(function (h) { return pill.indexOf(h.name.toUpperCase()) < 0; });
+    var monthName = L.monthLabel(lun.month, lun.leap);
+    var monthOnly = monthName.replace(/^tháng\s+/i, "");
+    var hours = L.hoangDao(cc.chi).map(function (h) {
+      var a = (h.range[0] < 10 ? "0" : "") + h.range[0];
+      var b = (h.range[1] < 10 ? "0" : "") + h.range[1];
+      return '<span class="hour" title="' + esc(a + ":00–" + b + ":00") + '">' + esc(h.text) + "</span>";
+    }).join("");
+    var html = '<div class="page-shell day-page">' +
+      '<div class="day-title">' + esc(dow) + ", " + pad(d) + "/" + pad(m) + "/" + y + '</div>' +
+      '<article class="day-card">' +
+        '<div class="day-big"><span class="dnum">' + pad(lun.day) + '</span><span class="dsep">·</span><span class="dmonth">Tháng<br>' + esc(monthOnly) + '</span></div>' +
+        (pill ? '<div class="day-pill">' + esc(pill) + '</div>' : "") +
+        '<div class="day-line">Ngày ' + pad(lun.day) + " tháng " + pad(lun.month) + " - Năm " + esc(yc.text) + '</div>' +
+        '<div class="day-canchi">Can Chi: ' + esc(cc.text) + " · Tháng " + esc(mc.text) + '</div>' +
+        '<div class="day-hours"><span class="gh">Giờ:</span>' + hours + '</div>' +
+        '<div class="day-info">Tiết khí: ' + esc(tiet.name) + " · Trực: " + esc(truc) + " · Hướng: " + esc(huong) + '</div>' +
+        '<div class="day-foot">Vạn sự như ý - Tấn niên đại cát</div>' +
+      '</article><div class="day-extra">';
+    if (vn.year === y && vn.month === m && vn.day === d) html += '<div class="day-note">Hôm nay theo giờ Việt Nam</div>';
+    if (school) {
+      html += '<div class="day-school">' + esc(school.district) + " " + esc(school.year) + " · " +
+        esc(school.note || (school.off ? "Không có học sinh" : "Ngày học")) +
+        (school.code ? " · minimum " + esc(school.code) : "") + "</div>";
+    }
+    if (extraHols.length) {
+      html += '<div class="hol day-hols">' + extraHols.map(function (h) {
         return '<span class="' + h.kind + '">' + esc(h.name) + "</span>";
       }).join("") + "</div>";
     }
-    if (school) {
-      html += '<p><b>' + esc(school.district) + " " + esc(school.year) + "</b><br>" +
-        esc(school.note || (school.off ? "Không có học sinh" : "Ngày học")) +
-        (school.code ? " · minimum " + school.code : "") + "</p>";
+    if (ev.length) {
+      html += '<div class="day-events">' + ev.map(function (item) {
+        return '<div class="evrow">' + (item.image ? '<img alt="" src="' + esc(evImg(item)) + '">' : "") +
+          '<div class="grow"><b>' + esc(item.title) + '</b><div class="muted">' + esc(item.note || "") +
+          (item.repeat === "yearly" ? " · hằng năm" : "") + "</div></div>" +
+          '<button class="ghost" data-act="edit-event" data-id="' + item.id + '">Sửa</button></div>';
+      }).join("") + "</div>";
     }
-    ev.forEach(function (item) {
-      html += '<div class="evrow">' + (item.image ? '<img alt="" src="' + esc(evImg(item)) + '">' : "") +
-        '<div class="grow"><b>' + esc(item.title) + "</b><div class=\"muted\">" + esc(item.note || "") +
-        (item.repeat === "yearly" ? " · hằng năm" : "") + "</div></div>" +
-        '<button class="ghost" data-act="edit-event" data-id="' + item.id + '">Sửa</button></div>';
-    });
     var suggested = V.suggest(lun);
     if (H.tatNien(lun, L)) suggested = suggested.concat(V.items.filter(function (it) { return it.id === "tat-nien"; }));
     if (suggested.length) {
-      html += '<div class="hol">' + suggested.map(function (it) {
-        return '<button class="ghost" data-act="open-prayer" data-id="' + it.id + '">' + esc(it.title) + "</button>";
+      html += '<div class="day-prayers"><span class="gh">Văn khấn:</span>' + suggested.map(function (it) {
+        return '<button class="pchip" data-act="open-prayer" data-id="' + it.id + '">' + esc(it.title) + "</button>";
       }).join("") + "</div>";
     }
-    html += '<div class="actions"><button class="primary" data-act="add-event">' + ico("plus") + " Thêm sự kiện</button></div></div>";
-    var sheet = document.getElementById("sheet");
-    sheet.hidden = false;
-    sheet.innerHTML = html;
-    sheet.querySelector("#sheetx").onclick = closeSheet;
-    sheet.querySelector(".sheet").onclick = function (e) {
-      var b = e.target.closest("[data-act]");
-      if (!b) return;
-      var act = b.getAttribute("data-act");
-      if (act === "add-event") openEventForm(id);
-      if (act === "edit-event") openEventForm(id, b.getAttribute("data-id"));
-      if (act === "open-prayer") {
-        state.prayerId = b.getAttribute("data-id");
-        state.prayerDate = id;
-        state.view = "prayer";
-        closeSheet();
-        render();
-      }
-    };
+    html += '<div class="day-actions"><button class="day-add" data-act="add-event">' + ico("plus") + " Thêm sự kiện</button></div>";
+    html += "</div></div>";
+    return html;
   }
 
   function openEventForm(dateId, eventId) {
@@ -664,207 +692,97 @@
     });
   }
 
-  var DOW = ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"];
-  /* ---- converter: swipe the solar date, read the lunar date below ---- */
-  var CONV_Y0 = 1900;
-  var CONV_Y1 = 2100;
-
+  var DOW = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+  /* ---- converter: pick a solar date, press Chuyển đổi, read the lunar date ---- */
+  function convDateText(c) {
+    return pad(c.d) + " / " + pad(c.m) + " / " + c.y + " (" + DOW[new Date(c.y, c.m - 1, c.d).getDay()] + ")";
+  }
   function convPageHTML() {
-    return '<div class="page"><section class="panel conv">' +
-      '<div class="conv-top"><h2>Đổi ngày</h2><p>Chỉ ngày, không cần giờ. Kéo ngày, tháng, năm.</p></div>' +
-      '<div class="conv-solar">' +
-        '<div class="conv-solar-head"><p class="conv-k">Dương lịch</p><p class="conv-dow" id="convDow"></p></div>' +
-        '<div class="conv-wlabels"><span>Ngày</span><span>Tháng</span><span class="year">Năm</span></div>' +
-        '<div class="conv-wheels">' +
-          '<div class="conv-wcol"><div class="conv-wheel" id="wDay" tabindex="0" role="listbox" aria-label="Ngày dương"></div></div>' +
-          '<div class="conv-wcol"><div class="conv-wheel" id="wMonth" tabindex="0" role="listbox" aria-label="Tháng dương"></div></div>' +
-          '<div class="conv-wcol year"><div class="conv-wheel" id="wYear" tabindex="0" role="listbox" aria-label="Năm dương"></div></div>' +
-        "</div>" +
-        '<p class="conv-full" id="convFull"></p>' +
-      "</div>" +
-      '<div class="conv-divider"></div>' +
-      '<div class="conv-lunar" id="convLunar"></div>' +
-    "</section></div>";
-  }
-
-  function buildWheel(id, min, max, value) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    var html = "";
-    for (var v = min; v <= max; v++) {
-      html += '<div class="wi' + (v === value ? " on" : "") + '" role="option" data-i="' + (v - min) + '" data-v="' + v + '"' +
-        (v === value ? ' aria-selected="true"' : "") + ">" + v + "</div>";
-    }
-    el.innerHTML = html;
-    el._on = el.querySelector(".wi.on");
-    el._lock = true;
-    if (el._lockTimer) clearTimeout(el._lockTimer);
-    requestAnimationFrame(function () {
-      var item = el.querySelector(".wi");
-      var itemH = item ? item.offsetHeight : 46;
-      el.scrollTop = (value - min) * itemH;
-      el._lockTimer = setTimeout(function () {
-        var items = el.children;
-        var idx = value - min;
-        if (idx < 0 || idx >= items.length) { el._lock = false; return; }
-        for (var k = 0; k < items.length; k++) {
-          items[k].classList.toggle("on", k === idx);
-          if (k === idx) items[k].setAttribute("aria-selected", "true");
-          else items[k].removeAttribute("aria-selected");
-        }
-        el._on = items[idx];
-        el.scrollTop = idx * itemH;
-        el._lock = false;
-      }, 120);
-    });
-    if (!el._bound) { bindWheel(el); el._bound = true; }
-  }
-
-  function bindWheel(el) {
-    var timer = null;
-    el.addEventListener("scroll", function () {
-      if (el._lock) return;
-      if (!el._raf) {
-        el._raf = requestAnimationFrame(function () {
-          el._raf = 0;
-          markWheel(el);
-        });
-      }
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(applyConv, 90);
-    }, { passive: true });
-    el.addEventListener("click", function (e) {
-      var item = e.target.closest ? e.target.closest(".wi") : null;
-      if (!item) return;
-      el._lock = false;
-      if (el._lockTimer) clearTimeout(el._lockTimer);
-      var first = el.querySelector(".wi");
-      var itemH = first ? first.offsetHeight : 46;
-      el.scrollTo({ top: (+item.getAttribute("data-i")) * itemH, behavior: "smooth" });
-    });
-    el.addEventListener("keydown", function (e) {
-      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-      e.preventDefault();
-      var first = el.querySelector(".wi");
-      var itemH = first ? first.offsetHeight : 46;
-      el.scrollBy({ top: (e.key === "ArrowDown" ? 1 : -1) * itemH, behavior: "smooth" });
-    });
-  }
-
-  function wheelIndex(el) {
-    var first = el.querySelector(".wi");
-    var itemH = first ? first.offsetHeight : 46;
-    var n = el.children.length;
-    var i = Math.round(el.scrollTop / itemH);
-    if (i < 0) i = 0;
-    if (i >= n) i = n - 1;
-    return i;
-  }
-
-  function snapWheel(el, idx) {
-    var first = el.querySelector(".wi");
-    if (!first) return;
-    var itemH = first.offsetHeight;
-    var target = idx * itemH;
-    if (Math.abs(el.scrollTop - target) > 0.5) {
-      el.scrollTo({ top: target, behavior: "smooth" });
-    }
-  }
-
-  function markWheel(el) {
-    var i = wheelIndex(el);
-    var item = el.children[i];
-    if (!item || el._on === item) return;
-    if (el._on) {
-      el._on.classList.remove("on");
-      el._on.removeAttribute("aria-selected");
-    }
-    item.classList.add("on");
-    item.setAttribute("aria-selected", "true");
-    el._on = item;
-  }
-
-  function applyConv() {
-    var dEl = document.getElementById("wDay");
-    var mEl = document.getElementById("wMonth");
-    var yEl = document.getElementById("wYear");
-    if (!dEl || !mEl || !yEl || !state.conv) return;
-    var dIdx = wheelIndex(dEl);
-    var mIdx = wheelIndex(mEl);
-    var yIdx = wheelIndex(yEl);
-    var y = +yEl.children[yIdx].getAttribute("data-v");
-    var m = +mEl.children[mIdx].getAttribute("data-v");
-    var d = +dEl.children[dIdx].getAttribute("data-v");
-    snapWheel(yEl, yIdx);
-    snapWheel(mEl, mIdx);
-    var max = daysIn(y, m);
-    if (dEl.children.length !== max) {
-      d = Math.min(d, max);
-      buildWheel("wDay", 1, max, d);
-    } else {
-      snapWheel(dEl, dIdx);
-    }
-    state.conv = { y: y, m: m, d: d };
-    paintConv();
-  }
-
-  function paintConv() {
+    if (!state.conv) { var t = today(); state.conv = { y: t.y, m: t.m, d: t.d }; }
+    if (!state.convOut) state.convOut = { y: state.conv.y, m: state.conv.m, d: state.conv.d };
     var c = state.conv;
+    return '<div class="page-shell conv-page"><h2 class="page-title conv-title">ĐỔI NGÀY ÂM - DƯƠNG</h2>' +
+      '<div class="conv-card">' +
+        '<span class="conv-ico">' + ico("cal") + '</span>' +
+        '<div class="conv-body"><span class="conv-label">Dương lịch:</span><b class="conv-value" id="convDateText">' + esc(convDateText(c)) + '</b></div>' +
+        '<input id="convDate" class="conv-date-input" type="date" value="' + iso(c.y, c.m, c.d) + '" aria-label="Ngày dương lịch">' +
+      '</div>' +
+      '<button class="conv-btn" data-act="convert">' + ico("swap") + ' Chuyển đổi</button>' +
+      '<div id="convResult" class="conv-card conv-result"></div>' +
+    '</div>';
+  }
+  function convPaintResult() {
+    var c = state.convOut || state.conv;
     if (!c) return;
     var lun = L.solarToLunarCached(c.d, c.m, c.y);
-    var dowEl = document.getElementById("convDow");
-    var fullEl = document.getElementById("convFull");
-    var box = document.getElementById("convLunar");
-    if (!dowEl || !fullEl || !box) return;
-    dowEl.textContent = DOW[new Date(c.y, c.m - 1, c.d).getDay()];
-    fullEl.textContent = c.d + " tháng " + c.m + " năm " + c.y;
+    var cc = L.dayCanChi(lun.jd);
+    var mc = L.monthCanChi(lun.month, lun.year);
+    var yc = L.yearCanChi(lun.year);
+    var tiet = L.tietKhi(c.d, c.m, c.y);
+    var huong = L.huongOf(cc.can);
     var dayTxt = L.dayLabel(lun.day);
     dayTxt = dayTxt.charAt(0).toUpperCase() + dayTxt.slice(1);
-    var ycc = L.yearCanChi(lun.year);
-    var mcc = L.monthCanChi(lun.month, lun.year);
-    var dcc = L.dayCanChi(lun.jd);
-    box.innerHTML =
-      '<p class="conv-k">Âm lịch</p>' +
-      '<h3 class="conv-big">' + esc(dayTxt) + " " + esc(L.monthLabel(lun.month, lun.leap)) + "</h3>" +
-      '<p class="conv-year">năm ' + esc(ycc.text) + ' <span>· ' + lun.year + "</span></p>" +
-      '<div class="conv-cans">' +
-        '<div><span>Năm</span><b>' + esc(ycc.text) + "</b></div>" +
-        '<div><span>Tháng</span><b>' + esc(mcc.text) + "</b></div>" +
-        '<div><span>Ngày</span><b>' + esc(dcc.text) + "</b></div>" +
-      "</div>" +
-      '<p class="conv-note">Lịch Việt Nam · chỉ theo ngày</p>';
+    var monthTxt = L.monthLabel(lun.month, lun.leap);
+    monthTxt = monthTxt.charAt(0).toUpperCase() + monthTxt.slice(1);
+    var box = document.getElementById("convResult");
+    if (!box) return;
+    box.innerHTML = '<span class="conv-ico">' + ico("cal") + '</span>' +
+      '<div class="conv-body"><span class="conv-label">Âm lịch:</span><b class="conv-value">' +
+      esc(dayTxt) + " / " + esc(monthTxt) + " / " + esc(yc.text) + '</b></div>' +
+      '<div class="conv-lines"><p>Ngày ' + esc(cc.text) + ", Tháng " + esc(mc.text) + '</p>' +
+      '<p>Tiết ' + esc(tiet.name) + " - Hướng " + esc(huong) + '</p></div>';
   }
-
   function initConv() {
-    if (!state.conv) {
-      var t = today();
-      state.conv = { y: t.y, m: t.m, d: t.d };
-    }
-    var c = state.conv;
-    var max = daysIn(c.y, c.m);
-    if (c.d > max) c.d = max;
-    buildWheel("wDay", 1, max, c.d);
-    buildWheel("wMonth", 1, 12, c.m);
-    buildWheel("wYear", CONV_Y0, CONV_Y1, c.y);
-    paintConv();
+    if (!state.conv) { var t = today(); state.conv = { y: t.y, m: t.m, d: t.d }; }
+    if (!state.convOut) state.convOut = { y: state.conv.y, m: state.conv.m, d: state.conv.d };
+    var text = document.getElementById("convDateText");
+    var inp = document.getElementById("convDate");
+    if (text) text.textContent = convDateText(state.conv);
+    if (inp) inp.value = iso(state.conv.y, state.conv.m, state.conv.d);
+    convPaintResult();
   }
-
+  function convDateChanged() {
+    var inp = document.getElementById("convDate");
+    if (!inp || !inp.value) return;
+    var p = inp.value.split("-");
+    state.conv = { y: +p[0], m: +p[1], d: +p[2] };
+    var text = document.getElementById("convDateText");
+    if (text) text.textContent = convDateText(state.conv);
+  }
+  function convApply() {
+    var inp = document.getElementById("convDate");
+    if (inp && inp.value) {
+      var p = inp.value.split("-");
+      state.conv = { y: +p[0], m: +p[1], d: +p[2] };
+    }
+    state.convOut = { y: state.conv.y, m: state.conv.m, d: state.conv.d };
+    var text = document.getElementById("convDateText");
+    if (text) text.textContent = convDateText(state.conv);
+    convPaintResult();
+  }
   window.__conv = {
     set: function (y, m, d) {
       state.conv = { y: y, m: m, d: d };
-      if (state.view === "convert") initConv();
+      state.convOut = { y: y, m: m, d: d };
+      if (state.view === "convert") { initConv(); convPaintResult(); }
     },
-    paint: paintConv
+    apply: convApply
   };
 
   function prayerHTML() {
     if (!state.prayerId) {
-      return '<div class="page"><section class="panel"><h2 class="sec">Văn khấn</h2><input id="pq" type="search" placeholder="Tìm giao thừa, táo quân, vu lan…" value="' +
-        esc(state.q) + '"><div id="plist" class="plist" style="margin-top:10px">' + prayerList() + "</div></section></div>";
+      var cats = [["le-tet", "Lễ Tết"], ["mung-ram", "Mùng 1 & Rằm"], ["gia-tien", "Gia Tiên"], ["than-tai", "Thần Tài"]];
+      return '<div class="page-shell prayer-page">' +
+        '<div class="prayer-search">' + ico("search") +
+        '<input id="pq" type="search" placeholder="Tìm kiếm bài văn khấn..." value="' + esc(state.q) + '"></div>' +
+        '<div class="prayer-chips">' + cats.map(function (c) {
+          return '<button class="prayer-chip' + (state.prayerCat === c[0] ? " on" : "") + '" data-cat="' + c[0] + '">' + c[1] + "</button>";
+        }).join("") + '</div>' +
+        '<div id="plist" class="prayer-list">' + prayerList() + "</div></div>";
     }
     var item = V.items.filter(function (it) { return it.id === state.prayerId; })[0];
     var filled = filledPrayer();
-    return '<div class="page"><section class="panel">' +
+    return '<div class="page prayer-detail"><section class="panel">' +
       '<div class="toolbar"><button class="iconbtn" data-act="back-prayer" aria-label="Danh sách">' + ico("left") + '</button><h2>' + esc(item.title) + '</h2></div>' +
       '<label class="fld">Ngày làm lễ</label><div class="date-row"><input id="pdate" type="date" value="' +
       state.prayerDate + '"><button class="ghost" data-act="use-today">Hôm nay</button></div>' +
@@ -873,10 +791,35 @@
       '<article class="read"><p class="kicker">VĂN KHẤN</p><h3>' + esc(item.title) + '</h3><p class="when">' + esc(filled.whenLine) +
       '</p><div class="read-body">' + esc(filled.text) + '</div><div class="sign"><span>' + esc(filled.place) + '</span><b>Tín chủ</b><span>' + esc(filled.names) + '</span></div></article></div>';
   }
+  var PRAYER_CAT = {
+    "ong-tao": "le-tet", "tat-nien": "le-tet", "giao-thua-ngoai": "le-tet", "giao-thua-trong": "le-tet",
+    "mung-1": "le-tet", "mung-2": "le-tet", "mung-3": "le-tet", "hoa-vang": "le-tet", "ram-gieng": "le-tet",
+    "sao-giai-han": "le-tet", "trung-thu": "le-tet", "doan-ngo": "le-tet", "phat-dan": "le-tet",
+    "mung-1-thang": "mung-ram", "ram-thang": "mung-ram",
+    "vu-lan": "gia-tien", "gio-to": "gia-tien",
+    "tho-cong": "than-tai", "khai-truong": "than-tai"
+  };
+  function prayerCatOf(it) { return PRAYER_CAT[it.id] || "khac"; }
   function prayerList() {
-    return V.search(state.q).map(function (it) {
-      return '<button class="pitem" data-act="pick-prayer" data-id="' + it.id + '"><b>' + esc(it.title) + "</b><span>" + esc(it.when) + "</span></button>";
-    }).join("") || '<p class="muted">Không thấy bài nào.</p>';
+    var list = V.search(state.q).filter(function (it) {
+      return prayerCatOf(it) === state.prayerCat;
+    });
+    if (!list.length) return '<p class="prayer-empty">Không thấy bài nào.</p>';
+    var t = today();
+    var lun = lunOf(t.y, t.m, t.d);
+    return list.map(function (it) {
+      var filled = V.fill(it, {
+        profile: state.profile,
+        solar: "ngày " + t.d + " tháng " + t.m + " năm " + t.y + " dương lịch",
+        lunar: L.phrase(lun),
+        yearcc: L.yearCanChi(lun.year).text,
+        daycc: L.dayCanChi(lun.jd).text
+      });
+      var excerpt = String(filled.text || it.text || "").split("\n").filter(Boolean).slice(0, 3).join(" ").replace(/\s+/g, " ").slice(0, 170);
+      return '<article class="prayer-card"><h3>' + esc(it.title) + '</h3><p class="prayer-when">' + esc(it.when) +
+        '</p><p class="prayer-excerpt">' + esc(excerpt) + '…</p><button class="prayer-more" data-act="pick-prayer" data-id="' +
+        it.id + '">Đọc bài khấn</button></article>';
+    }).join("");
   }
   function filledPrayer() {
     var item = V.items.filter(function (it) { return it.id === state.prayerId; })[0];
@@ -1158,7 +1101,7 @@
 
   function eventsHTML() {
     var rows = state.events.slice().sort(function (a, b) { return (a.month - b.month) || (a.day - b.day); });
-    var html = '<div class="page"><section class="panel"><h2 class="sec">Sự kiện</h2><button class="primary" data-act="add-event">' + ico("plus") + ' Thêm sự kiện</button><div style="margin-top:8px">';
+    var html = '<div class="page events-page"><div class="page-title subpage-title"><h2>SỰ KIỆN</h2></div><section class="panel"><h2 class="sec">Danh sách</h2><button class="primary" data-act="add-event">' + ico("plus") + ' Thêm sự kiện</button><div style="margin-top:8px">';
     if (!rows.length) html += '<p class="muted">Chưa có sự kiện. Giỗ, sinh nhật, ngày riêng — dương lịch hoặc âm lịch, hằng năm.</p>';
     rows.forEach(function (ev) {
       var when = (ev.anchor === "lunar" ? "Âm " : "") + ev.day + "/" + ev.month + (ev.leap ? " nhuận" : "") + (ev.repeat === "yearly" ? " · hằng năm" : " · " + (ev.year || ""));
@@ -1179,7 +1122,7 @@
       return '<button class="bcell' + (on ? " on" : "") + '" data-act="toggle-bg" data-bg="' + esc(b.id) + '"><img alt="" src="' +
         esc(bgUrl(b.id)) + '"><i>' + (on ? "✓" : "") + "</i></button>";
     }).join("");
-    return '<div class="page"><section class="panel"><h2>Gia đình</h2><p class="muted">Tên này được điền vào mọi bài văn khấn.</p>' +
+    return '<div class="page settings-page"><div class="page-title subpage-title"><h2>CÀI ĐẶT</h2></div><section class="panel"><h2>Gia đình</h2><p class="muted">Tên này được điền vào mọi bài văn khấn.</p>' +
       '<div class="row2"><div><label class="fld">Tên chồng</label><input data-field="husband" value="' + esc(p.husband) + '"></div>' +
       '<div><label class="fld">Tên vợ</label><input data-field="wife" value="' + esc(p.wife) + '"></div></div>' +
       '<label class="fld">Các con</label><div class="kids">' + kids + '</div><button class="ghost" data-act="add-kid" style="margin-top:8px">' + ico("plus") + ' Thêm con</button>' +
