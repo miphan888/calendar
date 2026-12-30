@@ -146,8 +146,16 @@
     { id: "IMG_2991.jpeg", kind: "shipped" },
     { id: "IMG_2993.jpeg", kind: "shipped" },
     { id: "IMG_2994.jpeg", kind: "shipped" },
-    { id: "IMG_2995.jpeg", kind: "shipped" }
+    { id: "IMG_2995.jpeg", kind: "shipped" },
+    { id: "IMG_3051.jpeg", kind: "shipped" },
+    { id: "IMG_3052.jpeg", kind: "shipped" },
+    { id: "IMG_3053.jpeg", kind: "shipped" },
+    { id: "IMG_3054.jpeg", kind: "shipped" },
+    { id: "IMG_3058.jpeg", kind: "shipped" },
+    { id: "IMG_3060.jpeg", kind: "shipped" },
+    { id: "IMG_3062.jpeg", kind: "shipped" }
   ];
+  var NEW_DAY_BGS = ["IMG_3051.jpeg", "IMG_3052.jpeg", "IMG_3053.jpeg", "IMG_3054.jpeg", "IMG_3058.jpeg", "IMG_3060.jpeg", "IMG_3062.jpeg"];
   function url(p) { return BASE + String(p || "").replace(/^\//, ""); }
   function loadStore() {
     try { return JSON.parse(localStorage.getItem("vncal_store") || "{}"); } catch (e) { return {}; }
@@ -284,17 +292,27 @@
         closeSheet();
       }
       if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+      if (state.view === "cal" && state.day) {
+        if (e.key === "ArrowLeft") { stepDay(-1); return; }
+        if (e.key === "ArrowRight") { stepDay(1); return; }
+        return;
+      }
       if (state.view !== "cal" || state.day) return;
       if (e.key === "ArrowLeft") move(-1);
       if (e.key === "ArrowRight") move(1);
     });
-    var touchX = 0;
+    var touchX = 0, touchY = 0;
     var main = document.getElementById("main");
-    main.addEventListener("touchstart", function (e) { touchX = e.touches[0].clientX; }, { passive: true });
+    main.addEventListener("touchstart", function (e) { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
     main.addEventListener("touchend", function (e) {
-      if (state.view !== "cal" || state.day) return;
       var dx = e.changedTouches[0].clientX - touchX;
-      if (Math.abs(dx) > 56) move(dx < 0 ? 1 : -1);
+      var dy = e.changedTouches[0].clientY - touchY;
+      if (state.view === "cal" && state.day) {
+        if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.35) stepDay(dx < 0 ? 1 : -1);
+        return;
+      }
+      if (state.view !== "cal" || state.day) return;
+      if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
     });
     window.addEventListener("resize", function () { scaleA4(); });
     render();
@@ -327,9 +345,21 @@
       finishBoot();
     });
   }
+  function ensureNewDayBgs() {
+    try {
+      var key = "vncal_bg_20261230";
+      if (localStorage.getItem(key) === "1") return;
+      NEW_DAY_BGS.forEach(function (id) {
+        if (state.prefs.bgOn.indexOf(id) < 0) state.prefs.bgOn.push(id);
+      });
+      localStorage.setItem(key, "1");
+      savePrefs();
+    } catch (e) {}
+  }
   function finishBoot() {
     if (!state.profile.children) state.profile.children = [];
     if (!state.prefs.bgOn.length) state.prefs.bgOn = SHIPPED.map(function (b) { return b.id; });
+    ensureNewDayBgs();
     state.student = !!state.prefs.student;
     state.lang = state.prefs.lang === "vi" ? "vi" : "en";
     state.prefs.lang = state.lang;
@@ -402,7 +432,7 @@
       dayBgTimer = setInterval(function () {
         if (state.view !== "cal" || !state.day) return;
         pickDayBg();
-        var sc = document.querySelector(".hb-scene");
+        var sc = document.querySelector(".day-sheet");
         if (sc && state.dayBg) sc.style.backgroundImage = "url('" + bgUrl(state.dayBg).replace(/'/g, "%27") + "')";
       }, 30000);
     }
@@ -893,87 +923,86 @@
     var yearEnStr = canChiEn(yCan, yChi);
     var bg = state.dayBg ? bgUrl(state.dayBg) : "";
     var bgStyle = bg ? ' style="background-image:url(\'' + esc(bg.replace(/'/g, "%27")) + '\')"' : "";
-    var ctl = '<div class="hb-ctl">' +
-      '<button class="hb-ctlbtn" data-act="hb-prev" aria-label="' + esc(tr("Previous day", "Hôm trước")) + '" title="' + esc(tr("Previous day", "Hôm trước")) + '">' + ico("left") + "</button>" +
-      '<label class="hb-pick" title="' + esc(tr("Pick a date", "Chọn ngày")) + '">' + ico("cal") + '<input id="hbPick" type="date" value="' + id + '" aria-label="' + esc(tr("Pick a date", "Chọn ngày")) + '"></label>' +
-      '<button class="hb-ctlbtn" data-act="hb-today" aria-label="' + esc(tr("Today", "Hôm nay")) + '" title="' + esc(tr("Today", "Hôm nay")) + '">' + ico("today") + "</button>" +
-      '<button class="hb-ctlbtn" data-act="hb-next" aria-label="' + esc(tr("Next day", "Ngày sau")) + '" title="' + esc(tr("Next day", "Ngày sau")) + '">' + ico("right") + "</button>" +
-      '<span class="hb-spacer"></span>' +
-      '<button class="hb-ctlbtn hb-addbtn" data-act="add-event" aria-label="' + esc(tr("Add event", "Thêm sự kiện")) + '" title="' + esc(tr("Add event", "Thêm sự kiện")) + '">' + ico("plus") + "</button>" +
-      "</div>";
-    var feasts = hi.feasts.map(function (f) { return '<div class="hb-feast">' + esc(feastName(f)) + "</div>"; }).join("");
-    var scene = '<header class="hb-scene' + (hi.red ? " hb-holi" : "") + '"' + bgStyle + ">" +
-      '<div class="hb-top"><span>' + esc(tr("Month ", "Tháng ") + m) + "</span><span>" + y + "</span></div>" +
-      '<div class="hb-date"><div class="hb-num">' + d + '</div><h1 class="hb-wd">' + esc(dowName(dt.getDay())) + "</h1>" + feasts + "</div>" +
-      '<button class="hb-slip" data-act="go-herb" aria-label="' + esc(tr("See today's herb", "Xem cây thuốc hôm nay")) + '"><svg viewBox="40 0 240 250" aria-hidden="true">' + HB.draw(hvn, idx) + "</svg>" +
-      '<div><span>' + esc(tr("Today's herb", "Cây thuốc hôm nay")) + "</span><b>" + esc(herbName) + "</b></div></button></header>";
-    var moon = '<section class="hb-moon">' +
-      "<div><small>" + esc(isVi() ? ("Âm lịch, tháng " + hL.m + (hL.leap ? " nhuận" : "") + (hL.m === 1 ? " (Giêng)" : hL.m === 12 ? " (Chạp)" : "")) : ("Lunar month " + hL.m + (hL.leap ? " (leap)" : ""))) + '</small><div class="ld">' + hL.d + "</div></div>" +
-      "<div><b>" + esc(tr("Day " + canChi + " (" + canChiEnStr + ")", "Ngày " + canChi)) + "</b>" +
-        "<small>" + esc(tr("Month " + monChi + " (" + monChiEnStr + ")", "Tháng " + monChi)) + "</small>" +
-        "<small>" + esc(tr("Year " + yearCC + " (" + yearEnStr + ")", "Năm " + yearCC)) + "</small></div>" +
-      "<div><b>" + esc(hi.good ? tr("Auspicious day", "Hoàng đạo") : tr("Inauspicious day", "Hắc đạo")) + "</b>" +
-        "<small>" + esc(tr("Star ", "Sao ") + starName) + "</small>" +
-        "<small>" + esc((isVi() ? (hi.newTerm ? "Tiết " : "Đang tiết ") : (hi.newTerm ? "Term begins: " : "Solar term: ")) + tietName) + "</small></div>" +
-      "</section>";
-    var extra = "";
+    var feasts = hi.feasts.map(function (f) { return '<span class="day-feast">' + esc(feastName(f)) + "</span>"; }).join("");
     var school = state.student ? S.lookup(id) : null;
+    var badges = "";
     if (school && (school.off || school.kind === "min")) {
-      extra += '<div class="hb-schoolchip ' + (school.kind === "min" ? "early" : "off") + '">' +
-        esc(school.kind === "min" ? tr("Early dismissal", "Về sớm") : tr("School closed", "Nghỉ học")) +
-        "<small>" + esc(schoolNote(school)) + "</small></div>";
+      badges += '<span class="day-badge ' + (school.kind === "min" ? "early" : "off") + '">' + esc(school.kind === "min" ? tr("Early dismissal", "Về sớm") : tr("School closed", "Nghỉ học")) + "</span>";
     }
     var sceneFeastNames = hi.feasts.map(function (f) { return feastName(f); });
     var extraHols = hol.filter(function (h) { return sceneFeastNames.indexOf(holName(h.name)) < 0; });
-    if (extraHols.length) {
-      extra += '<div class="hb-hols">' + extraHols.map(function (h) { return "<span>" + esc(holName(h.name)) + "</span>"; }).join("") + "</div>";
-    }
-    var extraBox = extra ? '<div class="hb-extra">' + extra + "</div>" : "";
-    var sayArr = isVi() ? HB.SAY : (HB.SAY_EN && HB.SAY_EN.length ? HB.SAY_EN : HB.SAY);
-    var sayTxt = sayArr[((hi.j % sayArr.length) + sayArr.length) % sayArr.length];
-    var herb = '<section class="hb-herb" id="hbHerb">' +
-      "<h2>" + esc(herbName) + "</h2>" +
-      (herbAlias ? '<p class="hb-alias">' + esc(herbAlias) + "</p>" : "") +
-      '<p class="latin">' + esc(hvn.latin) + "</p>" +
-      '<figure class="hb-plate"><svg viewBox="30 0 260 250" role="img" aria-label="' + esc(tr("Illustration of ", "Hình minh hoạ cây ") + herbName) + '">' + HB.draw(hvn, idx) + "</svg>" +
-      '<svg viewBox="40 0 240 88" role="img" aria-label="' + esc(tr("Prepared remedy", "Vị thuốc đã sơ chế")) + '">' + HB.remedy(hvn, idx) + "</svg>" +
-      '<figcaption class="hb-cap2">' + esc(tr("Illustrative drawing, not for identifying plants in the wild.", "Hình vẽ tượng trưng, không dùng để nhận dạng cây ngoài tự nhiên.")) + "</figcaption></figure>" +
-      "<dl><div><dt>" + esc(tr("Part used", "Vị thuốc")) + "</dt><dd>" + esc(hPart) + "</dd></div>" +
-      "<div><dt>" + esc(tr("Properties", "Tính vị")) + "</dt><dd>" + esc(hTaste) + "</dd></div>" +
-      "<div><dt>" + esc(tr("Uses", "Công dụng")) + "</dt><dd>" + esc(hUse) + "</dd></div>" +
-      "<div><dt>" + esc(tr("How to use", "Cách dùng")) + "</dt><dd>" + esc(hHow) + "</dd></div>" +
-      '<div class="warn"><dt>' + esc(tr("Caution", "Lưu ý")) + "</dt><dd>" + esc(hWarn) + "</dd></div></dl></section>";
+    extraHols.forEach(function (h) { badges += '<span class="day-badge hol">' + esc(holName(h.name)) + "</span>"; });
     var clash = isVi() ? HB.CHI[(hi.chi + 6) % 12] : ((HI18.chi && HI18.chi[HB.CHI[(hi.chi + 6) % 12]]) || HB.CHI[(hi.chi + 6) % 12]);
     var hyDir = isVi() ? HB.HY[hi.can % 5] : dirEn(HB.HY[hi.can % 5]);
     var taiDir = isVi() ? HB.TAI[hi.can] : dirEn(HB.TAI[hi.can]);
-    var dayTable = '<section class="hb-day"><h3>' + esc(tr("Almanac", "Xem ngày")) + "</h3><table>" +
-      "<tr><td>" + esc(tr("Five elements", "Ngũ hành")) + "</td><td>" + esc(napamName) + "</td></tr>" +
-      "<tr><td>" + esc(tr("Day officer", "Trực")) + "</td><td>" + esc(trucName) + "</td></tr>" +
-      "<tr><td>" + esc(tr("28 lunar mansions", "Nhị thập bát tú")) + "</td><td>" + esc(tr("Star ", "Sao ") + tuName) + "</td></tr>" +
-      "<tr><td>" + esc(tr("Clashing zodiac", "Tuổi xung")) + "</td><td>" + esc(tr("Zodiac ", "Tuổi ") + clash) + "</td></tr>" +
-      "<tr><td>" + esc(tr("Travel directions", "Xuất hành")) + "</td><td>" + esc(tr("Joy: ", "Hỷ thần: ") + hyDir) + "<br>" + esc(tr("Wealth: ", "Tài thần: ") + taiDir) + "</td></tr>" +
-      "</table></section>";
+    var sayArr = isVi() ? HB.SAY : (HB.SAY_EN && HB.SAY_EN.length ? HB.SAY_EN : HB.SAY);
+    var sayTxt = sayArr[((hi.j % sayArr.length) + sayArr.length) % sayArr.length];
+    var evHtml = "";
+    if (ev.length) {
+      evHtml = '<div class="day-events">' + ev.slice(0, 2).map(function (item) {
+        return '<div class="day-ev"><span class="day-dot"></span><div class="grow"><b>' + esc(item.title) + '</b>' +
+          (item.note ? '<small>' + esc(item.note) + '</small>' : "") + "</div>" +
+          '<button class="ghost icononly" data-act="edit-event" data-id="' + item.id + '" aria-label="' + esc(tr("Edit", "Sửa")) + '" title="' + esc(tr("Edit", "Sửa")) + '">' + ico("pencil") + "</button></div>";
+      }).join("") + (ev.length > 2 ? '<span class="day-ev-more">+' + (ev.length - 2) + "</span>" : "") + "</div>";
+    }
     var hoursHtml = HB.CHI.map(function (c, k) {
       var nm = isVi() ? c : ((HI18.chi && HI18.chi[c]) || c);
       var a = (k * 2 + 23) % 24, b = (k * 2 + 1) % 24;
-      var rng = (a < 10 ? "0" : "") + a + "–" + (b < 10 ? "0" : "") + b + (isVi() ? " giờ" : "");
-      return '<div class="' + (hi.hours[k] ? "good" : "") + '"><b>' + esc(nm) + "</b>" + rng + "</div>";
+      var rng = (a < 10 ? "0" : "") + a + "–" + (b < 10 ? "0" : "") + b;
+      return '<span class="day-hour' + (hi.hours[k] ? " good" : "") + '"><b>' + esc(nm) + "</b><i>" + rng + "</i></span>";
     }).join("");
-    var hoursSec = '<section class="hb-day"><h3>' + esc(tr("Hours of the day (gold = auspicious hours)", "Giờ trong ngày (ô vàng là giờ hoàng đạo)")) + '</h3><div class="hb-hours">' + hoursHtml + "</div></section>";
-    var evHtml = "";
-    if (ev.length) {
-      evHtml = '<div class="hb-events">' + ev.map(function (item) {
-        return '<div class="evrow">' + (item.image ? '<img alt="" src="' + esc(evImg(item)) + '">' : "") +
-          '<div class="grow"><b>' + esc(item.title) + '</b><div class="muted">' + esc(item.note || "") + (item.repeat === "yearly" ? " · " + esc(tr("yearly", "hằng năm")) : "") + "</div></div>" +
-          '<button class="ghost icononly" data-act="edit-event" data-id="' + item.id + '" aria-label="' + esc(tr("Edit", "Sửa")) + '" title="' + esc(tr("Edit", "Sửa")) + '">' + ico("pencil") + "</button></div>";
-      }).join("") + "</div>";
-    }
-    var note = tr("Herb information is for reference only and does not replace diagnosis or treatment. Ask a doctor or a qualified herbalist before use, especially for children, pregnant women, or anyone taking medicine. The almanac information follows folk tradition.", "Thông tin cây thuốc chỉ để tham khảo, không thay thế chẩn đoán hay điều trị. Hãy hỏi bác sĩ hoặc lương y trước khi dùng, nhất là với trẻ nhỏ, phụ nữ mang thai, người đang uống thuốc. Phần xem ngày theo quan niệm dân gian.");
-    var ghost = state.dayGhost ? '<div class="hb-ghost" aria-hidden="true">' + state.dayGhost + "</div>" : "";
-    return '<div class="page-shell day-page">' + ctl +
-      '<div class="hblk"><div class="hb-cap"><i></i>' + esc(tr("Vietnamese Herb Garden", "Vườn thuốc Nam")) + "<i></i></div>" +
-      '<div class="hb-stack"><div class="hb-stub"></div><div class="hb-sheet">' + scene + moon + extraBox +
-      '<p class="hb-saying">' + esc(sayTxt) + "</p>" + herb + dayTable + hoursSec + evHtml + '<p class="hb-note">' + esc(note) + "</p></div>" + ghost + "</div></div></div>";
+    var herbPhoto = hvn.photo || hen.photo || "";
+    var artHtml = herbPhoto
+      ? '<img src="' + esc(herbPhoto) + '" alt="' + esc(herbName) + '">'
+      : '<svg viewBox="30 0 260 250" role="img" aria-label="' + esc(tr("Illustration of ", "Hình minh hoạ cây ") + herbName) + '">' + HB.draw(hvn, idx) + "</svg>";
+    var note = tr("For reference only - not medical advice. Ask a doctor or herbalist before use, especially for children, pregnant women, or anyone taking medicine. The almanac follows folk tradition.",
+      "Thông tin cây thuốc chỉ để tham khảo, không thay thế chẩn đoán hay điều trị. Hỏi bác sĩ hoặc lương y trước khi dùng, nhất là với trẻ nhỏ, phụ nữ mang thai, người đang uống thuốc. Phần xem ngày theo quan niệm dân gian.");
+    var lunarLine = tr("Lunar ", "Âm lịch ") + hL.d + " · " +
+      (hL.m === 1 ? tr("month 1", "tháng Giêng") : hL.m === 12 ? tr("month 12", "tháng Chạp") : tr("month ", "tháng ") + hL.m) +
+      (hL.leap ? (isVi() ? " nhuận" : " leap") : "") + " · " + yearCC;
+    return '<div class="day-page">' +
+      '<div class="day-sheet' + (hi.red ? " day-red" : "") + '"' + bgStyle + '>' +
+        '<div class="day-veil"></div>' +
+        '<div class="day-layout">' +
+          '<header class="day-head">' +
+            '<div class="day-topline"><span class="day-month">' + esc(tr("Month ", "Tháng ") + m + " · " + y) + '</span><span class="day-lunarline">' + esc(lunarLine) + '</span></div>' +
+            '<div class="day-daterow">' +
+              '<div class="day-number">' + d + '</div>' +
+              '<div class="day-datecopy">' +
+                '<h1 class="day-weekday">' + esc(dowName(dt.getDay())) + '</h1>' +
+                '<p class="day-canchi">' + esc(tr("Day " + canChi, "Ngày " + canChi)) + ' · ' + esc(tr("Month " + monChi, "Tháng " + monChi)) + '</p>' +
+                '<p class="day-meta">' + esc(hi.good ? tr("Auspicious day", "Hoàng đạo") : tr("Inauspicious day", "Hắc đạo")) + ' · ' + esc(tr("Star ", "Sao ") + starName) + ' · ' + esc((isVi() ? (hi.newTerm ? "Tiết " : "Đang tiết ") : (hi.newTerm ? "Term begins: " : "Solar term: ")) + tietName) + '</p>' +
+                (feasts ? '<div class="day-feasts">' + feasts + '</div>' : "") +
+                (badges ? '<div class="day-badges">' + badges + '</div>' : "") +
+              '</div>' +
+            '</div>' +
+          '</header>' +
+          '<section class="hg-frame">' +
+            '<div class="hg-art"><div class="hg-medal">' + artHtml + '</div></div>' +
+            '<div class="hg-body">' +
+              '<span class="hg-kicker">' + esc(tr("HERB OF THE DAY", "CÂY THUỐC HÔM NAY")) + '</span>' +
+              '<h2>' + esc(herbName) + '</h2>' +
+              (herbAlias ? '<p class="hg-alias">' + esc(herbAlias) + '</p>' : "") +
+              '<p class="hg-latin">' + esc(hvn.latin) + '</p>' +
+              '<p class="hg-use"><b>' + esc(tr("Uses", "Công dụng")) + '</b> ' + esc(hUse) + '</p>' +
+              '<div class="hg-chips"><span>' + esc(hPart) + '</span><span>' + esc(hTaste) + '</span><span>' + esc(hHow) + '</span></div>' +
+              '<p class="hg-warn"><b>' + esc(tr("Caution", "Lưu ý")) + '</b> ' + esc(hWarn) + '</p>' +
+              '<p class="hg-src">' + esc(tr("Source: Lich bloc Vuon Thuoc Nam — botanical plate from the Lich Gia Dinh collection", "Nguồn: Lịch bloc Vườn Thuốc Nam — hình minh hoạ từ bộ Lịch Gia Đình")) + '</p>' +
+            '</div>' +
+          '</section>' +
+          '<div class="day-gap" aria-hidden="true"></div>' +
+          '<footer class="day-foot">' +
+            '<div class="day-footrow">' +
+              (evHtml || '<div class="day-empty">' + esc(tr("No events", "Không có sự kiện")) + '</div>') +
+              '<div class="day-almanac"><span>' + esc(tr("Almanac", "Xem ngày")) + '</span><b>' + esc(trucName) + '</b><i>' + esc(napamName) + '</i><i>' + esc(tr("Clash ", "Xung ") + clash) + '</i><i>' + esc(tr("Joy ", "Hỷ ") + hyDir) + '</i><i>' + esc(tr("Wealth ", "Tài ") + taiDir) + '</i></div>' +
+            '</div>' +
+            '<div class="day-hours">' + hoursHtml + '</div>' +
+            '<p class="day-saying">' + esc(sayTxt) + '</p>' +
+            '<div class="day-legal"><span>' + esc(note) + '</span><span>' + esc(tr("Lich Gia Dinh", "Lịch Gia Đình")) + '</span></div>' +
+          '</footer>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
   }
 
   function openEventForm(dateId, eventId) {

@@ -577,3 +577,277 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
   html:not(.deskframe) .day-page .hb-stack { max-width: 440px; margin-left: auto; margin-right: auto; }
   html:not(.deskframe) .day-page .hb-stack { width: 100%; }
 }
+
+
+/* =====================================================================
+   Day page - one-screen premium calendar sheet
+   The wallpaper fills the day, the date and herb are paper cards on top,
+   and the whole sheet is sized to the viewport (no scrolling).
+   ===================================================================== */
+#main.day-mode { padding: 0 !important; overflow: hidden; background: transparent; }
+.day-page { height: 100%; min-height: 0; }
+.day-sheet {
+  position: relative; height: 100%; min-height: 0; overflow: hidden;
+  background-color: #F6EAD2; background-size: cover; background-position: center 42%;
+  animation: dayIn .38s cubic-bezier(.2, .7, .25, 1) both;
+}
+@keyframes dayIn { from { opacity: .35; transform: scale(1.012); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .day-sheet { animation: none; } }
+.day-veil {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(120% 60% at 50% 22%, rgba(255, 252, 245, .10) 0%, rgba(255, 250, 240, .38) 62%, rgba(251, 242, 226, .72) 100%),
+    linear-gradient(180deg, rgba(251, 244, 232, .72) 0%, rgba(251, 244, 232, .18) 26%, rgba(251, 244, 232, .10) 58%, rgba(248, 236, 216, .82) 100%);
+}
+.day-layout {
+  position: relative; z-index: 1; height: 100%; min-height: 0;
+  max-width: 680px; margin: 0 auto;
+  padding: max(8px, env(safe-area-inset-top, 0px)) max(10px, calc(env(safe-area-inset-right, 0px) + 6px)) max(8px, env(safe-area-inset-bottom, 0px)) max(10px, calc(env(safe-area-inset-left, 0px) + 6px));
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 8px;
+}
+.day-gap { min-height: 0; pointer-events: none; }
+.day-head {
+  position: relative; padding: 9px 13px 10px; border-radius: 18px;
+  background: rgba(255, 252, 246, .84);
+  border: 1px solid rgba(201, 164, 92, .55);
+  box-shadow: 0 7px 22px rgba(74, 40, 22, .13), inset 0 1px 0 rgba(255, 255, 255, .7);
+  -webkit-backdrop-filter: blur(11px) saturate(1.05); backdrop-filter: blur(11px) saturate(1.05);
+}
+.day-head::after {
+  content: ""; position: absolute; left: 13px; right: 13px; bottom: 5px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201, 164, 92, .5), transparent);
+}
+.day-topline {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  font: 700 9px/1.2 var(--ui); letter-spacing: .09em; text-transform: uppercase; color: #A3743F;
+}
+.day-lunarline { text-align: right; color: #9A5B2C; letter-spacing: .055em; }
+.day-daterow { display: flex; align-items: center; gap: 11px; margin-top: 3px; }
+.day-number {
+  flex: none; font-family: var(--serif); font-weight: 700;
+  font-size: clamp(46px, 10.6vh, 76px); line-height: .86;
+  color: var(--maroon); letter-spacing: -.025em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .85);
+}
+.day-datecopy { min-width: 0; flex: 1; }
+.day-weekday {
+  margin: 0; font-family: var(--serif); font-weight: 700;
+  font-size: clamp(16px, 2.5vh, 23px); line-height: 1.08; color: var(--maroon);
+}
+.day-canchi { margin: 2px 0 0; font: 600 10px/1.3 var(--ui); color: var(--copper); }
+.day-meta {
+  margin: 1px 0 0; font: 500 9px/1.3 var(--ui); color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.day-feasts, .day-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.day-feast {
+  padding: 1px 6px; border-radius: 999px; background: #FBE6D3; border: 1px solid #EFC9A6;
+  font: 700 8px/1.3 var(--ui); letter-spacing: .035em; color: var(--red-2);
+}
+.day-badge {
+  padding: 1px 6px; border-radius: 999px; font: 700 8px/1.3 var(--ui);
+  border: 1px solid var(--gold-line); background: var(--gold-soft); color: var(--copper);
+}
+.day-badge.off { background: var(--off-bg); border-color: var(--off-line); color: var(--off-ink); }
+.day-badge.early { background: var(--early-bg); border-color: var(--early-line); color: var(--early-ink); }
+.day-badge.hol { background: #F7E9CC; border-color: #E4CC9F; color: #8A5A1A; }
+.day-red .day-number, .day-red .day-weekday { color: var(--red-2); }
+
+/* herb card */
+.hg-frame {
+  position: relative; min-height: 0; display: grid;
+  grid-template-columns: clamp(98px, 29vw, 150px) minmax(0, 1fr);
+  gap: 13px; align-items: center;
+  padding: 12px 14px; border-radius: 20px;
+  background: #FFFCF6;
+  border: 1px solid #D9BE86;
+  box-shadow: 0 0 0 3px #FFFCF6, 0 0 0 4px rgba(201, 164, 92, .44), 0 16px 34px rgba(74, 40, 22, .17);
+}
+.hg-frame::before, .hg-frame::after {
+  content: ""; position: absolute; width: 15px; height: 15px; pointer-events: none;
+  border-color: rgba(201, 164, 92, .85); border-style: solid;
+}
+.hg-frame::before { top: 7px; left: 7px; border-width: 1px 0 0 1px; border-radius: 5px 0 0 0; }
+.hg-frame::after { bottom: 7px; right: 7px; border-width: 0 1px 1px 0; border-radius: 0 0 5px 0; }
+.hg-art { display: flex; align-items: center; justify-content: center; min-width: 0; }
+.hg-medal {
+  width: clamp(98px, 15.6vh, 142px); aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-items: center; padding: 9px; overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #FFFEF9 0%, #FBF2DF 56%, #EFDDBC 100%);
+  border: 1px solid #C9A45C;
+  box-shadow: inset 0 0 0 5px #FFFCF6, inset 0 0 0 6px rgba(201, 164, 92, .36), 0 9px 20px rgba(94, 27, 27, .14);
+}
+.hg-medal svg, .hg-medal img { display: block; width: 100%; height: 100%; }
+.hg-medal svg { object-fit: contain; }
+.hg-medal img { object-fit: cover; border-radius: 50%; padding: 0; }
+.hg-body { min-width: 0; min-height: 0; }
+.hg-kicker {
+  display: block; font: 700 8px/1.2 var(--ui); letter-spacing: .145em;
+  text-transform: uppercase; color: var(--red-2);
+}
+.hg-body h2 {
+  margin: 2px 0 0; font-family: var(--serif); font-weight: 700;
+  font-size: clamp(21px, 3vh, 29px); line-height: 1.04; color: var(--maroon); letter-spacing: -.012em;
+}
+.hg-alias { margin: 1px 0 0; font: 600 9.5px/1.2 var(--ui); color: var(--copper); }
+.hg-latin { margin: 2px 0 0; font: italic 500 10.5px/1.24 var(--serif); color: var(--copper); }
+.hg-use { margin: 6px 0 0; font: 500 12.5px/1.42 var(--serif); color: var(--ink-2); }
+.hg-use b {
+  margin-right: 4px; font: 700 8px/1 var(--ui); letter-spacing: .075em;
+  text-transform: uppercase; color: var(--red-2);
+}
+.hg-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.hg-chips span {
+  padding: 2px 6px; border-radius: 999px; background: #F8EEDD;
+  border: 1px solid #E8D6B8; font: 600 8.5px/1.2 var(--ui); color: var(--copper);
+}
+.hg-warn { margin: 5px 0 0; font: 500 9.5px/1.32 var(--ui); color: #9E332C; }
+.hg-warn b { margin-right: 3px; font: 700 8px/1 var(--ui); letter-spacing: .05em; text-transform: uppercase; }
+.hg-src {
+  margin: 5px 0 0; padding-top: 4px; border-top: 1px dotted #E2CFAC;
+  font: 500 7.5px/1.3 var(--ui); color: #A8937C;
+}
+
+/* footer */
+.day-foot {
+  position: relative; padding: 8px 10px 7px; border-radius: 16px;
+  background: rgba(255, 252, 246, .84);
+  border: 1px solid rgba(201, 164, 92, .45);
+  box-shadow: 0 7px 18px rgba(74, 40, 22, .10);
+  -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
+}
+.day-footrow { display: flex; align-items: flex-start; gap: 10px; min-height: 0; }
+.day-events { flex: 1 1 46%; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.day-ev { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.day-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--red); flex: none; }
+.day-ev .grow { min-width: 0; flex: 1; }
+.day-ev b {
+  display: block; font: 600 10px/1.2 var(--ui); color: var(--maroon);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.day-ev small {
+  display: block; font: 500 8.5px/1.2 var(--ui); color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.day-ev .ghost.icononly {
+  width: 22px; height: 22px; padding: 0; border-radius: 7px; flex: none;
+  background: #FFFDF8; border: 1px solid var(--gold-line); color: var(--copper);
+}
+.day-ev .ghost .ico { width: 12px; height: 12px; }
+.day-ev-more { font: 600 8.5px/1 var(--ui); color: var(--copper); }
+.day-empty { font: 500 9px/1.2 var(--ui); color: var(--faint); }
+.day-almanac {
+  flex: 1 1 54%; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline;
+  gap: 1px 6px; font: 500 8.5px/1.35 var(--ui); color: var(--muted);
+}
+.day-almanac span {
+  font: 700 7.5px/1.2 var(--ui); letter-spacing: .075em; text-transform: uppercase; color: var(--gold-2);
+}
+.day-almanac b { font-weight: 700; font-size: 9px; color: var(--maroon); }
+.day-almanac i { font-style: normal; }
+.day-hours { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; margin-top: 6px; }
+.day-hour {
+  display: flex; align-items: baseline; justify-content: center; gap: 2px;
+  padding: 2px 1px; border-radius: 5px; background: #FBF4E6; border: 1px solid #F0E1C6;
+  color: var(--muted); font: 500 7.5px/1 var(--ui);
+}
+.day-hour b { font-weight: 700; font-size: 8px; color: var(--copper); }
+.day-hour i { font-style: normal; font-size: 6.4px; }
+.day-hour.good { background: #F6E4BE; border-color: #E7CD97; color: var(--maroon); }
+.day-hour.good b { color: var(--red-2); }
+.day-saying {
+  margin: 5px 0 0; font: italic 500 8.5px/1.3 var(--serif); color: var(--copper);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.day-legal {
+  display: flex; gap: 6px; margin-top: 4px; padding-top: 3px;
+  border-top: 1px solid rgba(201, 164, 92, .22); font: 500 6.8px/1.25 var(--ui); color: #A8937C;
+}
+.day-legal span:first-child {
+  flex: 1; min-width: 0; overflow: hidden; display: -webkit-box;
+  -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.day-legal span:last-child {
+  flex: none; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #B98C3F;
+}
+
+/* short phones */
+@media (max-height: 720px) and (orientation: portrait) {
+  .day-layout { gap: 6px; padding-top: max(6px, env(safe-area-inset-top, 0px)); padding-bottom: max(6px, env(safe-area-inset-bottom, 0px)); }
+  .day-head { padding: 7px 11px 8px; }
+  .day-number { font-size: clamp(42px, 9.6vh, 58px); }
+  .hg-frame { grid-template-columns: clamp(86px, 26vw, 118px) minmax(0, 1fr); gap: 10px; padding: 9px 11px; }
+  .hg-medal { width: clamp(86px, 14vh, 112px); padding: 7px; }
+  .hg-body h2 { font-size: clamp(19px, 2.7vh, 24px); }
+  .hg-use { font-size: 11.5px; line-height: 1.36; }
+  .hg-warn { font-size: 9px; }
+  .day-foot { padding: 7px 9px 6px; }
+}
+
+/* landscape phone - two columns, compact footer, no scrolling */
+@media (orientation: landscape) and (max-height: 560px) {
+  html:not(.deskframe) .day-layout {
+    max-width: 1000px; gap: 5px;
+    padding-top: max(5px, env(safe-area-inset-top, 0px)); padding-bottom: max(5px, env(safe-area-inset-bottom, 0px));
+    grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  html:not(.deskframe) .day-gap { display: none; }
+  html:not(.deskframe) .day-head {
+    grid-column: 1; grid-row: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: center;
+    padding: 7px 10px 8px;
+  }
+  html:not(.deskframe) .hg-frame { grid-column: 2; grid-row: 1; padding: 8px 11px; gap: 9px; grid-template-columns: clamp(72px, 10.5vh, 96px) minmax(0, 1fr); }
+  html:not(.deskframe) .hg-medal { width: clamp(72px, 10.5vh, 96px); padding: 6px; }
+  html:not(.deskframe) .hg-body h2 { font-size: clamp(17px, 4.6vh, 21px); }
+  html:not(.deskframe) .hg-latin { font-size: 9px; }
+  html:not(.deskframe) .hg-use { font-size: 10.5px; line-height: 1.34; margin-top: 4px; }
+  html:not(.deskframe) .hg-chips { margin-top: 4px; gap: 3px; }
+  html:not(.deskframe) .hg-chips span { font-size: 7.8px; padding: 1px 5px; }
+  html:not(.deskframe) .hg-warn { font-size: 8.3px; margin-top: 3px; }
+  html:not(.deskframe) .hg-src { font-size: 6.4px; margin-top: 3px; padding-top: 3px; }
+  html:not(.deskframe) .day-number { font-size: clamp(42px, 11.5vh, 58px); }
+  html:not(.deskframe) .day-weekday { font-size: clamp(14px, 4.2vh, 18px); }
+  html:not(.deskframe) .day-canchi { font-size: 8.8px; }
+  html:not(.deskframe) .day-meta { font-size: 8px; }
+  html:not(.deskframe) .day-topline { font-size: 8px; }
+  html:not(.deskframe) .day-feasts, html:not(.deskframe) .day-badges { margin-top: 3px; gap: 3px; }
+  html:not(.deskframe) .day-feast, html:not(.deskframe) .day-badge { font-size: 7.3px; padding: 0 5px; }
+  html:not(.deskframe) .day-foot { grid-column: 1 / -1; grid-row: 2; padding: 4px 8px; border-radius: 12px; }
+  html:not(.deskframe) .day-hours, html:not(.deskframe) .day-saying { display: none; }
+  html:not(.deskframe) .day-ev b { font-size: 9px; }
+  html:not(.deskframe) .day-ev small { font-size: 8px; }
+  html:not(.deskframe) .day-almanac { font-size: 8px; gap: 1px 5px; }
+  html:not(.deskframe) .day-almanac b { font-size: 8.5px; }
+  html:not(.deskframe) .day-legal { margin-top: 2px; padding-top: 2px; font-size: 6.2px; }
+  html:not(.deskframe) .day-legal span:first-child { -webkit-line-clamp: 1; }
+}
+
+/* iPad landscape and wide tablets - two columns, larger paper cards */
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 561px) {
+  html:not(.deskframe) .day-layout {
+    max-width: 1020px; gap: 10px;
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  html:not(.deskframe) .day-gap { display: block; grid-column: 1 / -1; grid-row: 2; }
+  html:not(.deskframe) .day-head {
+    grid-column: 1; grid-row: 1; align-self: start; display: flex; flex-direction: column; justify-content: center;
+    padding: 14px 18px;
+  }
+  html:not(.deskframe) .hg-frame { grid-column: 2; grid-row: 1; padding: 16px 18px; gap: 16px; }
+  html:not(.deskframe) .day-foot { grid-column: 1 / -1; grid-row: 3; }
+  html:not(.deskframe) .day-number { font-size: clamp(58px, 10vh, 88px); }
+  html:not(.deskframe) .day-weekday { font-size: clamp(19px, 3vh, 26px); }
+  html:not(.deskframe) .day-canchi { font-size: 11px; }
+  html:not(.deskframe) .day-meta { font-size: 10px; }
+  html:not(.deskframe) .hg-body h2 { font-size: clamp(24px, 4vh, 32px); }
+  html:not(.deskframe) .hg-use { font-size: 14px; }
+  html:not(.deskframe) .hg-chips span { font-size: 9.5px; }
+  html:not(.deskframe) .hg-warn { font-size: 10.5px; }
+  html:not(.deskframe) .hg-src { font-size: 8px; }
+  html:not(.deskframe) .day-ev b { font-size: 11px; }
+  html:not(.deskframe) .day-almanac { font-size: 9px; }
+  html:not(.deskframe) .day-hour { font-size: 8px; }
+  html:not(.deskframe) .day-hour b { font-size: 8.5px; }
+}
