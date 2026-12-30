@@ -1,26 +1,26 @@
 {
-  "name": "My Calendar",
-  "short_name": "My Calendar",
+  "name": "Lịch Gia Đình · My Family Calendar",
+  "short_name": "Lịch Gia Đình",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f5f5f7",
-  "theme_color": "#ffffff",
+  "background_color": "#FBF3E4",
+  "theme_color": "#FCF7EE",
   "icons": [
     {
-      "src": "apple-touch-icon.png",
+      "src": "apple-touch-icon.png?v=20261230c",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-192.png",
+      "src": "icon-192.png?v=20261230c",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-512.png?v=20261230c",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

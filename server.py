@@ -164,6 +164,13 @@ class App(BaseHTTPRequestHandler):
                 return
             self.send_file(os.path.join(STATIC, name.replace("/", os.sep)))
             return
+        if path.startswith("/images/"):
+            name = safe_name(path[len("/images/"):])
+            if not name:
+                self.send(404, "Not found", "text/plain")
+                return
+            self.send_file(os.path.join(ROOT, "images", name))
+            return
         self.send(404, "Not found", "text/plain; charset=utf-8")
 
     def do_POST(self):
