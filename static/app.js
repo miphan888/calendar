@@ -989,7 +989,6 @@
               '<p class="hg-use"><b>' + esc(tr("Uses", "Công dụng")) + '</b> ' + esc(hUse) + '</p>' +
               '<div class="hg-chips"><span>' + esc(hPart) + '</span><span>' + esc(hTaste) + '</span><span>' + esc(hHow) + '</span></div>' +
               '<p class="hg-warn"><b>' + esc(tr("Caution", "Lưu ý")) + '</b> ' + esc(hWarn) + '</p>' +
-              '<p class="hg-src">' + esc(tr("Source: Lich bloc Vuon Thuoc Nam — botanical plate from the Lich Gia Dinh collection", "Nguồn: Lịch bloc Vườn Thuốc Nam — hình minh hoạ từ bộ Lịch Gia Đình")) + '</p>' +
             '</div>' +
           '</section>' +
           '<div class="day-gap" aria-hidden="true"></div>' +
