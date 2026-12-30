@@ -54,15 +54,28 @@ html, body { background: #FBF3E4; }
 
 /* ------------------------------------------------------------------ header */
 #top {
-  padding: calc(6px + var(--safe-t)) 14px 6px;
+  padding: calc(6px + var(--safe-t)) max(14px, calc(env(safe-area-inset-right, 0px) + 10px)) 6px max(14px, calc(env(safe-area-inset-left, 0px) + 10px));
   background: #FCF7EE url("ornament-header.svg") top center / cover no-repeat;
   border-bottom: 1px solid var(--gold-line);
   box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .55);
 }
+#main {
+  padding-left: max(14px, calc(env(safe-area-inset-left, 0px) + 10px));
+  padding-right: max(14px, calc(env(safe-area-inset-right, 0px) + 10px));
+}
 .topbar { min-height: 54px; gap: 8px; }
 .brandlock { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; overflow: hidden; }
 .brand-mark { width: 44px; height: 44px; flex: none; display: block; filter: drop-shadow(0 1px 2px rgba(94, 27, 27, .12)); }
-.brand-word { height: 30px; width: auto; max-width: 100%; flex: 0 1 auto; display: block; }
+.brand-col { display: flex; flex-direction: column; justify-content: center; min-width: 0; overflow: hidden; }
+.brand-title { height: 18px; width: auto; max-width: 100%; display: block; }
+.brand-title-text {
+  font-family: var(--serif); font-size: 15px; font-weight: 700; line-height: 1.02;
+  letter-spacing: .02em; color: var(--maroon); white-space: nowrap;
+}
+.brand-tag {
+  margin-top: 3px; font-family: var(--ui); font-size: 10.5px; font-weight: 700;
+  letter-spacing: .055em; color: #9A5B2C; text-transform: uppercase; white-space: nowrap;
+}
 .topacts { margin-left: auto; display: flex; align-items: center; gap: 7px; flex: none; }
 .hocbtn {
   width: 38px; height: 38px; flex: none; border-radius: 12px; display: grid; place-items: center;
@@ -83,6 +96,8 @@ html, body { background: #FBF3E4; }
   border-top: 1px solid var(--gold-line);
   padding-top: 6px;
   padding-bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) - 16px));
+  padding-left: max(6px, env(safe-area-inset-left, 0px));
+  padding-right: max(6px, env(safe-area-inset-right, 0px));
   box-shadow: 0 -6px 18px rgba(94, 27, 27, .035);
 }
 .tabbtn { height: 50px; gap: 2px; color: var(--muted); font-size: 10px; font-weight: 600; }
@@ -484,14 +499,17 @@ html.deskframe #app {
 }
 html.deskframe #top { padding: 8px 14px 6px; }
 html.deskframe .brand-mark { width: 42px; height: 42px; }
-html.deskframe .brand-word { height: 29px; }
+html.deskframe .brand-title { height: 18px; }
+html.deskframe .brand-title-text { font-size: 15px; }
 html.deskframe .mini { border-radius: 14px; }
 html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { border-radius: 14px; }
 
 /* --------------------------------------------------------------- small bits */
 @media (max-width: 380px) {
   .brand-mark { width: 40px; height: 40px; }
-  .brand-word { height: 26px; }
+  .brand-title { height: 16px; }
+  .brand-title-text { font-size: 14px; }
+  .brand-tag { font-size: 10px; }
   .hocbtn { width: 34px; height: 34px; border-radius: 10px; }
   .hocbtn .ico { width: 16px; height: 16px; }
 }
@@ -499,11 +517,63 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
   .orn-title h2 { font-size: 15px; }
   .orn-l, .orn-r { width: 26px; }
   .brand-mark { width: 38px; height: 38px; }
-  .brand-word { height: 24px; }
+  .brand-title { height: 15px; }
+  .brand-title-text { font-size: 13.2px; }
+  .brand-tag { font-size: 9.5px; }
 }
 @media (max-width: 340px) {
   .topacts { gap: 5px; }
   .hocbtn { width: 32px; height: 32px; }
   .brand-mark { width: 36px; height: 36px; }
-  .brand-word { height: 23px; }
+  .brand-title { height: 14.5px; }
+  .brand-title-text { font-size: 12.6px; }
+  .brand-tag { font-size: 9px; }
+}
+
+/* ------------------------------------------------- landscape phones
+   A rotated phone must never squash the calendar. The year keeps four
+   months in one row with a readable minimum card height, the month keeps
+   fixed rows, and the day sheet stays a printed 440 px page. The whole
+   #main scrolls instead of shrinking the days. */
+@media (orientation: landscape) and (max-height: 560px) {
+  html:not(.deskframe) #top {
+    background-size: auto 100%;
+    background-position: top right;
+  }
+  html:not(.deskframe) .year-grid {
+    flex: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: minmax(150px, auto);
+    gap: 5px;
+    padding: 0 0 2px;
+  }
+  html:not(.deskframe) .year-grid .mini { min-height: 0; padding: 5px 6px 4px; }
+  html:not(.deskframe) .year-grid .mini h3 { font-size: 12px; margin-bottom: 2px; }
+  html:not(.deskframe) .year-grid .mini .wk { font-size: 7px; }
+  html:not(.deskframe) .year-grid .mini .n { font-size: 9.5px; }
+  html:not(.deskframe) .year-grid .mini .day.today .n { width: 14px; height: 14px; font-size: 8.5px; }
+  html:not(.deskframe) .year-title { margin: 0 0 2px; }
+  html:not(.deskframe) .year-title .titletext { font-size: 14.5px; }
+  html:not(.deskframe) .year-title .titlenav { width: 28px; height: 28px; }
+  html:not(.deskframe) .yseg { margin-bottom: 2px; }
+  html:not(.deskframe) .yseg button { height: 26px; padding: 0 9px; font-size: 10.5px; }
+  html:not(.deskframe) .school-legend { font-size: 9.5px; margin-bottom: 2px; row-gap: 2px; }
+  html:not(.deskframe) .month-page .month-title { margin-bottom: 2px; }
+  html:not(.deskframe) .month-page .month-title .mtt b { font-size: 16px; }
+  html:not(.deskframe) .month-page .month-title .mtt span { font-size: 10px; }
+  html:not(.deskframe) .month-page .month-title .titlenav { width: 30px; height: 30px; }
+  html:not(.deskframe) .month-page .month-orn { margin-bottom: 2px; }
+  html:not(.deskframe) .month-page .school-legend { margin-bottom: 2px; font-size: 9.5px; }
+  html:not(.deskframe) .wrap.month .wk { font-size: 9px; }
+  html:not(.deskframe) .wrap.month .grid { grid-auto-rows: 26px; }
+  html:not(.deskframe) .wrap.month .day .n { font-size: 13px; }
+  html:not(.deskframe) .wrap.month .day .l { font-size: 7px; }
+  html:not(.deskframe) .wrap.month .day.today .n { width: 18px; height: 18px; font-size: 9px; }
+  html:not(.deskframe) .prayer-page,
+  html:not(.deskframe) .events-page,
+  html:not(.deskframe) .settings-page,
+  html:not(.deskframe) .conv-page { width: 100%; max-width: 560px; margin-left: auto; margin-right: auto; }
+  html:not(.deskframe) .day-page .hb-ctl,
+  html:not(.deskframe) .day-page .hb-stack { max-width: 440px; margin-left: auto; margin-right: auto; }
+  html:not(.deskframe) .day-page .hb-stack { width: 100%; }
 }

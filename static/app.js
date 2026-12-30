@@ -370,6 +370,7 @@
   }
 
   function render() {
+    document.title = isVi() ? "Lịch Gia Đình · My Family Calendar" : "My Family Calendar · Lịch Gia Đình";
     paintTabs();
     var top = document.getElementById("top");
     var main = document.getElementById("main");
@@ -408,12 +409,17 @@
   }
 
   function headerHTML() {
+    var vi = isVi();
     var hoc = '<button class="hocbtn' + (state.student ? " on" : "") + '" data-act="student" aria-label="' + esc(tr("School calendar", "Lịch học")) + '" title="' + esc(tr("School calendar", "Lịch học")) + '">' + ico("student") + "</button>";
     var refresh = '<button class="hocbtn refreshbtn" data-act="refresh" aria-label="' + esc(tr("Refresh", "Làm mới")) + '" title="' + esc(tr("Refresh", "Làm mới")) + '">' + ico("refresh") + "</button>";
     var lang = '<button class="hocbtn langbtn" data-act="lang" aria-label="' + esc(tr("Language: English (tap for Tiếng Việt)", "Ngôn ngữ: Tiếng Việt (bấm để đổi English)")) + '" title="' + esc(tr("Language: English (tap for Tiếng Việt)", "Ngôn ngữ: Tiếng Việt (bấm để đổi English)")) + '">' + ico("lang") + "</button>";
+    var title = vi
+      ? '<img class="brand-title" src="' + url("images/brand-title.png?v=20261230d") + '" alt="LỊCH GIA ĐÌNH">'
+      : '<span class="brand-title-text">MY FAMILY<br>CALENDAR</span>';
+    var tagline = vi ? "GẮN KẾT YÊU THƯƠNG" : "BOUND BY LOVE";
     return '<div class="topbar"><div class="brandlock">' +
-      '<img class="brand-mark" src="' + url("static/logo.png?v=20261230c") + '" alt="">' +
-      '<img class="brand-word" src="' + url("images/brand-wordmark.png?v=20261230c") + '" alt="LỊCH GIA ĐÌNH — MY FAMILY CALENDAR · GẮN KẾT YÊU THƯƠNG">' +
+      '<img class="brand-mark" src="' + url("static/logo.png?v=20261230d") + '" alt="">' +
+      '<div class="brand-col">' + title + '<span class="brand-tag">' + esc(tagline) + '</span></div>' +
       '</div><div class="topacts">' + lang + refresh + hoc + "</div></div>";
   }
   function ornTitle(text) {
@@ -1543,7 +1549,7 @@
       '<button class="ev-add" data-act="add-event" aria-label="' + esc(tr("Add event", "Thêm sự kiện")) + '" title="' + esc(tr("Add event", "Thêm sự kiện")) + '">' + ico("plus") + "</button></div>";
     if (!rows.length) {
       html += '<div class="ev-empty">' +
-        '<img class="ev-ill" src="' + url("images/events-empty.png?v=20261230c") + '" alt="">' +
+        '<img class="ev-ill" src="' + url("images/events-empty.png?v=20261230d") + '" alt="">' +
         '<h3>' + esc(tr("No events yet", "Chưa có sự kiện nào")) + '</h3>' +
         '<p>' + esc(tr("Add birthdays, anniversaries or family dates — solar or lunar, repeated yearly.", "Thêm ngày giờ, sinh nhật, kỷ niệm, ngày riêng của gia đình – áp dụng dương lịch hoặc âm lịch, lặp lại hằng năm.")) + "</p></div>" +
         '<button class="ev-empty-add" data-act="add-event"><i>' + ico("plus") + "</i>" + esc(tr("Add the first event", "Thêm sự kiện đầu tiên")) + "</button>";
