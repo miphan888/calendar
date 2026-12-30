@@ -420,7 +420,7 @@
     if (act === "student") {
       state.student = !state.student;
       state.prefs.student = state.student;
-      api("/api/prefs", { method: "POST", body: state.prefs }).catch(function () {});
+      savePrefs();
       render();
     }
   }
