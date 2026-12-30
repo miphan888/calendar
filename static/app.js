@@ -425,6 +425,12 @@
     }
   }
 
+  function legendHTML() {
+    if (!state.student) return "";
+    return '<div class="school-legend" aria-label="' + esc(tr("School calendar colours", "Màu lịch học")) + '">' +
+      '<span><i class="off"></i>' + esc(tr("Days off", "Nghỉ học")) + "</span>" +
+      '<span><i class="early"></i>' + esc(tr("Early dismissal", "Về sớm")) + "</span></div>";
+  }
   function monthHTML() {
     var y = state.y, m = state.m;
     var last = daysIn(y, m);
@@ -442,6 +448,7 @@
       listBtn +
       '<button class="titlenav" data-act="prev" aria-label="' + esc(tr("Previous month", "Tháng trước")) + '">' + ico("left") + "</button>" +
       '<button class="titlenav" data-act="next" aria-label="' + esc(tr("Next month", "Tháng sau")) + '">' + ico("right") + "</button></div>" +
+      legendHTML() +
       '<div class="wrap month"><div class="wk">' + wkShort().map(function (w) { return "<span>" + w + "</span>"; }).join("") + "</div>";
     html += '<div class="grid">';
     var start = (new Date(y, m - 1, 1).getDay() + 6) % 7;
@@ -509,6 +516,7 @@
       '<button class="titlenav" data-act="prev" aria-label="' + esc(tr("Previous year", "Năm trước")) + '">' + ico("left") + "</button>" +
       '<button class="titletext" data-act="today" title="' + esc(tr("Back to this year", "Về năm nay")) + '">' + (isVi() ? "NĂM " : "YEAR ") + y + " · " + esc(ycc) + "</button>" +
       '<button class="titlenav" data-act="next" aria-label="' + esc(tr("Next year", "Năm sau")) + '">' + ico("right") + "</button></div>" +
+      legendHTML() +
       '<div class="wrap year"><div class="year-grid">';
     for (var m = 1; m <= 12; m++) {
       var isNow = y === now.getFullYear() && m === now.getMonth() + 1;
