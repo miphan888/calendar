@@ -1,6 +1,6 @@
-# Lịch Việt
+# My Calendar
 
-Solar calendar with the Vietnamese lunar date under each day, North America holidays, Tet, a two-way date converter, household prayers, and the Manteca Unified student calendar.
+A bright, premium Vietnamese family calendar: solar calendar with the lunar date under each day, North America and Vietnamese holidays, Tết, a solar–lunar converter, household prayers, the Manteca Unified student calendar (days off and early dismissals are filled in the cells and listed by month), and a daily "Vườn Thuốc Nam" page with the herb of the day (cây thuốc and vị thuốc), the almanac and the hours. English and Tiếng Việt; English by default.
 
 On this computer: double-click `Open Lich Viet.bat`, then http://127.0.0.1:8488/
 
