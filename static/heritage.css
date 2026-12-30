@@ -92,7 +92,7 @@ html, body { background: var(--card); }
 
 /* --------------------------------------------------------------------- nav */
 #tab {
-  background: rgba(253, 248, 239, .97);
+  background: #FFFCF6;
   border-top: 1px solid var(--gold-line);
   padding-top: 6px;
   padding-bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) - 16px));
