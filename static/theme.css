@@ -256,6 +256,16 @@ body { color: var(--ink); font-family: var(--ui); -webkit-font-smoothing: antial
 
 /* ------------------------------------------------------------ converter */
 .conv-page { padding-top: 2px; }
+.conv-card.conv-solar-card { display: block; }
+.conv-solar-head { display: flex; align-items: center; gap: 12px; }
+.conv-solar-head .conv-body { flex: 1; min-width: 0; }
+.conv-today { flex: none; color: var(--red); }
+.conv-pick { display: grid; grid-template-columns: 1fr 1.45fr 1.1fr; gap: 8px; margin-top: 12px; }
+.conv-sel { display: block; min-width: 0; }
+.conv-sel span { display: block; margin-bottom: 4px; font-family: var(--ui); font-size: 11px; font-weight: 700; color: var(--muted); }
+.conv-sel select { width: 100%; height: 46px; padding: 0 8px; font-size: 15px; font-weight: 600; border-radius: 10px; }
+.conv-weekday { font-family: var(--ui); font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+
 .conv-card { position: relative; display: flex; align-items: center; gap: 12px; padding: 16px; margin: 0 0 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
 .conv-ico { width: 42px; height: 42px; flex: none; border-radius: 12px; display: grid; place-items: center; color: var(--red); background: var(--red-soft); border: 0; }
 .conv-ico .ico { width: 20px; height: 20px; }

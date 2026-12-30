@@ -96,13 +96,13 @@
     return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
   }
 
-  var now = new Date();
+  var vnNow = L.zonedParts(Date.now(), 7);
   var state = {
     view: "cal",
     mode: "year",
     lang: "en",
-    y: now.getFullYear(),
-    m: now.getMonth() + 1,
+    y: vnNow.year,
+    m: vnNow.month,
     student: false,
     events: [],
     profile: { husband: "", wife: "", children: [], address: "", hometown: "", hoNoi: "", hoNgoai: "" },
@@ -117,13 +117,14 @@
     convOut: null,
     prayerId: null,
     prayerCat: "le-tet",
-    prayerDate: iso(now.getFullYear(), now.getMonth() + 1, now.getDate()),
+    prayerDate: iso(vnNow.year, vnNow.month, vnNow.day),
     q: "",
     bgSize: {}
   };
   var bgLayer = 0;
   var bgShown = "";
   var bgTimer = 0;
+  var dayBgTimer = 0;
   var serverOn = false;
   var BASE = (function () {
     var s = document.currentScript && document.currentScript.src;
@@ -167,8 +168,11 @@
   }
   function localOffset() { return -new Date().getTimezoneOffset() / 60; }
   function today() {
-    var d = new Date();
-    return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() };
+    /* The calendar's "today" is the civil date in Vietnam (UTC+7), not the
+       device timezone: solar and lunar days must agree with the Vietnamese
+       calendar even when the computer/phone is many hours behind. */
+    var p = L.zonedParts(Date.now(), 7);
+    return { y: p.year, m: p.month, d: p.day };
   }
   function lunOf(y, m, d) { return L.solarToLunarCached(d, m, y); }
   /* B-crew workday: Thu/Fri/Sat every week, Wednesday only in the 4-day
@@ -380,6 +384,16 @@
       state.dayGhost = "";
       if (gh) setTimeout(function () { if (gh.parentNode) gh.parentNode.removeChild(gh); }, 620);
     }
+    clearInterval(dayBgTimer);
+    dayBgTimer = 0;
+    if (state.view === "cal" && state.day) {
+      dayBgTimer = setInterval(function () {
+        if (state.view !== "cal" || !state.day) return;
+        pickDayBg();
+        var sc = document.querySelector(".hb-scene");
+        if (sc && state.dayBg) sc.style.backgroundImage = "url('" + bgUrl(state.dayBg).replace(/'/g, "%27") + "')";
+      }, 30000);
+    }
   }
 
   function headerHTML() {
@@ -509,7 +523,7 @@
 
   function yearHTML() {
     var y = state.y;
-    var now = new Date();
+    var vt = today();
     var tallCard = window.matchMedia && window.matchMedia("(min-width: 700px) and (min-height: 700px)").matches;
     var ycc = L.yearCanChi(y).text.toUpperCase();
     var html = '<div class="page-shell year-page"><div class="page-title year-title">' +
@@ -519,7 +533,7 @@
       legendHTML() +
       '<div class="wrap year"><div class="year-grid">';
     for (var m = 1; m <= 12; m++) {
-      var isNow = y === now.getFullYear() && m === now.getMonth() + 1;
+      var isNow = y === vt.y && m === vt.m;
       html += '<button class="mini' + (isNow ? " now" : "") + '" data-month="' + m + '" aria-label="' + esc(monthName(m) + " " + y) + '"><h3>' + esc(monthName(m)) + "</h3>";
       var start = (new Date(y, m - 1, 1).getDay() + 6) % 7;
       var last = daysIn(y, m);
@@ -621,6 +635,13 @@
       render();
       return;
     }
+    if (act === "conv-today") {
+      var tc = today();
+      state.conv = { y: tc.y, m: tc.m, d: tc.d };
+      state.convOut = { y: tc.y, m: tc.m, d: tc.d };
+      render();
+      return;
+    }
     if (act === "convert") { convApply(); return; }
     if (act === "use-today") {
       var t2 = today();
@@ -630,10 +651,10 @@
   }
   function onMainInput(e) {
     if (e.target.id === "pq") { state.q = e.target.value; renderListOnly(); return; }
-    if (e.target.id === "convDate") convDateChanged();
   }
   function onMainChange(e) {
     if (e.target.id === "pq") { state.q = e.target.value; renderListOnly(); return; }
+    if (e.target.id === "convDay" || e.target.id === "convMonth" || e.target.id === "convYear") { convPick(); return; }
     if (e.target.id === "hbPick") {
       if (e.target.value) {
         openDay(e.target.value, true);
@@ -772,7 +793,7 @@
     state.view = "cal";
     state.sheet = null;
     document.getElementById("sheet").hidden = true;
-    if (changed || !state.dayBg) pickDayBg();
+    pickDayBg();
     render();
   }
   function stepDay(delta) {
@@ -1017,22 +1038,34 @@
   }
 
   /* ---- converter: pick a solar date, press Convert, read the lunar date ---- */
-  function convDateText(c) {
-    return pad(c.d) + " / " + pad(c.m) + " / " + c.y + " (" + dowName(new Date(c.y, c.m - 1, c.d).getDay()) + ")";
-  }
+  /* ---- converter: pick a solar day / month / year; the lunar date updates at once ---- */
   function convPageHTML() {
     if (!state.conv) { var t = today(); state.conv = { y: t.y, m: t.m, d: t.d }; }
     if (!state.convOut) state.convOut = { y: state.conv.y, m: state.conv.m, d: state.conv.d };
     var c = state.conv;
+    var maxD = daysIn(c.y, c.m);
+    var dayOpts = "";
+    for (var i = 1; i <= maxD; i++) dayOpts += '<option value="' + i + '"' + (i === c.d ? " selected" : "") + ">" + pad(i) + "</option>";
+    var monthOpts = "";
+    for (var mm = 1; mm <= 12; mm++) monthOpts += '<option value="' + mm + '"' + (mm === c.m ? " selected" : "") + ">" + esc(monthName(mm)) + "</option>";
+    var yearOpts = "";
+    for (var yy = 1900; yy <= 2100; yy++) yearOpts += '<option value="' + yy + '"' + (yy === c.y ? " selected" : "") + ">" + yy + "</option>";
+    var wd = dowName(new Date(c.y, c.m - 1, c.d).getDay()) + " · " + pad(c.d) + "/" + pad(c.m) + "/" + c.y;
     return '<div class="page-shell conv-page"><h2 class="page-title conv-title">' + esc(tr("SOLAR – LUNAR CONVERTER", "ĐỔI NGÀY ÂM - DƯƠNG")) + "</h2>" +
-      '<div class="conv-card">' +
-        '<span class="conv-ico">' + ico("cal") + '</span>' +
-        '<div class="conv-body"><span class="conv-label">' + esc(tr("Solar date:", "Dương lịch:")) + '</span><b class="conv-value" id="convDateText">' + esc(convDateText(c)) + '</b></div>' +
-        '<input id="convDate" class="conv-date-input" type="date" value="' + iso(c.y, c.m, c.d) + '" aria-label="' + esc(tr("Solar date", "Ngày dương lịch")) + '">' +
-      '</div>' +
-      '<button class="conv-btn" data-act="convert" aria-label="' + esc(tr("Convert", "Chuyển đổi")) + '" title="' + esc(tr("Convert", "Chuyển đổi")) + '">' + ico("swap") + '</button>' +
+      '<div class="conv-card conv-solar-card">' +
+        '<div class="conv-solar-head">' +
+          '<span class="conv-ico">' + ico("cal") + "</span>" +
+          '<div class="conv-body"><span class="conv-label">' + esc(tr("Solar date", "Dương lịch")) + '</span><div class="conv-weekday" id="convWeekday">' + esc(wd) + "</div></div>" +
+          '<button class="ghost icononly conv-today" data-act="conv-today" aria-label="' + esc(tr("Today", "Hôm nay")) + '" title="' + esc(tr("Today", "Hôm nay")) + '">' + ico("today") + "</button>" +
+        "</div>" +
+        '<div class="conv-pick">' +
+          '<label class="conv-sel"><span>' + esc(tr("Day", "Ngày")) + '</span><select id="convDay" aria-label="' + esc(tr("Solar day", "Ngày dương lịch")) + '">' + dayOpts + "</select></label>" +
+          '<label class="conv-sel"><span>' + esc(tr("Month", "Tháng")) + '</span><select id="convMonth" aria-label="' + esc(tr("Solar month", "Tháng dương lịch")) + '">' + monthOpts + "</select></label>" +
+          '<label class="conv-sel"><span>' + esc(tr("Year", "Năm")) + '</span><select id="convYear" aria-label="' + esc(tr("Solar year", "Năm dương lịch")) + '">' + yearOpts + "</select></label>" +
+        "</div>" +
+      "</div>" +
       '<div id="convResult" class="conv-card conv-result"></div>' +
-    '</div>';
+    "</div>";
   }
   function convPaintResult() {
     var c = state.convOut || state.conv;
@@ -1043,66 +1076,67 @@
     var yc = L.yearCanChi(lun.year);
     var tiet = L.tietKhi(c.d, c.m, c.y);
     var huong = L.huongOf(cc.can);
-    var dayTxt, monthTxt, ycTxt;
+    var dayTxt, monthTxt, yearTxt;
     if (isVi()) {
-      dayTxt = L.dayLabel(lun.day); dayTxt = dayTxt.charAt(0).toUpperCase() + dayTxt.slice(1);
-      monthTxt = L.monthLabel(lun.month, lun.leap); monthTxt = monthTxt.charAt(0).toUpperCase() + monthTxt.slice(1);
-      ycTxt = yc.text;
+      dayTxt = "Ngày " + lun.day;
+      monthTxt = "Tháng " + lun.month + (lun.leap ? " nhuận" : "");
+      yearTxt = "Năm " + yc.text + " (" + lun.year + ")";
     } else {
-      dayTxt = lunarDayEn(lun.day);
-      monthTxt = lunarMonthLabel(lun.month, lun.leap);
-      ycTxt = yc.text;
+      dayTxt = "Day " + lun.day;
+      monthTxt = "Month " + lun.month + (lun.leap ? " (leap)" : "");
+      yearTxt = "Year " + yc.text + " (" + lun.year + ")";
     }
     var box = document.getElementById("convResult");
     if (!box) return;
     var lines;
     if (isVi()) {
-      lines = "<p>Ngày " + esc(cc.text) + ", Tháng " + esc(mc.text) + "</p>" +
+      lines = "<p>Ngày " + esc(cc.text) + ", Tháng " + esc(mc.text) + " · " + esc(L.monthLabel(lun.month, lun.leap)) + "</p>" +
         "<p>Tiết " + esc(tiet.name) + " - Hướng " + esc(huong) + "</p>";
     } else {
       lines = "<p>Day " + esc(cc.text) + " (" + esc(canChiEn(cc.can, cc.chi)) + ") · Month " + esc(mc.text) + " (" + esc(canChiEn(mc.can, mc.chi)) + ")</p>" +
         "<p>Solar term " + esc(tietEn(tiet.name)) + " · Direction " + esc(dirEn(huong)) + "</p>";
     }
     box.innerHTML = '<span class="conv-ico">' + ico("cal") + '</span>' +
-      '<div class="conv-body"><span class="conv-label">' + esc(tr("Lunar date:", "Âm lịch:")) + '</span><b class="conv-value">' +
-      esc(dayTxt) + " / " + esc(monthTxt) + " / " + esc(ycTxt) + '</b></div>' +
+      '<div class="conv-body"><span class="conv-label">' + esc(tr("Lunar date", "Âm lịch")) + '</span><b class="conv-value">' +
+      esc(dayTxt) + " / " + esc(monthTxt) + " / " + esc(yearTxt) + "</b></div>" +
       '<div class="conv-lines">' + lines + "</div>";
   }
   function initConv() {
     if (!state.conv) { var t = today(); state.conv = { y: t.y, m: t.m, d: t.d }; }
     if (!state.convOut) state.convOut = { y: state.conv.y, m: state.conv.m, d: state.conv.d };
-    var text = document.getElementById("convDateText");
-    var inp = document.getElementById("convDate");
-    if (text) text.textContent = convDateText(state.conv);
-    if (inp) inp.value = iso(state.conv.y, state.conv.m, state.conv.d);
     convPaintResult();
   }
-  function convDateChanged() {
-    var inp = document.getElementById("convDate");
-    if (!inp || !inp.value) return;
-    var p = inp.value.split("-");
-    state.conv = { y: +p[0], m: +p[1], d: +p[2] };
-    var text = document.getElementById("convDateText");
-    if (text) text.textContent = convDateText(state.conv);
-  }
-  function convApply() {
-    var inp = document.getElementById("convDate");
-    if (inp && inp.value) {
-      var p = inp.value.split("-");
-      state.conv = { y: +p[0], m: +p[1], d: +p[2] };
+  function rebuildConvDays(yy, mm, dd) {
+    var d = document.getElementById("convDay");
+    if (!d) return dd;
+    var max = daysIn(yy, mm);
+    if (d.options.length !== max) {
+      var html = "";
+      for (var i = 1; i <= max; i++) html += '<option value="' + i + '"' + (i === dd ? " selected" : "") + ">" + pad(i) + "</option>";
+      d.innerHTML = html;
     }
-    state.convOut = { y: state.conv.y, m: state.conv.m, d: state.conv.d };
-    var text = document.getElementById("convDateText");
-    if (text) text.textContent = convDateText(state.conv);
+    if (dd > max) { dd = max; d.value = String(dd); }
+    return dd;
+  }
+  function convPick() {
+    var d = document.getElementById("convDay"), m = document.getElementById("convMonth"), y = document.getElementById("convYear");
+    if (!d || !m || !y) return;
+    var yy = +y.value, mm = +m.value, dd = +d.value;
+    dd = rebuildConvDays(yy, mm, dd);
+    state.conv = { y: yy, m: mm, d: dd };
+    state.convOut = { y: yy, m: mm, d: dd };
+    var wk = document.getElementById("convWeekday");
+    if (wk) wk.textContent = dowName(new Date(yy, mm - 1, dd).getDay()) + " · " + pad(dd) + "/" + pad(mm) + "/" + yy;
     convPaintResult();
   }
+  function convApply() { convPick(); }
   window.__conv = {
     set: function (y, m, d) {
       state.conv = { y: y, m: m, d: d };
       state.convOut = { y: y, m: m, d: d };
-      if (state.view === "convert") { initConv(); convPaintResult(); }
+      if (state.view === "convert") { render(); }
     },
-    apply: convApply
+    apply: convPick
   };
 
   function prayerHTML() {
