@@ -1,5 +1,11 @@
-/* Household van khan. Placeholders are filled from the family profile
-   and the date the reader picks. Empty fields stay as a ruled blank. */
+/* Household văn khấn in the Central Vietnamese style.
+   Wording follows the way Central families phrase the address and closing:
+   "Dạ, con...", "các Ngài", "Bổn cảnh Thành hoàng", "ông bà nội ngoại",
+   "cúi xin các Ngài thương xót" and "lạy ba lạy".
+   Reference wording: Central Vietnamese prayer articles (izumi.edu.vn,
+   tamlinhso.com) and the existing traditional household forms.
+   Placeholders are filled from the family profile and the date the reader picks.
+   Empty fields stay as a ruled blank. */
 (function (root) {
   "use strict";
 
@@ -8,11 +14,11 @@
   }
 
   var P = {
-    open: "Nam mô A Di Đà Phật!\nNam mô A Di Đà Phật!\nNam mô A Di Đà Phật!",
-    ancestors: "Các cụ tổ tiên nội ngoại {{ho}}.",
-    date: "Hôm nay là {{lunar}}, nhằm {{solar}}.",
-    who: "Tín chủ con là {{family}}, ngụ tại {{address}}.",
-    close: "Chúng con lễ bạc tâm thành, cúi xin được chứng giám.\nNam mô A Di Đà Phật!"
+    open: "Nam mô A Di Đà Phật!\nNam mô A Di Đà Phật!\nNam mô A Di Đà Phật!\n\nDạ, con lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.",
+    ancestors: "Các cụ ông bà tổ tiên nội ngoại {{ho}}.",
+    date: "Hôm nay nhằm ngày {{lunar}}, tức ngày {{solar}}.",
+    who: "Dạ, con tên là {{family}}, ngụ tại {{address}}.",
+    close: "Dạ, chúng con lễ bạc tâm thành, cúi xin các Ngài thương xót, chứng giám lòng thành và phù hộ độ trì cho gia đình con được bình an, mạnh khỏe, làm ăn thuận lợi, con cháu hiếu thảo.\nCon xin lạy ba lạy.\nNam mô A Di Đà Phật!"
   };
 
   function body(parts) { return parts.filter(Boolean).join("\n\n"); }
@@ -26,10 +32,10 @@
       lunar: { month: 12, day: 23 },
       text: body([
         P.open,
-        "Con kính lạy:\n- Đức Hoàng Thiên Hậu Thổ chư vị Tôn thần.\n- Ngài Bản gia Táo quân.\n- Các ngài Thần linh cai quản trong nhà.",
+        "Dạ, con kính lạy:\n- Đức Hoàng Thiên Hậu Thổ chư vị Tôn thần.\n- Ngài Táo quân.\n- Các Ngài Thần linh cai quản trong nhà.",
         P.date,
         P.who,
-        "Nay đến ngày 23 tháng Chạp, tín chủ chúng con thành tâm sắm sửa hương hoa, lễ vật, kính tiễn ngài Táo quân về chầu trời. Cúi xin ngài tâu bày những điều lành của gia đình, che bớt những điều chưa phải, phù hộ năm mới được bình an, mạnh khỏe, làm ăn thuận lợi, con cái thảo hiền.",
+        "Dạ, nay đến ngày 23 tháng Chạp, chúng con thành tâm sắm sửa hương hoa, lễ vật, kính tiễn ngài Táo quân về chầu trời. Cúi xin ngài tâu bày những điều lành của gia đình, che bớt những điều chưa phải, phù hộ năm mới được bình an, mạnh khỏe, làm ăn thuận lợi, con cái thảo hiền.",
         "Chúng con xin hứa giữ gìn bếp núc sạch sẽ, ăn ở hiền lành, kính trên nhường dưới.",
         P.close
       ])
@@ -42,10 +48,10 @@
       lunar: { month: 12, day: 0 },
       text: body([
         P.open,
-        "Con kính lạy:\n- Đức Hoàng Thiên Hậu Thổ chư vị Tôn thần.\n- Ngài Bản gia Táo quân.\n- " + P.ancestors + "\n- Các hương linh nội ngoại trong gia đình.",
+        "Dạ, con kính lạy:\n- Đức Hoàng Thiên Hậu Thổ chư vị Tôn thần.\n- Ngài Táo quân.\n- " + P.ancestors + "\n- Các hương linh ông bà nội ngoại trong gia đình.",
         P.date,
         P.who,
-        "Năm cũ sắp hết, tín chủ chúng con thành tâm sắm sửa hương hoa, trà quả, kim ngân, dâng lên các cụ tổ tiên. Chúng con kính mời các cụ về sum họp, chứng giám lòng thành, phù hộ độ trì cho cả nhà qua năm mới được mạnh khỏe, bình an, làm ăn mở mang, con cháu ngoan hiền.",
+        "Dạ, năm cũ sắp hết, chúng con thành tâm sắm sửa hương hoa, trà quả, kim ngân, dâng lên các cụ tổ tiên. Chúng con kính mời các cụ về sum họp, chứng giám lòng thành, phù hộ độ trì cho cả nhà qua năm mới được mạnh khỏe, bình an, làm ăn mở mang, con cháu ngoan hiền.",
         "Những điều trong năm chưa tròn, cúi xin các cụ lượng thứ. Chúng con xin nhớ ơn và giữ nếp nhà.",
         P.close
       ])
@@ -58,10 +64,10 @@
       lunar: { month: 1, day: 1 },
       text: body([
         P.open,
-        "Con kính lạy:\n- Đức Hoàng Thiên Hậu Thổ vạn vật chi linh.\n- Ngài Kim Niên Đương Cai Thái Tuế chí đức Tôn thần.\n- Ngài Bản cảnh Thành hoàng, ngài Bản xứ Thổ địa.\n- Các ngài Thần linh cai quản trong khu vực này.",
+        "Dạ, con kính lạy:\n- Đức Hoàng Thiên Hậu Thổ vạn vật chi linh.\n- Ngài Kim Niên Đương Cai Thái Tuế chí đức Tôn thần.\n- Ngài Bổn cảnh Thành hoàng, ngài Bổn xứ Thổ địa.\n- Các Ngài Thần linh cai quản trong xứ này.",
         P.date,
         P.who,
-        "Giờ giao thừa vừa điểm, năm cũ qua, năm mới đến. Tín chủ chúng con thành tâm sắm lễ, hương hoa, trầu rượu, kim ngân, kính tiễn vị cựu Thái Tuế và nghinh tiếp vị tân Thái Tuế. Cúi xin các ngài phù hộ cho xóm làng yên ổn, mưa thuận gió hòa, gia đình chúng con được bình an, mạnh khỏe, làm ăn thuận lợi.",
+        "Dạ, giờ giao thừa vừa điểm, năm cũ qua, năm mới đến. Dạ, chúng con thành tâm sắm lễ, hương hoa, trầu rượu, kim ngân, kính tiễn vị cựu Thái Tuế và nghinh tiếp vị tân Thái Tuế. Cúi xin các Ngài phù hộ cho xóm làng yên ổn, mưa thuận gió hòa, gia đình chúng con được bình an, mạnh khỏe, làm ăn thuận lợi.",
         P.close
       ])
     },
@@ -73,10 +79,10 @@
       lunar: { month: 1, day: 1 },
       text: body([
         P.open,
-        "Con kính lạy:\n- Ngài Bản gia Táo quân.\n- " + P.ancestors + "\n- Các hương linh nội ngoại.",
+        "Dạ, con kính lạy:\n- Ngài Táo quân.\n- " + P.ancestors + "\n- Các hương linh ông bà nội ngoại.",
         P.date,
         P.who,
-        "Nhân giờ giao thừa, năm mới {{yearcc}} vừa sang, tín chủ chúng con thành tâm sắm sửa hương hoa, trà quả, kim ngân, kính mời các cụ tổ tiên về dự lễ. Cúi xin các cụ chứng giám lòng thành, phù hộ độ trì cho toàn gia bình an, mạnh khỏe, làm ăn hanh thông, con cháu thảo hiền, nhà cửa ấm êm.",
+        "Dạ, nhân giờ giao thừa, năm mới {{yearcc}} vừa sang, chúng con thành tâm sắm sửa hương hoa, trà quả, kim ngân, kính mời các cụ tổ tiên về dự lễ. Cúi xin các cụ chứng giám lòng thành, phù hộ độ trì cho toàn gia bình an, mạnh khỏe, làm ăn hanh thông, con cháu thảo hiền, nhà cửa ấm êm.",
         P.close
       ])
     },
@@ -88,10 +94,10 @@
       lunar: { month: 1, day: 1 },
       text: body([
         P.open,
-        "Con kính lạy:\n- " + P.ancestors + "\n- Các hương linh nội ngoại.",
+        "Dạ, con kính lạy:\n- " + P.ancestors + "\n- Các hương linh ông bà nội ngoại.",
         P.date,
         P.who,
-        "Nay là mùng 1 Tết Nguyên Đán năm {{yearcc}}, tín chủ chúng con thành tâm dâng hương hoa, trà quả, mâm cỗ đầu năm. Chúng con kính mời các cụ về sum họp, nhận lễ mừng tuổi, chứng giám lòng thành. Cúi xin các cụ phù hộ cho cả nhà một năm mạnh khỏe, bình an, làm ăn thuận lợi, con cái học hành tiến tới, trên dưới thuận hòa.",
+        "Dạ, nay là mùng 1 Tết Nguyên Đán năm {{yearcc}}, chúng con thành tâm dâng hương hoa, trà quả, mâm cỗ đầu năm. Chúng con kính mời các cụ về sum họp, nhận lễ mừng tuổi, chứng giám lòng thành. Cúi xin các cụ phù hộ cho cả nhà một năm mạnh khỏe, bình an, làm ăn thuận lợi, con cái học hành tiến tới, trên dưới thuận hòa.",
         P.close
       ])
     },
@@ -103,10 +109,10 @@
       lunar: { month: 1, day: 2 },
       text: body([
         P.open,
-        "Con kính lạy:\n- " + P.ancestors + "\n- Các hương linh họ ngoại.",
+        "Dạ, con kính lạy:\n- " + P.ancestors + "\n- Các hương linh họ ngoại.",
         P.date,
         P.who,
-        "Nay là mùng 2 Tết, ngày nhớ về họ ngoại. Tín chủ chúng con thành tâm dâng hương hoa, lễ vật, kính mời các cụ chứng giám. Cúi xin các cụ phù hộ cho hai họ nội ngoại được mạnh khỏe, bình an, con cháu sum vầy, làm ăn mở mang.",
+        "Dạ, nay là mùng 2 Tết, ngày nhớ về họ ngoại. Dạ, chúng con thành tâm dâng hương hoa, lễ vật, kính mời các cụ chứng giám. Cúi xin các cụ phù hộ cho hai họ nội ngoại được mạnh khỏe, bình an, con cháu sum vầy, làm ăn mở mang.",
         P.close
       ])
     },
@@ -118,10 +124,10 @@
       lunar: { month: 1, day: 3 },
       text: body([
         P.open,
-        "Con kính lạy:\n- " + P.ancestors + "\n- Các hương linh nội ngoại.",
+        "Dạ, con kính lạy:\n- " + P.ancestors + "\n- Các hương linh ông bà nội ngoại.",
         P.date,
         P.who,
-        "Nay là mùng 3 Tết, tín chủ chúng con thành tâm làm lễ tiễn các cụ. Chúng con xin cảm tạ các cụ đã về sum họp những ngày đầu năm. Cúi xin các cụ phù hộ độ trì cho gia đình được bình an suốt năm, rồi chúng con kính tiễn các cụ hồi cung.",
+        "Dạ, nay là mùng 3 Tết, chúng con thành tâm làm lễ tiễn các cụ. Chúng con xin cảm tạ các cụ đã về sum họp những ngày đầu năm. Cúi xin các cụ phù hộ độ trì cho gia đình được bình an suốt năm, rồi chúng con kính tiễn các cụ hồi cung.",
         "Lễ hóa vàng xin làm ngay ngắn, thành kính, không phô trương.",
         P.close
       ])
@@ -134,10 +140,10 @@
       lunar: { month: 1, day: 3 },
       text: body([
         P.open,
-        "Con kính lạy:\n- " + P.ancestors + "\n- Các hương linh nội ngoại.",
+        "Dạ, con kính lạy:\n- " + P.ancestors + "\n- Các hương linh ông bà nội ngoại.",
         P.date,
         P.who,
-        "Lễ Tết đã xong, tín chủ chúng con xin hóa vàng, gửi đến các cụ chút lễ mọn thay lời nhớ ơn. Cúi xin các cụ nhận lấy lòng thành, phù hộ cho cả nhà mạnh khỏe, làm ăn thuận, con cháu hiếu thảo. Chúng con kính tiễn các cụ.",
+        "Dạ, lễ Tết đã xong, chúng con xin hóa vàng, gửi đến các cụ chút lễ mọn thay lời nhớ ơn. Cúi xin các cụ nhận lấy lòng thành, phù hộ cho cả nhà mạnh khỏe, làm ăn thuận, con cháu hiếu thảo. Chúng con kính tiễn các cụ.",
         P.close
       ])
     },
@@ -149,10 +155,10 @@
       lunar: { month: 1, day: 15 },
       text: body([
         P.open,
-        "Con kính lạy:\n- Đức Phật, chư vị Bồ tát.\n- Ngài Bản gia Táo quân, ngài Thổ địa.\n- " + P.ancestors,
+        "Dạ, con kính lạy:\n- Đức Phật, chư vị Bồ tát.\n- Ngài Táo quân, ngài Thổ địa.\n- " + P.ancestors,
         P.date,
         P.who,
-        "Nay là rằm tháng Giêng, rằm đầu năm. Tín chủ chúng con thành tâm dâng hương hoa, trà quả, cầu an cho cả nhà. Cúi xin chư vị phù hộ độ trì, tai qua nạn khỏi, làm ăn hanh thông, con cái học hành tấn tới, nhà cửa ấm êm.",
+        "Dạ, nay là rằm tháng Giêng, rằm đầu năm. Dạ, chúng con thành tâm dâng hương hoa, trà quả, cầu an cho cả nhà. Cúi xin chư vị phù hộ độ trì, tai qua nạn khỏi, làm ăn hanh thông, con cái học hành tấn tới, nhà cửa ấm êm.",
         P.close
       ])
     },
@@ -164,10 +170,10 @@
       lunar: { month: 1, day: 0 },
       text: body([
         P.open,
-        "Con kính lạy:\n- Đức Hoàng Thiên Hậu Thổ.\n- Ngài Thần Tài, ngài Thổ địa, ngài Táo quân.\n- " + P.ancestors,
+        "Dạ, con kính lạy:\n- Đức Hoàng Thiên Hậu Thổ.\n- Ngài Thần Tài, ngài Thổ địa, ngài Táo quân.\n- " + P.ancestors,
         P.date,
         P.who,
-        "Nhân dịp đầu năm {{yearcc}}, tín chủ chúng con thành tâm làm lễ khai trương. Cúi xin các ngài phù hộ cho công việc hanh thông, buôn bán thuận lợi, trên thuận dưới hòa, tai nạn tránh xa, làm ăn chính đáng, giữ chữ tín.",
+        "Dạ, nhân dịp đầu năm {{yearcc}}, chúng con thành tâm làm lễ khai trương. Cúi xin các Ngài phù hộ cho công việc hanh thông, buôn bán thuận lợi, trên thuận dưới hòa, tai nạn tránh xa, làm ăn chính đáng, giữ chữ tín.",
         P.close
       ])
     },
@@ -179,10 +185,10 @@
       lunar: { month: 0, day: 1 },
       text: body([
         P.open,
-        "Con kính lạy:\n- Ngài Bản gia Thổ Công.\n- Ngài Thổ địa, ngài Táo quân.\n- Các ngài Thần linh cai quản trong nhà.",
+        "Dạ, con kính lạy:\n- Ngài Bản gia Thổ Công.\n- Ngài Thổ địa, ngài Táo quân.\n- Các Ngài Thần linh cai quản trong nhà.",
         P.date,
         P.who,
-        "Tín chủ chúng con thành tâm dâng hương hoa, trà quả, kính lễ ngài Thổ Công. Cúi xin ngài giữ nhà cửa yên ổn, người trong nhà mạnh khỏe, làm ăn thuận lợi, chuột bọ tai ương tránh xa.",
+        "Dạ, chúng con thành tâm dâng hương hoa, trà quả, kính lễ ngài Thổ Công. Cúi xin ngài giữ nhà cửa yên ổn, người trong nhà mạnh khỏe, làm ăn thuận lợi, chuột bọ tai ương tránh xa.",
         P.close
       ])
     },
@@ -194,10 +200,10 @@
       lunar: { month: 0, day: 1 },
       text: body([
         P.open,
-        "Con kính lạy:\n- Ngài Táo quân, ngài Thổ Công.\n- " + P.ancestors,
+        "Dạ, con kính lạy:\n- Ngài Táo quân, ngài Thổ Công.\n- " + P.ancestors,
         P.date,
         P.who,
-        "Nay là ngày mùng 1, tín chủ chúng con thành tâm dâng hương hoa, trà quả. Cúi xin các ngài, các cụ phù hộ cho cả nhà một tháng bình an, mạnh khỏe, làm ăn thuận, con cái ngoan.",
+        "Dạ, nay là ngày mùng 1, chúng con thành tâm dâng hương hoa, trà quả. Cúi xin các Ngài, các cụ phù hộ cho cả nhà một tháng bình an, mạnh khỏe, làm ăn thuận, con cái ngoan.",
         P.close
       ])
     },
@@ -209,10 +215,10 @@
       lunar: { month: 0, day: 15 },
       text: body([
         P.open,
-        "Con kính lạy:\n- Đức Phật.\n- Ngài Táo quân, ngài Thổ địa.\n- " + P.ancestors,
+        "Dạ, con kính lạy:\n- Đức Phật.\n- Ngài Táo quân, ngài Thổ địa.\n- " + P.ancestors,
         P.date,
         P.who,
-        "Nay là ngày rằm, tín chủ chúng con thành tâm dâng hương hoa, trà quả, cầu an. Cúi xin chư vị phù hộ cho gia đình mạnh khỏe, bình an, làm ăn chính đáng, trên dưới thuận hòa.",
+        "Dạ, nay là ngày rằm, chúng con thành tâm dâng hương hoa, trà quả, cầu an. Cúi xin chư vị phù hộ cho gia đình mạnh khỏe, bình an, làm ăn chính đáng, trên dưới thuận hòa.",
         P.close
       ])
     },
@@ -224,10 +230,10 @@
       lunar: { month: 7, day: 15 },
       text: body([
         P.open,
-        "Con kính lạy:\n- Đức Phật, chư vị Bồ tát.\n- " + P.ancestors + "\n- Cửu huyền thất tổ nội ngoại.\n- Các hương linh không nơi nương tựa.",
+        "Dạ, con kính lạy:\n- Đức Phật, chư vị Bồ tát.\n- " + P.ancestors + "\n- Cửu huyền thất tổ nội ngoại.\n- Các hương linh không nơi nương tựa.",
         P.date,
         P.who,
-        "Nay là rằm tháng Bảy, mùa Vu Lan báo hiếu. Tín chủ chúng con thành tâm sắm lễ, dâng lên các cụ và những hương linh chưa được siêu thoát. Cúi xin các cụ chứng giám lòng thành của con cháu, phù hộ cho người còn sống được mạnh khỏe, người đã khuất được an lành.",
+        "Dạ, nay là rằm tháng Bảy, mùa Vu Lan báo hiếu. Dạ, chúng con thành tâm sắm lễ, dâng lên các cụ và những hương linh chưa được siêu thoát. Cúi xin các cụ chứng giám lòng thành của con cháu, phù hộ cho người còn sống được mạnh khỏe, người đã khuất được an lành.",
         P.close
       ])
     },
@@ -239,10 +245,10 @@
       lunar: { month: 8, day: 15 },
       text: body([
         P.open,
-        "Con kính lạy:\n- Ngài Táo quân, ngài Thổ địa.\n- " + P.ancestors,
+        "Dạ, con kính lạy:\n- Ngài Táo quân, ngài Thổ địa.\n- " + P.ancestors,
         P.date,
         P.who,
-        "Nay là rằm tháng Tám, Tết Trung thu. Tín chủ chúng con thành tâm dâng hương hoa, trà quả, bánh trái. Cúi xin các ngài, các cụ phù hộ cho trẻ em trong nhà mạnh khỏe, học hành tiến tới, cả nhà vui vẻ, bình an.",
+        "Dạ, nay là rằm tháng Tám, Tết Trung thu. Dạ, chúng con thành tâm dâng hương hoa, trà quả, bánh trái. Cúi xin các Ngài, các cụ phù hộ cho trẻ em trong nhà mạnh khỏe, học hành tiến tới, cả nhà vui vẻ, bình an.",
         P.close
       ])
     },
@@ -254,10 +260,10 @@
       lunar: { month: 5, day: 5 },
       text: body([
         P.open,
-        "Con kính lạy:\n- Ngài Táo quân, ngài Thổ địa.\n- " + P.ancestors,
+        "Dạ, con kính lạy:\n- Ngài Táo quân, ngài Thổ địa.\n- " + P.ancestors,
         P.date,
         P.who,
-        "Nay là mùng 5 tháng Năm, Tết Đoan Ngọ. Tín chủ chúng con thành tâm dâng hương hoa, trái cây, rượu nếp. Cúi xin các ngài phù hộ cho cả nhà trừ được sâu bệnh, mạnh khỏe qua mùa nắng, làm ăn yên ổn.",
+        "Dạ, nay là mùng 5 tháng Năm, Tết Đoan Ngọ. Dạ, chúng con thành tâm dâng hương hoa, trái cây, rượu nếp. Cúi xin các Ngài phù hộ cho cả nhà trừ được sâu bệnh, mạnh khỏe qua mùa nắng, làm ăn yên ổn.",
         P.close
       ])
     },
@@ -269,10 +275,10 @@
       lunar: { month: 3, day: 10 },
       text: body([
         P.open,
-        "Con kính lạy:\n- Các Vua Hùng đã có công dựng nước.\n- " + P.ancestors,
+        "Dạ, con kính lạy:\n- Các Vua Hùng đã có công dựng nước.\n- " + P.ancestors,
         P.date,
         P.who,
-        "Nay là ngày Giỗ tổ Hùng Vương, mùng 10 tháng Ba. Tín chủ chúng con thành tâm tưởng nhớ các Vua Hùng và các cụ tổ tiên. Cúi xin các ngài phù hộ cho con cháu được mạnh khỏe, ăn ở hiền lành, giữ gìn nếp nhà, đất nước yên ổn.",
+        "Dạ, nay là ngày Giỗ tổ Hùng Vương, mùng 10 tháng Ba. Dạ, chúng con thành tâm tưởng nhớ các Vua Hùng và các cụ tổ tiên. Cúi xin các Ngài phù hộ cho con cháu được mạnh khỏe, ăn ở hiền lành, giữ gìn nếp nhà, đất nước yên ổn.",
         P.close
       ])
     },
@@ -284,10 +290,10 @@
       lunar: { month: 4, day: 15 },
       text: body([
         P.open,
-        "Con kính lạy:\n- Đức Phật Thích Ca Mâu Ni.\n- Chư vị Bồ tát, hiền thánh tăng.",
+        "Dạ, con kính lạy:\n- Đức Phật Thích Ca Mâu Ni.\n- Chư vị Bồ tát, hiền thánh tăng.",
         P.date,
         P.who,
-        "Nay là ngày Phật Đản, tín chủ chúng con thành tâm dâng hương hoa, trà quả, kính mừng ngày Đức Phật ra đời. Cúi xin Đức Phật từ bi gia hộ cho gia đình chúng con mạnh khỏe, bớt nóng giận, sống hiền, làm ăn chính đáng.",
+        "Dạ, nay là ngày Phật Đản, chúng con thành tâm dâng hương hoa, trà quả, kính mừng ngày Đức Phật ra đời. Cúi xin Đức Phật từ bi gia hộ cho gia đình chúng con mạnh khỏe, bớt nóng giận, sống hiền, làm ăn chính đáng.",
         P.close
       ])
     },
@@ -299,10 +305,10 @@
       lunar: { month: 1, day: 0 },
       text: body([
         P.open,
-        "Con kính lạy:\n- Đức Hoàng Thiên Hậu Thổ.\n- Chư vị tinh quân cai quản bản mệnh.\n- " + P.ancestors,
+        "Dạ, con kính lạy:\n- Đức Hoàng Thiên Hậu Thổ.\n- Chư vị tinh quân cai quản bản mệnh.\n- " + P.ancestors,
         P.date,
         P.who,
-        "Nhân dịp đầu năm {{yearcc}}, tín chủ chúng con thành tâm làm lễ giải hạn, dâng hương hoa, trà quả. Cúi xin các ngài giải bớt điều không lành, phù hộ cho cả nhà tai qua nạn khỏi, mạnh khỏe, làm ăn thuận, ăn ở hiền lành.",
+        "Dạ, nhân dịp đầu năm {{yearcc}}, chúng con thành tâm làm lễ giải hạn, dâng hương hoa, trà quả. Cúi xin các Ngài giải bớt điều không lành, phù hộ cho cả nhà tai qua nạn khỏi, mạnh khỏe, làm ăn thuận, ăn ở hiền lành.",
         P.close
       ])
     }

@@ -129,6 +129,7 @@
     prayerId: null,
     prayerCat: "le-tet",
     prayerDate: iso(vnNow.year, vnNow.month, vnNow.day),
+    prayerPick: null,
     q: "",
     bgSize: {}
   };
@@ -691,6 +692,7 @@
       return;
     }
     if (act === "back-prayer") { state.prayerId = null; render(); return; }
+    if (act === "open-pdate") { openPrayerDateSheet(); return; }
     if (act === "add-event") { openEventForm(state.day || null); return; }
     if (act === "save-event") saveEvent();
     if (act === "del-event") { var db = e.target.closest("[data-id]"); deleteEvent(db && db.getAttribute("data-id")); }
@@ -1251,17 +1253,114 @@
     var item = V.items.filter(function (it) { return it.id === state.prayerId; })[0];
     var filled = filledPrayer();
     var title = prayerTitle(item);
-    return '<div class="page prayer-detail"><section class="panel">' +
+    var tools = '<div class="read-tools no-print" aria-label="' + esc(tr("Export and print", "Xuất file và in")) + '">' +
+      '<button class="rtool" data-act="export-pdf" aria-label="PDF" title="PDF">' + ico("pdf") + '</button>' +
+      '<button class="rtool" data-act="export-docx" aria-label="Word" title="Word">' + ico("doc") + '</button>' +
+      '<button class="rtool" data-act="export-img" aria-label="' + esc(tr("Image", "Ảnh")) + '" title="' + esc(tr("Image", "Ảnh")) + '">' + ico("image") + '</button>' +
+      '<button class="rtool" data-act="export-print" aria-label="' + esc(tr("Print", "In")) + '" title="' + esc(tr("Print", "In")) + '">' + ico("print") + '</button>' +
+      '</div>';
+    return '<div class="page prayer-detail">' +
+      '<section class="panel prayer-top">' +
       '<div class="toolbar"><button class="iconbtn" data-act="back-prayer" aria-label="' + esc(tr("List", "Danh sách")) + '">' + ico("left") + '</button><h2>' + esc(title) + '</h2></div>' +
-      '<label class="fld">' + esc(tr("Ceremony date", "Ngày làm lễ")) + '</label><div class="date-row"><input id="pdate" type="date" value="' +
-      state.prayerDate + '"><button class="ghost icononly" data-act="use-today" aria-label="' + esc(tr("Today", "Hôm nay")) + '" title="' + esc(tr("Today", "Hôm nay")) + '">' + ico("today") + '</button></div>' +
+      prayerDateBar() +
       (filled.missing ? '<p class="muted">' + esc(tr("No family names yet. Fill them in Settings.", "Chưa có tên. Vào Cài đặt để điền.")) + "</p>" : "") +
-      '<div class="actions"><button class="primary icononly" data-act="export-pdf" aria-label="PDF" title="PDF">' + ico("pdf") + '</button><button class="ghost icononly" data-act="export-docx" aria-label="Word" title="Word">' + ico("doc") + '</button><button class="ghost icononly" data-act="export-img" aria-label="' + esc(tr("Image", "Ảnh")) + '" title="' + esc(tr("Image", "Ảnh")) + '">' + ico("image") + '</button><button class="ghost icononly" data-act="export-print" aria-label="' + esc(tr("Print", "In")) + '" title="' + esc(tr("Print", "In")) + '">' + ico("print") + '</button></div></section>' +
-      '<article class="read"><p class="kicker">' + esc(tr("PRAYER", "VĂN KHẤN")) + '</p><h3>' + esc(title) + "</h3>" +
+      '</section>' +
+      '<article class="read">' + tools +
+      '<p class="kicker">' + esc(tr("PRAYER", "VĂN KHẤN")) + '</p><h3>' + esc(title) + "</h3>" +
       (isVi() ? "" : '<p class="read-vi" style="margin-top:-6px;font-style:italic;text-align:center;font-size:13px;color:#6a5d43">' + esc(item.title) + "</p>") +
       '<p class="when">' + esc(isVi() ? filled.whenLine : filled.whenLineEn) +
       '</p><div class="read-body">' + esc(filled.text) + '</div><div class="sign"><span>' + esc(filled.place) + '</span><b>' + esc(tr("Petitioner", "Tín chủ")) + '</b><span>' + esc(filled.names) + '</span></div></article></div>';
   }
+  function prayerDateBar() {
+    var p = state.prayerDate.split("-"), y = +p[0], m = +p[1], d = +p[2];
+    var dt = new Date(y, m - 1, d);
+    var lun = lunOf(y, m, d);
+    var solar = dowShort(dt.getDay()) + " · " + d + "." + m + "." + y;
+    var lunar = (isVi() ? "ÂL " : "Lunar ") + lun.day + "." + lun.month +
+      (lun.leap ? (isVi() ? " nhuận" : " leap") : "") + " · " + L.yearCanChi(lun.year).text;
+    return '<div class="prayer-datebar" data-act="open-pdate" role="button" tabindex="0" aria-label="' +
+      esc(tr("Choose the ceremony date", "Chọn ngày làm lễ")) + '">' +
+      '<span class="pdb-ico">' + ico("cal") + '</span>' +
+      '<span class="pdb-label">' + esc(tr("Ceremony date", "Ngày làm lễ")) + '</span>' +
+      '<b class="pdb-solar">' + esc(solar) + '</b>' +
+      '<span class="pdb-lunar">' + esc(lunar) + '</span>' +
+      '<button class="pdb-today" data-act="use-today" aria-label="' + esc(tr("Today", "Hôm nay")) + '" title="' + esc(tr("Today", "Hôm nay")) + '">' + ico("today") + '</button>' +
+      '</div>';
+  }
+  function openPrayerDateSheet() {
+    var p = state.prayerDate.split("-");
+    state.prayerPick = { y: +p[0], m: +p[1] };
+    state.sheet = "pdate";
+    var sheet = document.getElementById("sheet");
+    sheet.hidden = false;
+    sheet.innerHTML = prayerDateSheetHTML();
+    bindPrayerDateSheet();
+    sheet.onclick = function (e) { if (e.target.id === "sheet") closeSheet(); };
+  }
+  function prayerDateSheetHTML() {
+    var pick = state.prayerPick || (function () { var p = state.prayerDate.split("-"); return { y: +p[0], m: +p[1] }; })();
+    var y = pick.y, m = pick.m;
+    var first = new Date(y, m - 1, 1);
+    var start = (first.getDay() + 6) % 7;
+    var days = new Date(y, m, 0).getDate();
+    var t = today(), todayId = iso(t.y, t.m, t.d);
+    var cells = [];
+    var i;
+    for (i = 0; i < start; i++) cells.push('<span class="pds-day out"></span>');
+    for (i = 1; i <= days; i++) {
+      var id = iso(y, m, i);
+      var lun = lunOf(y, m, i);
+      var cls = "pds-day";
+      if (id === state.prayerDate) cls += " sel";
+      if (id === todayId) cls += " today";
+      cells.push('<button class="' + cls + '" data-pd="' + id + '" aria-label="' +
+        esc(dowName(new Date(y, m - 1, i).getDay()) + " " + i + "/" + m + "/" + y) + '"><b>' + i + '</b><i>' + lun.day + '</i></button>');
+    }
+    while (cells.length < 42) cells.push('<span class="pds-day out"></span>');
+    var wd = [1, 2, 3, 4, 5, 6, 0].map(function (n) { return "<span>" + esc(dowShort(n)) + "</span>"; }).join("");
+    return '<div class="sheet pdate-sheet">' +
+      '<div class="grab"></div>' +
+      '<div class="pds-head"><div><span class="pds-kicker">' + esc(tr("CEREMONY DATE", "NGÀY LÀM LỄ")) + '</span><h2>' + esc(tr("Choose a date", "Chọn ngày")) + '</h2></div>' +
+      '<button class="iconbtn" data-pdclose aria-label="' + esc(tr("Close", "Đóng")) + '" title="' + esc(tr("Close", "Đóng")) + '">' + ico("close") + '</button></div>' +
+      '<div class="pds-month"><button class="pds-nav" data-pm="-1" aria-label="' + esc(tr("Previous month", "Tháng trước")) + '">' + ico("left") + '</button>' +
+      '<b>' + esc(monthName(m) + " " + y) + '</b>' +
+      '<button class="pds-nav" data-pm="1" aria-label="' + esc(tr("Next month", "Tháng sau")) + '">' + ico("right") + '</button></div>' +
+      '<div class="pds-wd">' + wd + '</div>' +
+      '<div class="pds-grid">' + cells.join("") + '</div>' +
+      '<div class="pds-foot"><button class="ghost" data-pd-today>' + ico("today") + esc(tr("Today", "Hôm nay")) + '</button>' +
+      '<button class="primary" data-pdclose>' + esc(tr("Done", "Xong")) + '</button></div>' +
+      '</div>';
+  }
+  function bindPrayerDateSheet() {
+    var sheet = document.getElementById("sheet");
+    sheet.querySelectorAll("[data-pm]").forEach(function (b) {
+      b.onclick = function () {
+        var m = state.prayerPick.m + (+b.getAttribute("data-pm")), y = state.prayerPick.y;
+        if (m < 1) { m = 12; y--; } else if (m > 12) { m = 1; y++; }
+        state.prayerPick = { y: y, m: m };
+        sheet.innerHTML = prayerDateSheetHTML();
+        bindPrayerDateSheet();
+      };
+    });
+    sheet.querySelectorAll("[data-pd]").forEach(function (b) {
+      b.onclick = function () {
+        var v = b.getAttribute("data-pd");
+        if (!v) return;
+        state.prayerDate = v;
+        closeSheet();
+        render();
+      };
+    });
+    var tb = sheet.querySelector("[data-pd-today]");
+    if (tb) tb.onclick = function () {
+      var t = today();
+      state.prayerDate = iso(t.y, t.m, t.d);
+      closeSheet();
+      render();
+    };
+    sheet.querySelectorAll("[data-pdclose]").forEach(function (b) { b.onclick = function () { closeSheet(); }; });
+  }
+
   var PRAYER_CAT = {
     "ong-tao": "le-tet", "tat-nien": "le-tet", "giao-thua-ngoai": "le-tet", "giao-thua-trong": "le-tet",
     "mung-1": "le-tet", "mung-2": "le-tet", "mung-3": "le-tet", "hoa-vang": "le-tet", "ram-gieng": "le-tet",
