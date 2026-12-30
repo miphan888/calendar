@@ -27,6 +27,9 @@
   --early-line: #ffc94d;
   --bcrew-bg: #d2f5da;
   --bcrew-dot: #149a4e;
+  --school-bg: #e9f1ff;
+  --school-ink: #1a3b6d;
+  --school-line: #c5d9f7;
   --tet-bg: #ffe08a;
   --tet-ink: #4a3200;
   --gold-soft: #fff3cf;
@@ -110,6 +113,9 @@ body { color: var(--ink); font-family: var(--ui); -webkit-font-smoothing: antial
 .mini .l { color: var(--muted); }
 .mini .dots i.lunar { background: var(--red); }
 .mini .day { position: relative; }
+.year-grid .mini .day { border-radius: 0; }
+.mini .day.sch-day { background: var(--school-bg); }
+.mini .day.sch-day .n { color: var(--school-ink); font-weight: 750; }
 .mini .day.sch-off { background: var(--off-bg); }
 .mini .day.sch-off .n { color: var(--off-ink); font-weight: 800; }
 .mini .day.sch-min { background: var(--early-bg); }
@@ -132,6 +138,9 @@ body { color: var(--ink); font-family: var(--ui); -webkit-font-smoothing: antial
 .day.sun .n { color: var(--red); }
 .day.out { visibility: hidden; }
 .day.bcrew { background: var(--bcrew-bg); }
+.day.sch-day { background: var(--school-bg); }
+.day.sch-day .n { color: var(--school-ink); }
+.day.sch-day .l { color: #5b76a0; }
 .day.sch-off { background: var(--off-bg); box-shadow: none; border-color: transparent; }
 .day.sch-off .n { color: var(--off-ink); font-weight: 800; }
 .day.sch-off .l { color: #9a3a44; }
@@ -439,3 +448,116 @@ html.deskframe .hblk { max-width: 100%; }
 .filebtn.icononly .ico { width: 19px; height: 19px; }
 .day-title { position: relative; display: flex; align-items: center; justify-content: center; }
 .day-addicon { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+
+/* ======================================================== 2026-12-30 layout
+   Year: 4 months per page on a phone, 6 on a tablet -> readable days.
+   Month: fixed row height, never stretched to the page height. */
+
+.school-legend { flex-wrap: wrap; row-gap: 6px; }
+.school-legend i.school { background: var(--school-bg); border: 1px solid var(--school-line); }
+
+.yseg { display: flex; justify-content: center; gap: 6px; margin: 0 0 8px; }
+.yseg button { height: 32px; padding: 0 13px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); font-family: var(--ui); font-size: 12px; font-weight: 700; }
+.yseg button.on { background: var(--red-soft); color: var(--red); border-color: rgba(227, 25, 55, .22); }
+
+.year-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0; }
+.year-grid.per-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mini { padding: 8px 9px 7px; }
+.mini h3 { font-size: 15px; margin: 0 0 4px; text-align: center; }
+.mini .wk { font-size: 8px; }
+.mini .n { font-size: 12.5px; }
+.mini .l { display: block; font-size: 8.5px; line-height: 1.1; }
+.mini .day.today .n { width: 19px; height: 19px; font-size: 10px; }
+.mini .day.l1::after { display: none; }
+.year-grid.per-6 .mini h3 { font-size: 14px; }
+.year-grid.per-6 .mini .n { font-size: 11px; }
+.year-grid.per-6 .mini .l { font-size: 8px; }
+.year-grid.per-6 .mini .day.today .n { width: 17px; height: 17px; font-size: 9px; }
+
+.wrap.month { flex: 0 0 auto; }
+.wrap.month .grid { flex: none; grid-template-rows: none; grid-auto-rows: 60px; }
+.wrap.month .day { min-height: 0; }
+.wrap.month .day .n { font-size: clamp(16px, 2.2vh, 24px); }
+.wrap.month .day.today .n { width: 1.4em; height: 1.4em; }
+.day .dots i.bdot { background: var(--bcrew-dot); }
+
+@media (max-width: 380px) {
+  .wrap.month .grid { grid-auto-rows: 56px; }
+  .mini .l { display: none; }
+  .mini .day.l1::after { display: block; }
+  .month-title .mtt span { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+}
+@media (max-width: 360px) {
+  .mini h3 { font-size: 13px; }
+  .mini .n { font-size: 11.5px; }
+}
+@media (max-height: 700px) {
+  .wrap.month .grid { grid-auto-rows: 52px; }
+}
+@media (max-height: 560px) {
+  .mini .l { display: none; }
+  .mini .day.l1::after { display: block; }
+  .mini .n { font-size: 10px; }
+  .mini h3 { font-size: 12.5px; }
+  .yseg { margin-bottom: 6px; }
+}
+html.deskframe .year-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 8px; }
+html.deskframe .mini { padding: 7px 8px 6px; }
+html.deskframe .mini h3 { font-size: 13px; }
+html.deskframe .mini .n { font-size: 11px; }
+html.deskframe .mini .l { display: none; }
+html.deskframe .year-grid .mini .day { border-radius: 0; }
+html.deskframe .mini .day.l1::after { display: block; }
+html.deskframe .wrap.month { flex: 0 0 auto; }
+html.deskframe .wrap.month .grid { grid-auto-rows: 58px; }
+html.deskframe .wrap.month .day .n { font-size: 17px; }
+
+/* ------------------------------------------------------------ converter
+   Two balanced halves: solar picker on top, lunar day / month / year below. */
+.conv-page { justify-content: center; padding: 0 2px 18px; }
+.conv-stack { width: 100%; max-width: 520px; margin: 0 auto; }
+.conv-stack .conv-card { margin: 0; }
+.conv-solar-head .conv-value { font-size: 17px; }
+.conv-solar-head .conv-label { margin-bottom: 4px; }
+.conv-swap { display: flex; align-items: center; gap: 10px; margin: 10px 0; color: var(--muted); }
+.conv-swap::before, .conv-swap::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.conv-swap i { width: 30px; height: 30px; flex: none; border-radius: 50%; background: var(--card); border: 1px solid var(--line); display: grid; place-items: center; color: var(--red); box-shadow: var(--shadow-sm); }
+.conv-swap i .ico { width: 14px; height: 14px; transform: rotate(90deg); }
+.conv-res-card { padding: 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+.conv-res-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.conv-res-head .conv-body { flex: 1; min-width: 0; }
+.conv-lgrid { display: grid; grid-template-columns: .8fr .9fr 1.5fr; gap: 8px; }
+.conv-lcell { min-width: 0; padding: 11px 6px 9px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); text-align: center; }
+.conv-lcell b { display: block; font-family: var(--ui); font-size: 28px; line-height: 1; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.conv-lcell span { display: block; margin-top: 6px; font-family: var(--ui); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv-lcell.year b { font-size: 19px; letter-spacing: .01em; }
+.conv-lcell.year span { font-size: 9.5px; letter-spacing: .03em; }
+.conv-res-card .conv-lines { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.conv-note { margin: 14px 0 0; text-align: center; font-family: var(--ui); font-size: 11px; color: var(--muted); }
+@media (max-width: 360px) {
+  .conv-lcell b { font-size: 24px; }
+  .conv-lcell.year b { font-size: 16px; }
+  .conv-lcell span { font-size: 9px; }
+  .conv-pick { gap: 6px; }
+  .conv-sel select { padding: 0 6px; font-size: 14px; }
+}
+@media (max-height: 620px) { .conv-page { justify-content: flex-start; } }
+html.deskframe .conv-lcell b { font-size: 24px; }
+html.deskframe .conv-lcell.year b { font-size: 16px; }
+
+/* tablet sizing: same 4-month page, larger day numbers */
+@media (min-width: 700px) {
+  .mini h3 { font-size: 17px; }
+  .mini .wk { font-size: 9px; }
+  .mini .n { font-size: 15px; }
+  .mini .l { font-size: 10px; }
+  .mini .day.today .n { width: 23px; height: 23px; font-size: 12px; }
+}
+@media (min-width: 700px) and (min-height: 700px) {
+  .wrap.month .grid { grid-auto-rows: 76px; }
+  .wrap.month .day .n { font-size: 24px; }
+}
+@media (min-width: 1100px) and (min-height: 800px) {
+  .wrap.month .grid { grid-auto-rows: 84px; }
+  .wrap.month .day .n { font-size: 26px; }
+}

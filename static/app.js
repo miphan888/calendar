@@ -18,6 +18,15 @@
   function isVi() { return state.lang === "vi"; }
   function tr(en, vi) { return state.lang === "vi" ? vi : en; }
   function monthName(m) { return (isVi() ? MONTHS_VI : MONTHS_EN)[m] || ""; }
+  var MONTHS_SHORT_EN = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function monthShort(m) { return isVi() ? ("Th" + m) : MONTHS_SHORT_EN[m]; }
+  /* The year page shows 4 months at a time on a phone (2x2) and 6 on a
+     tablet / wide screen (3x2), so the day numbers stay readable. */
+  function yearPerPage() {
+    if (document.documentElement.classList.contains("deskframe")) return 4;
+    return (window.innerWidth >= 1100 && window.innerHeight >= 800) ? 6 : 4;
+  }
+  function yearPageLabel(startM, n) { return monthShort(startM) + " – " + monthShort(startM + n - 1); }
   function wkShort() { return isVi() ? WK_VI : WK_EN; }
   function dowName(i) { return (isVi() ? DOW_VI : DOW_EN)[i]; }
   function dowShort(i) { return (isVi() ? DOW_SHORT_VI : DOW_SHORT_EN)[i]; }
@@ -103,6 +112,8 @@
     lang: "en",
     y: vnNow.year,
     m: vnNow.month,
+    /* month the year page is centred on (4 or 6 months per page) */
+    ymFocus: vnNow.month,
     student: false,
     events: [],
     profile: { husband: "", wife: "", children: [], address: "", hometown: "", hoNoi: "", hoNgoai: "" },
@@ -346,8 +357,8 @@
       if (!b) return;
       var view = b.getAttribute("data-view");
       if (view === "cal") {
-        if (state.day) { state.day = null; state.view = "cal"; render(); return; }
-        if (state.view === "cal" && state.mode === "month") { state.mode = "year"; render(); return; }
+        if (state.day) { state.day = null; state.ymFocus = state.m; state.view = "cal"; render(); return; }
+        if (state.view === "cal" && state.mode === "month") { state.mode = "year"; state.ymFocus = state.m; render(); return; }
         state.view = "cal"; state.mode = "year"; closeSheet(); render(); return;
       }
       if (view === "prayer") state.prayerId = null;
@@ -442,6 +453,7 @@
   function legendHTML() {
     if (!state.student) return "";
     return '<div class="school-legend" aria-label="' + esc(tr("School calendar colours", "Màu lịch học")) + '">' +
+      '<span><i class="school"></i>' + esc(tr("School day", "Ngày đi học")) + "</span>" +
       '<span><i class="off"></i>' + esc(tr("Days off", "Nghỉ học")) + "</span>" +
       '<span><i class="early"></i>' + esc(tr("Early dismissal", "Về sớm")) + "</span></div>";
   }
@@ -469,7 +481,6 @@
     var prevN = daysIn(shift(y, m, -1).y, shift(y, m, -1).m);
     var weeks = Math.ceil((start + last) / 7);
     var cells = weeks * 7;
-    html = html.replace('<div class="grid">', '<div class="grid" style="grid-template-rows:repeat(' + weeks + ',minmax(0,1fr))">');
     for (var i = 0; i < cells; i++) {
       var dayNum, yy, mm, out = false;
       if (i < start) {
@@ -506,11 +517,15 @@
       dots += '<i class="' + h.kind + '"></i>';
     });
     if (ev.length) dots += '<i class="ev"></i>';
-    if (isBDay(y, m, d)) cls += " bcrew";
+    if (isBDay(y, m, d)) {
+      if (state.student) dots += '<i class="bdot"></i>';
+      else cls += " bcrew";
+    }
     if (state.student) {
       var info = S.lookup(iso(y, m, d));
       if (info && info.kind === "min") cls += " sch-min";
       else if (info && info.off) cls += " sch-off";
+      else if (info && info.kind === "school") cls += " sch-day";
     }
     var thumb = "";
     var withImg = ev.filter(function (e) { return e.image; })[0];
@@ -524,23 +539,35 @@
   function yearHTML() {
     var y = state.y;
     var vt = today();
-    var tallCard = window.matchMedia && window.matchMedia("(min-width: 700px) and (min-height: 700px)").matches;
+    var per = yearPerPage();
+    var pages = 12 / per;
+    var focus = state.ymFocus || vt.m;
+    var page = Math.floor((focus - 1) / per);
+    if (page < 0) page = 0;
+    if (page >= pages) page = pages - 1;
+    var startM = page * per + 1;
     var ycc = L.yearCanChi(y).text.toUpperCase();
+    var tabs = "";
+    for (var p = 0; p < pages; p++) {
+      var ps = p * per + 1;
+      tabs += '<button class="' + (p === page ? "on" : "") + '" data-ypage="' + p + '" role="tab" aria-selected="' + (p === page) + '">' +
+        esc(yearPageLabel(ps, per)) + "</button>";
+    }
     var html = '<div class="page-shell year-page"><div class="page-title year-title">' +
       '<button class="titlenav" data-act="prev" aria-label="' + esc(tr("Previous year", "Năm trước")) + '">' + ico("left") + "</button>" +
       '<button class="titletext" data-act="today" title="' + esc(tr("Back to this year", "Về năm nay")) + '">' + (isVi() ? "NĂM " : "YEAR ") + y + " · " + esc(ycc) + "</button>" +
       '<button class="titlenav" data-act="next" aria-label="' + esc(tr("Next year", "Năm sau")) + '">' + ico("right") + "</button></div>" +
+      '<div class="yseg" role="tablist" aria-label="' + esc(tr("Months shown", "Các tháng đang xem")) + '">' + tabs + "</div>" +
       legendHTML() +
-      '<div class="wrap year"><div class="year-grid">';
-    for (var m = 1; m <= 12; m++) {
+      '<div class="wrap year"><div class="year-grid per-' + per + '">';
+    for (var m = startM; m < startM + per; m++) {
       var isNow = y === vt.y && m === vt.m;
       html += '<button class="mini' + (isNow ? " now" : "") + '" data-month="' + m + '" aria-label="' + esc(monthName(m) + " " + y) + '"><h3>' + esc(monthName(m)) + "</h3>";
       var start = (new Date(y, m - 1, 1).getDay() + 6) % 7;
       var last = daysIn(y, m);
-      var weeks = tallCard ? 6 : Math.ceil((start + last) / 7);
       html += '<div class="wk">' + wkShort().map(function (w) { return "<span>" + w + "</span>"; }).join("") +
-        '</div><div class="grid"' + (weeks !== 6 ? ' style="grid-template-rows:repeat(' + weeks + ',minmax(0,1fr))"' : "") + ">";
-      for (var i = 0; i < weeks * 7; i++) {
+        '</div><div class="grid">';
+      for (var i = 0; i < 42; i++) {
         if (i < start || i >= start + last) { html += '<div class="day"></div>'; continue; }
         var d = i - start + 1;
         var lun = lunOf(y, m, d);
@@ -551,6 +578,7 @@
         var sinfo = state.student ? S.lookup(iso(y, m, d)) : null;
         if (sinfo && sinfo.kind === "min") cls += " sch-min";
         else if (sinfo && sinfo.off) cls += " sch-off";
+        else if (sinfo && sinfo.kind === "school") cls += " sch-day";
         var bdot = isBDay(y, m, d) ? '<i class="bdot"></i>' : "";
         var mark = holsOf(y, m, d, lun).length || eventsOn(y, m, d, lun).length;
         html += '<div class="' + cls + '"><div class="n">' + d + '</div><div class="l">' + (lun.day === 1 ? "1/" + lun.month : lun.day) +
@@ -565,8 +593,21 @@
   function onMain(e) {
     var date = e.target.closest && e.target.closest("[data-date]");
     if (date && state.view === "cal") { openDay(date.getAttribute("data-date")); return; }
+    var ypage = e.target.closest && e.target.closest("[data-ypage]");
+    if (ypage) {
+      state.ymFocus = (+ypage.getAttribute("data-ypage")) * yearPerPage() + 1;
+      render();
+      return;
+    }
     var month = e.target.closest && e.target.closest("[data-month]");
-    if (month) { state.m = +month.getAttribute("data-month"); state.mode = "month"; state.day = null; render(); return; }
+    if (month) {
+      state.m = +month.getAttribute("data-month");
+      state.ymFocus = state.m;
+      state.mode = "month";
+      state.day = null;
+      render();
+      return;
+    }
     var act = e.target.getAttribute && e.target.getAttribute("data-act");
     if (!act && e.target.closest) {
       var b = e.target.closest("[data-act]");
@@ -574,10 +615,10 @@
     }
     if (act === "prev") move(-1);
     if (act === "next") move(1);
-    if (act === "back-year") { state.mode = "year"; render(); return; }
+    if (act === "back-year") { state.ymFocus = state.m; state.mode = "year"; render(); return; }
     if (act === "today") {
       var t = today();
-      state.y = t.y; state.m = t.m; state.day = null; render(); return;
+      state.y = t.y; state.m = t.m; state.day = null; state.ymFocus = t.m; render(); return;
     }
     if (act === "school-list") { openSchoolList(); return; }
     if (act === "hb-prev") { stepDay(-1); return; }
@@ -790,6 +831,10 @@
     }
     var changed = state.day !== id;
     state.day = id;
+    var dp = id.split("-");
+    state.y = +dp[0];
+    state.m = +dp[1];
+    state.ymFocus = state.m;
     state.view = "cal";
     state.sheet = null;
     document.getElementById("sheet").hidden = true;
@@ -1052,20 +1097,23 @@
     for (var yy = 1900; yy <= 2100; yy++) yearOpts += '<option value="' + yy + '"' + (yy === c.y ? " selected" : "") + ">" + yy + "</option>";
     var wd = dowName(new Date(c.y, c.m - 1, c.d).getDay()) + " · " + pad(c.d) + "/" + pad(c.m) + "/" + c.y;
     return '<div class="page-shell conv-page"><h2 class="page-title conv-title">' + esc(tr("SOLAR – LUNAR CONVERTER", "ĐỔI NGÀY ÂM - DƯƠNG")) + "</h2>" +
-      '<div class="conv-card conv-solar-card">' +
-        '<div class="conv-solar-head">' +
-          '<span class="conv-ico">' + ico("cal") + "</span>" +
-          '<div class="conv-body"><span class="conv-label">' + esc(tr("Solar date", "Dương lịch")) + '</span><div class="conv-weekday" id="convWeekday">' + esc(wd) + "</div></div>" +
-          '<button class="ghost icononly conv-today" data-act="conv-today" aria-label="' + esc(tr("Today", "Hôm nay")) + '" title="' + esc(tr("Today", "Hôm nay")) + '">' + ico("today") + "</button>" +
+      '<div class="conv-stack">' +
+        '<div class="conv-card conv-solar-card">' +
+          '<div class="conv-solar-head">' +
+            '<span class="conv-ico">' + ico("cal") + "</span>" +
+            '<div class="conv-body"><span class="conv-label">' + esc(tr("Solar date", "Dương lịch")) + '</span><b class="conv-value" id="convWeekday">' + esc(wd) + "</b></div>" +
+            '<button class="ghost icononly conv-today" data-act="conv-today" aria-label="' + esc(tr("Today", "Hôm nay")) + '" title="' + esc(tr("Today", "Hôm nay")) + '">' + ico("today") + "</button>" +
+          "</div>" +
+          '<div class="conv-pick">' +
+            '<label class="conv-sel"><span>' + esc(tr("Day", "Ngày")) + '</span><select id="convDay" aria-label="' + esc(tr("Solar day", "Ngày dương lịch")) + '">' + dayOpts + "</select></label>" +
+            '<label class="conv-sel"><span>' + esc(tr("Month", "Tháng")) + '</span><select id="convMonth" aria-label="' + esc(tr("Solar month", "Tháng dương lịch")) + '">' + monthOpts + "</select></label>" +
+            '<label class="conv-sel"><span>' + esc(tr("Year", "Năm")) + '</span><select id="convYear" aria-label="' + esc(tr("Solar year", "Năm dương lịch")) + '">' + yearOpts + "</select></label>" +
+          "</div>" +
         "</div>" +
-        '<div class="conv-pick">' +
-          '<label class="conv-sel"><span>' + esc(tr("Day", "Ngày")) + '</span><select id="convDay" aria-label="' + esc(tr("Solar day", "Ngày dương lịch")) + '">' + dayOpts + "</select></label>" +
-          '<label class="conv-sel"><span>' + esc(tr("Month", "Tháng")) + '</span><select id="convMonth" aria-label="' + esc(tr("Solar month", "Tháng dương lịch")) + '">' + monthOpts + "</select></label>" +
-          '<label class="conv-sel"><span>' + esc(tr("Year", "Năm")) + '</span><select id="convYear" aria-label="' + esc(tr("Solar year", "Năm dương lịch")) + '">' + yearOpts + "</select></label>" +
-        "</div>" +
-      "</div>" +
-      '<div id="convResult" class="conv-card conv-result"></div>' +
-    "</div>";
+        '<div class="conv-swap" aria-hidden="true"><i>' + ico("right") + "</i></div>" +
+        '<div id="convResult"></div>' +
+        '<p class="conv-note">' + esc(tr("Vietnam calendar · UTC+7 · date only", "Lịch Việt Nam · UTC+7 · chỉ theo ngày")) + "</p>" +
+      "</div></div>";
   }
   function convPaintResult() {
     var c = state.convOut || state.conv;
@@ -1076,30 +1124,37 @@
     var yc = L.yearCanChi(lun.year);
     var tiet = L.tietKhi(c.d, c.m, c.y);
     var huong = L.huongOf(cc.can);
-    var dayTxt, monthTxt, yearTxt;
-    if (isVi()) {
-      dayTxt = "Ngày " + lun.day;
-      monthTxt = "Tháng " + lun.month + (lun.leap ? " nhuận" : "");
-      yearTxt = "Năm " + yc.text + " (" + lun.year + ")";
-    } else {
-      dayTxt = "Day " + lun.day;
-      monthTxt = "Month " + lun.month + (lun.leap ? " (leap)" : "");
-      yearTxt = "Year " + yc.text + " (" + lun.year + ")";
-    }
     var box = document.getElementById("convResult");
     if (!box) return;
-    var lines;
+    var lines, monthLabel, dayLabel, monthCellLabel, yearCellLabel, lunarMonthName;
+    lunarMonthName = L.monthLabel(lun.month, lun.leap);
+    var lname = lunarMonthName.charAt(0).toUpperCase() + lunarMonthName.slice(1);
     if (isVi()) {
-      lines = "<p>Ngày " + esc(cc.text) + ", Tháng " + esc(mc.text) + " · " + esc(L.monthLabel(lun.month, lun.leap)) + "</p>" +
+      dayLabel = "Ngày";
+      monthCellLabel = lun.leap ? "Tháng nhuận" : "Tháng";
+      yearCellLabel = "Năm " + lun.year;
+      monthLabel = "Tháng " + lun.month + " · " + lname + (lun.leap ? " nhuận" : "");
+      lines = "<p>Ngày " + esc(cc.text) + ", Tháng " + esc(mc.text) + "</p>" +
         "<p>Tiết " + esc(tiet.name) + " - Hướng " + esc(huong) + "</p>";
     } else {
+      dayLabel = "Day";
+      monthCellLabel = lun.leap ? "Month · leap" : "Month";
+      yearCellLabel = "Year " + lun.year;
+      monthLabel = "Lunar month " + lun.month + (lun.leap ? " (leap)" : "") + " · " + lname;
       lines = "<p>Day " + esc(cc.text) + " (" + esc(canChiEn(cc.can, cc.chi)) + ") · Month " + esc(mc.text) + " (" + esc(canChiEn(mc.can, mc.chi)) + ")</p>" +
         "<p>Solar term " + esc(tietEn(tiet.name)) + " · Direction " + esc(dirEn(huong)) + "</p>";
     }
-    box.innerHTML = '<span class="conv-ico">' + ico("cal") + '</span>' +
-      '<div class="conv-body"><span class="conv-label">' + esc(tr("Lunar date", "Âm lịch")) + '</span><b class="conv-value">' +
-      esc(dayTxt) + " / " + esc(monthTxt) + " / " + esc(yearTxt) + "</b></div>" +
-      '<div class="conv-lines">' + lines + "</div>";
+    box.innerHTML = '<div class="conv-res-card">' +
+      '<div class="conv-res-head"><span class="conv-ico">' + ico("cal") + "</span>" +
+        '<div class="conv-body"><span class="conv-label">' + esc(tr("Lunar date", "Âm lịch")) + '</span><div class="conv-weekday">' + esc(monthLabel) + "</div></div>" +
+      "</div>" +
+      '<div class="conv-lgrid">' +
+        '<div class="conv-lcell"><b>' + lun.day + '</b><span>' + esc(dayLabel) + "</span></div>" +
+        '<div class="conv-lcell"><b>' + lun.month + '</b><span>' + esc(monthCellLabel) + "</span></div>" +
+        '<div class="conv-lcell year"><b>' + esc(yc.text) + '</b><span>' + esc(yearCellLabel) + "</span></div>" +
+      "</div>" +
+      '<div class="conv-lines">' + lines + "</div>" +
+    "</div>";
   }
   function initConv() {
     if (!state.conv) { var t = today(); state.conv = { y: t.y, m: t.m, d: t.d }; }
@@ -1630,6 +1685,13 @@
   }
   applyDeskFrame();
   window.addEventListener("resize", applyDeskFrame);
+  var resizeYearT = 0;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeYearT);
+    resizeYearT = setTimeout(function () {
+      if (state.view === "cal" && state.mode === "year") render();
+    }, 180);
+  });
 
   window.__lich = { state: state, Lunar: L, School: S, openDay: openDay };
   document.getElementById("bgA").style.opacity = "1";
