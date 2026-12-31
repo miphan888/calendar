@@ -892,6 +892,16 @@
     state.sheet = null;
     document.getElementById("sheet").hidden = true;
   }
+  var MED_QUOTES = [
+    { vi: "Lương y như từ mẫu.", en: "A good physician is like a loving mother.", by: "Hải Thượng Lãn Ông", byEn: "Hai Thuong Lan Ong" },
+    { vi: "Đạo làm thuốc là một nhân thuật, lấy việc cứu mạng người làm trọng.", en: "The art of medicine is a humane art; saving lives comes first.", by: "Hải Thượng Lãn Ông", byEn: "Hai Thuong Lan Ong" },
+    { vi: "Nam dược trị Nam nhân.", en: "Vietnamese medicine for the Vietnamese people.", by: "Tuệ Tĩnh", byEn: "Tue Tinh" },
+    { vi: "Trước hết, đừng làm hại người bệnh.", en: "First, do no harm.", by: "Hippocrates", byEn: "Hippocrates" },
+    { vi: "Cuộc đời ngắn ngủi, nghệ thuật dài lâu, cơ hội thoáng qua, kinh nghiệm dễ sai, phán đoán khó khăn.", en: "Life is short, the art long, opportunity fleeting, experience perilous, judgment difficult.", by: "Hippocrates", byEn: "Hippocrates" },
+    { vi: "Y học là khoa học của sự bất định và nghệ thuật của xác suất.", en: "Medicine is a science of uncertainty and an art of probability.", by: "William Osler", byEn: "William Osler" },
+    { vi: "Thầy thuốc giỏi chữa bệnh; thầy thuốc vĩ đại chữa người bệnh.", en: "The good physician treats the disease; the great physician treats the patient who has the disease.", by: "William Osler", byEn: "William Osler" },
+    { vi: "Y học không chỉ là khoa học, mà còn là nghệ thuật.", en: "Medicine is not only a science; it is also an art.", by: "Avicenna", byEn: "Avicenna" }
+  ];
   function dayHTML() {
     var id = state.day;
     if (!id) return "";
@@ -937,8 +947,9 @@
     var clash = isVi() ? HB.CHI[(hi.chi + 6) % 12] : ((HI18.chi && HI18.chi[HB.CHI[(hi.chi + 6) % 12]]) || HB.CHI[(hi.chi + 6) % 12]);
     var hyDir = isVi() ? HB.HY[hi.can % 5] : dirEn(HB.HY[hi.can % 5]);
     var taiDir = isVi() ? HB.TAI[hi.can] : dirEn(HB.TAI[hi.can]);
-    var sayArr = isVi() ? HB.SAY : (HB.SAY_EN && HB.SAY_EN.length ? HB.SAY_EN : HB.SAY);
-    var sayTxt = sayArr[((hi.j % sayArr.length) + sayArr.length) % sayArr.length];
+    var medQ = MED_QUOTES[((hi.j % MED_QUOTES.length) + MED_QUOTES.length) % MED_QUOTES.length];
+    var medQText = isVi() ? medQ.vi : medQ.en;
+    var medQBy = isVi() ? medQ.by : medQ.byEn;
     var evHtml = "";
     if (ev.length) {
       evHtml = '<div class="day-events">' + ev.slice(0, 2).map(function (item) {
@@ -947,12 +958,6 @@
           '<button class="ghost icononly" data-act="edit-event" data-id="' + item.id + '" aria-label="' + esc(tr("Edit", "Sửa")) + '" title="' + esc(tr("Edit", "Sửa")) + '">' + ico("pencil") + "</button></div>";
       }).join("") + (ev.length > 2 ? '<span class="day-ev-more">+' + (ev.length - 2) + "</span>" : "") + "</div>";
     }
-    var hoursHtml = HB.CHI.map(function (c, k) {
-      var nm = isVi() ? c : ((HI18.chi && HI18.chi[c]) || c);
-      var a = (k * 2 + 23) % 24, b = (k * 2 + 1) % 24;
-      var rng = (a < 10 ? "0" : "") + a + "–" + (b < 10 ? "0" : "") + b;
-      return '<span class="day-hour' + (hi.hours[k] ? " good" : "") + '"><b>' + esc(nm) + "</b><i>" + rng + "</i></span>";
-    }).join("");
     var herbPhoto = hvn.photo || hen.photo || "";
     var artHtml = herbPhoto
       ? '<img src="' + esc(herbPhoto) + '" alt="' + esc(herbName) + '">'
@@ -979,6 +984,12 @@
               '</div>' +
             '</div>' +
           '</header>' +
+          '<div class="day-gap" aria-hidden="true"></div>' +
+          '<section class="day-quote">' +
+            '<span class="dq-mark" aria-hidden="true">“</span>' +
+            '<p class="dq-text">' + esc(medQText) + '</p>' +
+            '<span class="dq-by">— ' + esc(medQBy) + '</span>' +
+          '</section>' +
           '<section class="hg-frame">' +
             '<div class="hg-art"><div class="hg-medal">' + artHtml + '</div></div>' +
             '<div class="hg-body">' +
@@ -991,14 +1002,11 @@
               '<p class="hg-warn"><b>' + esc(tr("Caution", "Lưu ý")) + '</b> ' + esc(hWarn) + '</p>' +
             '</div>' +
           '</section>' +
-          '<div class="day-gap" aria-hidden="true"></div>' +
           '<footer class="day-foot">' +
             '<div class="day-footrow">' +
               (evHtml || '<div class="day-empty">' + esc(tr("No events", "Không có sự kiện")) + '</div>') +
               '<div class="day-almanac"><span>' + esc(tr("Almanac", "Xem ngày")) + '</span><b>' + esc(trucName) + '</b><i>' + esc(napamName) + '</i><i>' + esc(tr("Clash ", "Xung ") + clash) + '</i><i>' + esc(tr("Joy ", "Hỷ ") + hyDir) + '</i><i>' + esc(tr("Wealth ", "Tài ") + taiDir) + '</i></div>' +
             '</div>' +
-            '<div class="day-hours">' + hoursHtml + '</div>' +
-            '<p class="day-saying">' + esc(sayTxt) + '</p>' +
             '<div class="day-legal"><span>' + esc(note) + '</span><span>' + esc(tr("Lich Gia Dinh", "Lịch Gia Đình")) + '</span></div>' +
           '</footer>' +
         '</div>' +

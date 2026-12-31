@@ -596,26 +596,49 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
 .day-veil {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    radial-gradient(120% 60% at 50% 22%, rgba(255, 252, 245, .10) 0%, rgba(255, 250, 240, .38) 62%, rgba(251, 242, 226, .72) 100%),
-    linear-gradient(180deg, rgba(251, 244, 232, .72) 0%, rgba(251, 244, 232, .18) 26%, rgba(251, 244, 232, .10) 58%, rgba(248, 236, 216, .82) 100%);
+    radial-gradient(120% 60% at 50% 22%, rgba(255, 255, 255, .18) 0%, rgba(255, 252, 245, .08) 60%, rgba(255, 248, 236, .24) 100%),
+    linear-gradient(180deg, rgba(255, 252, 246, .26) 0%, rgba(255, 252, 246, .07) 30%, rgba(255, 252, 246, .05) 65%, rgba(255, 247, 234, .20) 100%);
+  -webkit-backdrop-filter: brightness(1.15) saturate(1.04);
+  backdrop-filter: brightness(1.15) saturate(1.04);
 }
 .day-layout {
   position: relative; z-index: 1; height: 100%; min-height: 0;
   max-width: 680px; margin: 0 auto;
   padding: 8px max(10px, calc(env(safe-area-inset-right, 0px) + 6px)) 8px max(10px, calc(env(safe-area-inset-left, 0px) + 6px));
-  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 8px;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; gap: 8px;
 }
 .day-gap { min-height: 0; pointer-events: none; }
 .day-head {
   position: relative; padding: 9px 13px 10px; border-radius: 18px;
-  background: rgba(255, 252, 246, .84);
-  border: 1px solid rgba(201, 164, 92, .55);
-  box-shadow: 0 7px 22px rgba(74, 40, 22, .13), inset 0 1px 0 rgba(255, 255, 255, .7);
-  -webkit-backdrop-filter: blur(11px) saturate(1.05); backdrop-filter: blur(11px) saturate(1.05);
+  background: linear-gradient(135deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, .13));
+  border: 0;
+  box-shadow: 0 10px 28px rgba(74, 40, 22, .12), inset 0 1px 0 rgba(255, 255, 255, .55);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1); backdrop-filter: blur(16px) saturate(1.1);
 }
-.day-head::after {
-  content: ""; position: absolute; left: 13px; right: 13px; bottom: 5px; height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(201, 164, 92, .5), transparent);
+.day-head::after { display: none; }
+
+/* medical saying - glass, no frame */
+.day-quote {
+  position: relative; min-height: 0;
+  padding: 10px 14px 9px 38px; border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .16));
+  border: 0;
+  box-shadow: 0 10px 26px rgba(74, 40, 22, .13), inset 0 1px 0 rgba(255, 255, 255, .55);
+  -webkit-backdrop-filter: blur(16px) saturate(1.08); backdrop-filter: blur(16px) saturate(1.08);
+}
+.dq-mark {
+  position: absolute; left: 10px; top: 1px; font-family: var(--serif); font-weight: 700;
+  font-size: 40px; line-height: 1; color: rgba(255, 255, 255, .9);
+  text-shadow: 0 1px 4px rgba(74, 40, 22, .2);
+}
+.dq-text {
+  margin: 0; font: italic 600 12.5px/1.4 var(--serif); color: var(--maroon);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
+}
+.dq-by {
+  display: block; margin-top: 3px; font: 700 8px/1.2 var(--ui);
+  letter-spacing: .07em; text-transform: uppercase; color: var(--copper);
 }
 .day-topline {
   display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
@@ -659,23 +682,19 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
   grid-template-columns: clamp(82px, 23vw, 118px) minmax(0, 1fr);
   gap: 10px; align-items: center;
   padding: 9px 12px; border-radius: 18px;
-  background: #FFFCF6;
-  border: 1px solid #D9BE86;
-  box-shadow: 0 0 0 3px #FFFCF6, 0 0 0 4px rgba(201, 164, 92, .44), 0 16px 34px rgba(74, 40, 22, .17);
+  background: linear-gradient(135deg, rgba(255, 255, 255, .40), rgba(255, 255, 255, .14));
+  border: 0;
+  box-shadow: 0 14px 34px rgba(74, 40, 22, .15), inset 0 1px 0 rgba(255, 255, 255, .55);
+  -webkit-backdrop-filter: blur(18px) saturate(1.08); backdrop-filter: blur(18px) saturate(1.08);
 }
-.hg-frame::before, .hg-frame::after {
-  content: ""; position: absolute; width: 15px; height: 15px; pointer-events: none;
-  border-color: rgba(201, 164, 92, .85); border-style: solid;
-}
-.hg-frame::before { top: 7px; left: 7px; border-width: 1px 0 0 1px; border-radius: 5px 0 0 0; }
-.hg-frame::after { bottom: 7px; right: 7px; border-width: 0 1px 1px 0; border-radius: 0 0 5px 0; }
+.hg-frame::before, .hg-frame::after { display: none; }
 .hg-art { display: flex; align-items: center; justify-content: center; min-width: 0; }
 .hg-medal {
   width: clamp(82px, 12.8vh, 112px); aspect-ratio: 1; border-radius: 50%;
   display: grid; place-items: center; padding: 7px; overflow: hidden;
-  background: radial-gradient(circle at 50% 40%, #FFFEF9 0%, #FBF2DF 56%, #EFDDBC 100%);
-  border: 1px solid #C9A45C;
-  box-shadow: inset 0 0 0 5px #FFFCF6, inset 0 0 0 6px rgba(201, 164, 92, .36), 0 9px 20px rgba(94, 27, 27, .14);
+  background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, .42) 0%, rgba(255, 250, 240, .18) 58%, rgba(255, 247, 232, .06) 100%);
+  border: 1px solid rgba(255, 255, 255, .52);
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .22), 0 9px 22px rgba(74, 40, 22, .16);
 }
 .hg-medal svg, .hg-medal img { display: block; width: 100%; height: 100%; }
 .hg-medal svg { object-fit: contain; }
@@ -711,10 +730,10 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
 /* footer */
 .day-foot {
   position: relative; padding: 8px 10px 7px; border-radius: 16px;
-  background: rgba(255, 252, 246, .84);
-  border: 1px solid rgba(201, 164, 92, .45);
-  box-shadow: 0 7px 18px rgba(74, 40, 22, .10);
-  -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
+  background: linear-gradient(135deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .12));
+  border: 0;
+  box-shadow: 0 8px 22px rgba(74, 40, 22, .11), inset 0 1px 0 rgba(255, 255, 255, .45);
+  -webkit-backdrop-filter: blur(14px) saturate(1.06); backdrop-filter: blur(14px) saturate(1.06);
 }
 .day-footrow { display: flex; align-items: flex-start; gap: 10px; min-height: 0; }
 .day-events { flex: 1 1 46%; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
@@ -745,20 +764,6 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
 }
 .day-almanac b { font-weight: 700; font-size: 9px; color: var(--maroon); }
 .day-almanac i { font-style: normal; }
-.day-hours { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; margin-top: 6px; }
-.day-hour {
-  display: flex; align-items: baseline; justify-content: center; gap: 2px;
-  padding: 2px 1px; border-radius: 5px; background: #FBF4E6; border: 1px solid #F0E1C6;
-  color: var(--muted); font: 500 7.5px/1 var(--ui);
-}
-.day-hour b { font-weight: 700; font-size: 8px; color: var(--copper); }
-.day-hour i { font-style: normal; font-size: 6.4px; }
-.day-hour.good { background: #F6E4BE; border-color: #E7CD97; color: var(--maroon); }
-.day-hour.good b { color: var(--red-2); }
-.day-saying {
-  margin: 5px 0 0; font: italic 500 8.5px/1.3 var(--serif); color: var(--copper);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
 .day-legal {
   display: flex; gap: 6px; margin-top: 4px; padding-top: 3px;
   border-top: 1px solid rgba(201, 164, 92, .22); font: 500 6.8px/1.25 var(--ui); color: #A8937C;
@@ -790,14 +795,20 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
     max-width: 1000px; gap: 5px;
     padding-top: 5px; padding-bottom: 5px;
     grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
   }
   html:not(.deskframe) .day-gap { display: none; }
   html:not(.deskframe) .day-head {
-    grid-column: 1; grid-row: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: center;
+    grid-column: 1; grid-row: 1 / span 2; align-self: stretch; display: flex; flex-direction: column; justify-content: center;
     padding: 7px 10px 8px;
   }
-  html:not(.deskframe) .hg-frame { grid-column: 2; grid-row: 1; padding: 8px 11px; gap: 9px; grid-template-columns: clamp(72px, 10.5vh, 96px) minmax(0, 1fr); }
+  html:not(.deskframe) .day-quote {
+    grid-column: 2; grid-row: 1; padding: 5px 10px 5px 26px; border-radius: 12px;
+  }
+  html:not(.deskframe) .dq-mark { left: 7px; top: -2px; font-size: 24px; }
+  html:not(.deskframe) .dq-text { font-size: 9.5px; line-height: 1.32; -webkit-line-clamp: 1; }
+  html:not(.deskframe) .dq-by { margin-top: 1px; font-size: 6.4px; }
+  html:not(.deskframe) .hg-frame { grid-column: 2; grid-row: 2; padding: 8px 11px; gap: 9px; grid-template-columns: clamp(72px, 10.5vh, 96px) minmax(0, 1fr); }
   html:not(.deskframe) .hg-medal { width: clamp(72px, 10.5vh, 96px); padding: 6px; }
   html:not(.deskframe) .hg-body h2 { font-size: clamp(17px, 4.6vh, 21px); }
   html:not(.deskframe) .hg-latin { font-size: 9px; }
@@ -813,8 +824,7 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
   html:not(.deskframe) .day-topline { font-size: 8px; }
   html:not(.deskframe) .day-feasts, html:not(.deskframe) .day-badges { margin-top: 3px; gap: 3px; }
   html:not(.deskframe) .day-feast, html:not(.deskframe) .day-badge { font-size: 7.3px; padding: 0 5px; }
-  html:not(.deskframe) .day-foot { grid-column: 1 / -1; grid-row: 2; padding: 4px 8px; border-radius: 12px; }
-  html:not(.deskframe) .day-hours, html:not(.deskframe) .day-saying { display: none; }
+  html:not(.deskframe) .day-foot { grid-column: 1 / -1; grid-row: 3; padding: 4px 8px; border-radius: 12px; }
   html:not(.deskframe) .day-ev b { font-size: 9px; }
   html:not(.deskframe) .day-ev small { font-size: 8px; }
   html:not(.deskframe) .day-almanac { font-size: 8px; gap: 1px 5px; }
@@ -830,12 +840,16 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
     grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
   }
-  html:not(.deskframe) .day-gap { display: block; grid-column: 1 / -1; grid-row: 2; }
+  html:not(.deskframe) .day-gap { display: none; }
   html:not(.deskframe) .day-head {
-    grid-column: 1; grid-row: 1; align-self: start; display: flex; flex-direction: column; justify-content: center;
+    grid-column: 1; grid-row: 1 / span 2; align-self: stretch; display: flex; flex-direction: column; justify-content: center;
     padding: 14px 18px;
   }
-  html:not(.deskframe) .hg-frame { grid-column: 2; grid-row: 1; padding: 16px 18px; gap: 16px; }
+  html:not(.deskframe) .day-quote { grid-column: 2; grid-row: 1; padding: 12px 18px 12px 44px; border-radius: 18px; }
+  html:not(.deskframe) .dq-mark { left: 13px; top: 0; font-size: 44px; }
+  html:not(.deskframe) .dq-text { font-size: 14px; }
+  html:not(.deskframe) .dq-by { font-size: 8.5px; margin-top: 4px; }
+  html:not(.deskframe) .hg-frame { grid-column: 2; grid-row: 2; padding: 16px 18px; gap: 16px; }
   html:not(.deskframe) .day-foot { grid-column: 1 / -1; grid-row: 3; }
   html:not(.deskframe) .day-number { font-size: clamp(58px, 10vh, 88px); }
   html:not(.deskframe) .day-weekday { font-size: clamp(19px, 3vh, 26px); }
@@ -848,8 +862,6 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
   html:not(.deskframe) .hg-src { font-size: 8px; }
   html:not(.deskframe) .day-ev b { font-size: 11px; }
   html:not(.deskframe) .day-almanac { font-size: 9px; }
-  html:not(.deskframe) .day-hour { font-size: 8px; }
-  html:not(.deskframe) .day-hour b { font-size: 8.5px; }
 }
 
 /* =====================================================================
