@@ -838,19 +838,19 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
   html:not(.deskframe) .day-layout {
     max-width: 1020px; gap: 10px;
     grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto auto auto;
   }
   html:not(.deskframe) .day-gap { display: none; }
   html:not(.deskframe) .day-head {
-    grid-column: 1; grid-row: 1 / span 2; align-self: stretch; display: flex; flex-direction: column; justify-content: center;
+    grid-column: 1; grid-row: 1; align-self: start; display: flex; flex-direction: column; justify-content: flex-start;
     padding: 14px 18px;
   }
-  html:not(.deskframe) .day-quote { grid-column: 2; grid-row: 1; padding: 12px 18px 12px 44px; border-radius: 18px; }
+  html:not(.deskframe) .day-quote { grid-column: 2; grid-row: 2; padding: 12px 18px 12px 44px; border-radius: 18px; }
   html:not(.deskframe) .dq-mark { left: 13px; top: 0; font-size: 44px; }
   html:not(.deskframe) .dq-text { font-size: 14px; }
   html:not(.deskframe) .dq-by { font-size: 8.5px; margin-top: 4px; }
-  html:not(.deskframe) .hg-frame { grid-column: 2; grid-row: 2; padding: 16px 18px; gap: 16px; }
-  html:not(.deskframe) .day-foot { grid-column: 1 / -1; grid-row: 3; }
+  html:not(.deskframe) .hg-frame { grid-column: 2; grid-row: 3; padding: 16px 18px; gap: 16px; }
+  html:not(.deskframe) .day-foot { grid-column: 1 / -1; grid-row: 4; }
   html:not(.deskframe) .day-number { font-size: clamp(58px, 10vh, 88px); }
   html:not(.deskframe) .day-weekday { font-size: clamp(19px, 3vh, 26px); }
   html:not(.deskframe) .day-canchi { font-size: 11px; }
