@@ -416,7 +416,7 @@ html, body { background: var(--card); }
 .prayer-search .ico { color: var(--copper); }
 .prayer-search input { color: var(--ink) !important; font-size: 15px; }
 .prayer-search input::placeholder { color: var(--faint); }
-.prayer-chips { gap: 8px; padding: 12px 0 5px; }
+.prayer-chips { gap: 8px; padding: 12px 0 5px; flex-wrap: wrap; overflow: visible; row-gap: 7px; }
 .prayer-chip {
   padding: 8px 14px; border-radius: 999px; border: 1px solid var(--gold-line);
   background: rgba(255, 252, 246, .92); color: var(--copper);

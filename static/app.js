@@ -64,7 +64,8 @@
     "doan-ngo": ["Double Fifth Festival Offering", "5th of the fifth lunar month"],
     "gio-to": ["Hung Kings' Commemoration Offering", "10th of the third lunar month"],
     "phat-dan": ["Buddha's Birthday Offering", "15th of the fourth lunar month"],
-    "sao-giai-han": ["New Year Star Ceremony", "Beginning of the year"]
+    "sao-giai-han": ["New Year Star Ceremony", "Beginning of the year"],
+    "cau-an": ["Prayer for the Family's Peace", "Whenever the family needs calm"]
   };
   function prayerTitle(it) { return (!isVi() && PRAYER_EN[it.id]) ? PRAYER_EN[it.id][0] : it.title; }
   function prayerWhen(it) { return (!isVi() && PRAYER_EN[it.id]) ? PRAYER_EN[it.id][1] : it.when; }
@@ -1706,14 +1707,15 @@
         ["le-tet", tr("Festivals & Tết", "Lễ Tết")],
         ["mung-ram", tr("1st & 15th", "Mùng 1 & Rằm")],
         ["gia-tien", tr("Ancestors", "Gia Tiên")],
-        ["than-tai", tr("Wealth God", "Thần Tài")]
+        ["than-tai", tr("Wealth God", "Thần Tài")],
+        ["khac", tr("Everyday", "Thường ngày")]
       ];
       return '<div class="page-shell prayer-page">' +
         ornTitle(tr("TRADITIONAL PRAYERS", "VĂN KHẤN CỔ TRUYỀN")) +
         '<div class="prayer-search">' + ico("search") +
         '<input id="pq" type="search" placeholder="' + esc(tr("Search prayers...", "Tìm kiếm bài văn khấn...")) + '" value="' + esc(state.q) + '"></div>' +
         '<div class="prayer-chips">' + cats.map(function (c) {
-          return '<button class="prayer-chip' + (state.prayerCat === c[0] ? " on" : "") + '" data-cat="' + c[0] + '">' + esc(c[1]) + "</button>";
+          return '<button class="prayer-chip' + (state.prayerCat === c[0] ? " on" : "") + '" data-act="cat" data-cat="' + c[0] + '">' + esc(c[1]) + "</button>";
         }).join("") + '</div>' +
         '<div id="plist" class="prayer-list">' + prayerList() + "</div></div>";
     }
@@ -1834,12 +1836,27 @@
     "sao-giai-han": "le-tet", "trung-thu": "le-tet", "doan-ngo": "le-tet", "phat-dan": "le-tet",
     "mung-1-thang": "mung-ram", "ram-thang": "mung-ram",
     "vu-lan": "gia-tien", "gio-to": "gia-tien",
-    "tho-cong": "than-tai", "khai-truong": "than-tai"
+    "tho-cong": "than-tai", "khai-truong": "than-tai",
+    "cau-an": "khac"
   };
   function prayerCatOf(it) { return PRAYER_CAT[it.id] || "khac"; }
+  function excerptOf(text) {
+    /* the first lines are the Buddhist opening and the list of addresses -
+       show the part that says what this prayer is for instead */
+    var lines = String(text || "").split("\n").map(function (s) { return s.trim(); }).filter(function (s) {
+      if (!s) return false;
+      var f = V.fold(s);
+      return !/^(nam mo|da, con lay|con kinh lay|da, con kinh lay|hom nay nham|da, con ten la|-)/.test(f);
+    });
+    var out = lines.slice(0, 2).join(" ").replace(/\s+/g, " ");
+    return out.length > 170 ? out.slice(0, 170).replace(/\s+\S*$/, "") : out;
+  }
   function prayerList() {
+    var q = state.q.trim();
     var list = V.search(state.q).filter(function (it) {
-      return prayerCatOf(it) === state.prayerCat;
+      /* a search looks through every prayer; the category chips only narrow
+         the browsable list */
+      return q ? true : prayerCatOf(it) === state.prayerCat;
     });
     if (!list.length) return '<p class="prayer-empty">' + esc(tr("No prayers found.", "Không thấy bài nào.")) + "</p>";
     var t = today();
@@ -1852,7 +1869,7 @@
         yearcc: L.yearCanChi(lun.year).text,
         daycc: L.dayCanChi(lun.jd).text
       });
-      var excerpt = String(filled.text || it.text || "").split("\n").filter(Boolean).slice(0, 3).join(" ").replace(/\s+/g, " ").slice(0, 170);
+      var excerpt = excerptOf(filled.text || it.text);
       return '<article class="prayer-card"><h3>' + esc(prayerTitle(it)) + '</h3><p class="prayer-when">' + esc(prayerWhen(it)) +
         '</p><p class="prayer-excerpt">' + esc(excerpt) + '…</p><button class="prayer-more" data-act="pick-prayer" data-id="' +
         it.id + '" aria-label="' + esc(tr("Read prayer", "Đọc bài khấn")) + '" title="' + esc(tr("Read prayer", "Đọc bài khấn")) + '">' + ico("book") + '</button></article>';
