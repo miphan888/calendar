@@ -304,8 +304,6 @@ body { color: var(--ink); font-family: var(--ui); -webkit-font-smoothing: antial
 .prayer-card h3 { margin: 0; font-family: var(--ui); font-size: 12.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ink); }
 .prayer-when { margin: 4px 0 8px; font-family: var(--ui); font-size: 12px; font-weight: 500; color: var(--red); }
 .prayer-excerpt { margin: 0 0 12px; font-family: var(--ui); font-size: 13.5px; line-height: 1.55; color: var(--muted); }
-.prayer-more { width: 40px; height: 40px; padding: 0; border-radius: 11px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--red-soft); color: var(--red); }
-.prayer-more .ico { width: 18px; height: 18px; }
 .prayer-empty { padding: 20px 4px; color: var(--muted); font-size: 13px; font-family: var(--ui); }
 .prayer-detail .panel { margin-top: 4px; }
 

@@ -392,6 +392,8 @@
     });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
+        if (state.sheet) { closeSheet(); return; }
+        if (state.view === "prayer" && state.prayerId) { state.prayerId = null; render(); return; }
         if (state.day) { closeDay(); return; }
         closeSheet();
       }
@@ -446,6 +448,8 @@
     }, { passive: true });
     main.addEventListener("keydown", function (e) {
       if (e.key !== "Enter" && e.key !== " ") return;
+      var card = e.target.closest && e.target.closest(".prayer-card");
+      if (card && e.target.tagName !== "BUTTON") { e.preventDefault(); card.click(); return; }
       var row = e.target.closest && e.target.closest(".me-ev");
       if (!row || (e.target.tagName === "BUTTON")) return;
       e.preventDefault();
@@ -575,6 +579,7 @@
     mountPrint();
     if (state.view === "convert") requestAnimationFrame(initConv);
     if (state.view === "prayer" && state.prayerId) requestAnimationFrame(fitPreview);
+    if (state.view === "prayer" && state.prayerId) bindPrayerSwipe();
     if (state.dayGhost) {
       var gh = main.querySelector(".hb-ghost");
       state.dayGhost = "";
@@ -1772,8 +1777,66 @@
       '<p class="when">' + esc(isVi() ? filled.whenLine : filled.whenLineEn) +
       '</p><div class="read-body">' + esc(filled.text) + '</div><div class="sign"><span>' + esc(filled.place) + '</span><b>' + esc(tr("Petitioner", "Tín chủ")) + '</b><span>' + esc(filled.names) + '</span></div></article></div>';
   }
-  function prayerDateBar() {
-    var p = state.prayerDate.split("-"), y = +p[0], m = +p[1], d = +p[2];
+  /* iOS-style: drag the prayer page to the right to go back to the list */
+  function bindPrayerSwipe() {
+    var page = document.querySelector(".prayer-detail");
+    var main = document.getElementById("main");
+    if (!page || !main) return;
+    var hint = document.createElement("span");
+    hint.className = "pd-hint no-print";
+    hint.setAttribute("aria-hidden", "true");
+    hint.innerHTML = ico("left") + "<b>" + esc(tr("List", "Danh sách")) + "</b>";
+    main.insertBefore(hint, page);
+    var x0 = 0, y0 = 0, dx = 0, on = false, axis = 0, pid = null;
+    function settle() {
+      page.classList.remove("swiping");
+      page.style.transition = "transform .26s cubic-bezier(.22,.7,.3,1), opacity .26s ease";
+      page.style.transform = "";
+      page.style.opacity = "";
+      hint.style.opacity = "0";
+      setTimeout(function () { page.style.transition = ""; }, 300);
+    }
+    page.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" || state.sheet) return;
+      if (e.button && e.button !== 0) return;
+      on = true; axis = 0; dx = 0; pid = e.pointerId;
+      x0 = e.clientX; y0 = e.clientY;
+      page.style.transition = "none";
+    });
+    page.addEventListener("pointermove", function (e) {
+      if (!on || e.pointerId !== pid) return;
+      var mx = e.clientX - x0, my = e.clientY - y0;
+      if (!axis) {
+        if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+        if (Math.abs(my) >= Math.abs(mx)) { on = false; page.style.transition = ""; return; }
+        axis = mx > 0 ? 1 : -1;
+        if (axis < 0) { on = false; page.style.transition = ""; return; }
+        page.classList.add("swiping");
+        try { page.setPointerCapture(e.pointerId); } catch (err) { }
+      }
+      dx = Math.max(0, mx);
+      var k = Math.min(1, dx / 170);
+      page.style.transform = "translateX(" + (dx * .94) + "px)";
+      page.style.opacity = String(1 - k * .28);
+      hint.style.opacity = String(Math.min(1, k * 1.25));
+    });
+    function end(e) {
+      if (!on || (e && e.pointerId !== pid)) return;
+      on = false;
+      if (axis <= 0) { page.style.transition = ""; return; }
+      if (dx > 92) {
+        page.style.transition = "transform .22s ease, opacity .22s ease";
+        page.style.transform = "translateX(104%)";
+        page.style.opacity = "0";
+        setTimeout(function () { state.prayerId = null; render(); }, 170);
+      } else {
+        settle();
+      }
+    }
+    page.addEventListener("pointerup", end);
+    page.addEventListener("pointercancel", end);
+  }
+  function prayerDateBar() {    var p = state.prayerDate.split("-"), y = +p[0], m = +p[1], d = +p[2];
     var dt = new Date(y, m - 1, d);
     var lun = lunOf(y, m, d);
     var solar = dowShort(dt.getDay()) + " · " + d + "." + m + "." + y;
@@ -1878,7 +1941,7 @@
     var lines = String(text || "").split("\n").map(function (s) { return s.trim(); }).filter(function (s) {
       if (!s) return false;
       var f = V.fold(s);
-      return !/^(nam mo|da, con lay|con kinh lay|da, con kinh lay|hom nay nham|da, con ten la|-)/.test(f);
+      return !/^(nam mo|con lay|con kinh lay|hom nay nham|con ten la|-)/.test(f);
     });
     var out = lines.slice(0, 2).join(" ").replace(/\s+/g, " ");
     return out.length > 170 ? out.slice(0, 170).replace(/\s+\S*$/, "") : out;
@@ -1902,9 +1965,13 @@
         daycc: L.dayCanChi(lun.jd).text
       });
       var excerpt = excerptOf(filled.text || it.text);
-      return '<article class="prayer-card"><h3>' + esc(prayerTitle(it)) + '</h3><p class="prayer-when">' + esc(prayerWhen(it)) +
-        '</p><p class="prayer-excerpt">' + esc(excerpt) + '…</p><button class="prayer-more" data-act="pick-prayer" data-id="' +
-        it.id + '" aria-label="' + esc(tr("Read prayer", "Đọc bài khấn")) + '" title="' + esc(tr("Read prayer", "Đọc bài khấn")) + '">' + ico("book") + '</button></article>';
+      return '<article class="prayer-card" role="button" tabindex="0" data-act="pick-prayer" data-id="' + it.id +
+        '" aria-label="' + esc(prayerTitle(it) + " — " + tr("Read prayer", "Đọc bài khấn")) + '">' +
+        '<h3>' + esc(prayerTitle(it)) + '</h3>' +
+        '<p class="prayer-when">' + esc(prayerWhen(it)) + '</p>' +
+        '<p class="prayer-excerpt">' + esc(excerpt) + '…</p>' +
+        '<span class="pc-go" aria-hidden="true">' + ico("right") + '</span>' +
+        '</article>';
     }).join("");
   }
   function filledPrayer() {
