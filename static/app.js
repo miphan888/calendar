@@ -105,7 +105,22 @@
     return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
   }
 
-  var vnNow = L.zonedParts(Date.now(), 7);
+  /* The calendar's "today" follows Northern California (America/Los_Angeles),
+     so the highlighted day matches the family's day even when Vietnam has
+     already rolled over. Intl keeps it right across PST/PDT. */
+  function calNow() {
+    try {
+      var parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(new Date());
+      var o = {};
+      parts.forEach(function (p) { o[p.type] = p.value; });
+      if (o.year && o.month && o.day) return { year: +o.year, month: +o.month, day: +o.day };
+    } catch (e) { }
+    var d = new Date();
+    return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() };
+  }
+  var vnNow = calNow();
   var state = {
     view: "cal",
     mode: "year",
@@ -188,10 +203,10 @@
   }
   function localOffset() { return -new Date().getTimezoneOffset() / 60; }
   function today() {
-    /* The calendar's "today" is the civil date in Vietnam (UTC+7), not the
-       device timezone: solar and lunar days must agree with the Vietnamese
-       calendar even when the computer/phone is many hours behind. */
-    var p = L.zonedParts(Date.now(), 7);
+    /* Civil date in Northern California (America/Los_Angeles), not Vietnam:
+       at 5pm in California it is already tomorrow in Vietnam, and the old
+       UTC+7 rule pushed the app onto the next day (and next month) early. */
+    var p = calNow();
     return { y: p.year, m: p.month, d: p.day };
   }
   function lunOf(y, m, d) { return L.solarToLunarCached(d, m, y); }
