@@ -99,12 +99,42 @@
     image: '<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.3"/><path d="m5.5 16 3.8-3 2.4 1.8 2.2-1.6L18.5 16"/>',
     print: '<path d="M7 8V4.5h10V8"/><path d="M6 14h12v5.5H6z"/><path d="M6 10.5h12a1 1 0 0 1 1 1V15H5v-3.5a1 1 0 0 1 1-1z"/>',
     lang: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 4 6 4 9s-1.4 6-4 9c-2.6-3-4-6-4-9s1.4-6 4-9z"/>',
+    cake: '<path d="M4.6 20.4h14.8"/><path d="M6.6 20.4v-5a2.9 2.9 0 0 1 2.9-2.9h5a2.9 2.9 0 0 1 2.9 2.9v5"/><path d="M6.6 16.2c1 0 1.2 1 2.2 1s1.2-1 2.2-1 1.2 1 2.2 1 1.2-1 2.2-1 1.2 1 2.2 1"/><path d="M12 12.5V9.3"/><path d="M12 9.3c.9-.8.9-1.7 0-2.4-.9.7-.9 1.6 0 2.4z"/>',
+    incense: '<path d="M4.8 19.9h14.4"/><path d="M6.5 19.9c0-2.9 2.4-4.9 5.5-4.9s5.5 2 5.5 4.9"/><path d="M12 15V10"/><path d="M12 10c1.5-.9 1.5-2.1 0-3"/><path d="M14.4 10.7c1.1-.7 1.1-1.7 0-2.4"/>',
+    plane: '<path d="M20.6 3.4 3.4 10.2l6.6 2.4 2.4 6.6 8.2-15.8z"/><path d="M10 12.6 20.6 3.4"/>',
+    rings: '<circle cx="9.2" cy="14.7" r="4.1"/><circle cx="14.8" cy="14.7" r="4.1"/><path d="M9.7 9.5 12 6.3l2.3 3.2"/>',
+    party: '<path d="M12 3.6c2.5 0 4.4 2.1 4.4 4.9 0 2.9-2 6.4-4.4 6.4s-4.4-3.5-4.4-6.4c0-2.8 1.9-4.9 4.4-4.9z"/><path d="M12 15v1.7"/><path d="M10.3 17.4 12 20.8l1.7-3.4"/>',
     install: '<path d="M12 3.5v10.5M8.4 10.4 12 14l3.6-3.6"/><path d="M4.5 15v3.6A1.4 1.4 0 0 0 5.9 20h12.2a1.4 1.4 0 0 0 1.4-1.4V15"/>',
     shareios: '<rect x="7" y="9.5" width="10" height="10.5" rx="2"/><path d="M12 3.2v7.2M9.4 5.6 12 3l2.6 2.6"/>',
     list: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.1" fill="currentColor" stroke="none"/>'
   };
   function ico(name) {
     return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
+  }
+
+  /* Event kinds: one small premium glyph per date, used on the month grid,
+     the month agenda, the day page and the Events tab. */
+  var EV_TYPES = {
+    birthday: { vi: "Sinh nhật", en: "Birthday", icon: "cake", c: "#D8453C", bg: "#FBE4DF" },
+    gio: { vi: "Ngày giỗ", en: "Memorial", icon: "incense", c: "#A9762F", bg: "#F7EBD5" },
+    travel: { vi: "Du lịch", en: "Travel", icon: "plane", c: "#2F6F7E", bg: "#E2F0F1" },
+    anniversary: { vi: "Kỷ niệm", en: "Anniversary", icon: "rings", c: "#B5477F", bg: "#FAE7F1" },
+    party: { vi: "Tiệc", en: "Party", icon: "party", c: "#7A4C9E", bg: "#F1E8F8" },
+    other: { vi: "Khác", en: "Other", icon: "event", c: "#8A6A47", bg: "#F2E9DB" }
+  };
+  var EV_ORDER = ["birthday", "gio", "travel", "anniversary", "party", "other"];
+  function evType(t) { return EV_TYPES[t] || null; }
+  function evTypeName(t) { var x = EV_TYPES[t]; return x ? (isVi() ? x.vi : x.en) : ""; }
+  function evIco(t, extra) {
+    var x = EV_TYPES[t];
+    return '<i class="evi' + (t ? " t-" + t : "") + (extra ? " " + extra : "") + '">' +
+      ico(x ? x.icon : "event") + "</i>";
+  }
+  function evTypesOf(list) {
+    var has = {}, out = [];
+    list.forEach(function (e) { if (EV_TYPES[e.type]) has[e.type] = 1; });
+    EV_ORDER.forEach(function (t) { if (has[t]) out.push(t); });
+    return out;
   }
 
   /* The calendar's "today" follows Northern California (America/Los_Angeles),
@@ -154,6 +184,8 @@
   var bgShown = "";
   var bgTimer = 0;
   var dayBgTimer = 0;
+  var lpFiredAt = 0;
+  var evBack = "";
   var serverOn = false;
   var BASE = (function () {
     var s = document.currentScript && document.currentScript.src;
@@ -322,6 +354,50 @@
     });
     var touchX = 0, touchY = 0;
     var main = document.getElementById("main");
+    /* long-press a month day = add an event for exactly that date */
+    var lpTimer = 0, lpCell = null, lpX = 0, lpY = 0;
+    function lpEnd() {
+      clearTimeout(lpTimer); lpTimer = 0;
+      if (lpCell) lpCell.classList.remove("pressing");
+      lpCell = null;
+    }
+    main.addEventListener("pointerdown", function (e) {
+      if (e.button && e.button !== 0) return;
+      if (state.view !== "cal" || state.day || state.mode !== "month") return;
+      var cell = e.target.closest && e.target.closest(".wrap.month .day[data-date]");
+      if (!cell) return;
+      lpCell = cell; lpX = e.clientX; lpY = e.clientY;
+      cell.classList.add("pressing");
+      clearTimeout(lpTimer);
+      lpTimer = setTimeout(function () {
+        var c = lpCell;
+        lpEnd();
+        if (!c) return;
+        lpFiredAt = Date.now();
+        try { if (navigator.vibrate) navigator.vibrate(14); } catch (err) { }
+        openEventForm(c.getAttribute("data-date"));
+      }, 480);
+    }, { passive: true });
+    main.addEventListener("pointermove", function (e) {
+      if (!lpCell) return;
+      if (Math.abs(e.clientX - lpX) > 10 || Math.abs(e.clientY - lpY) > 10) lpEnd();
+    }, { passive: true });
+    main.addEventListener("pointerup", lpEnd, { passive: true });
+    main.addEventListener("pointercancel", lpEnd, { passive: true });
+    main.addEventListener("contextmenu", function (e) {
+      if (e.target.closest && e.target.closest(".wrap.month .day[data-date]")) e.preventDefault();
+    });
+    main.addEventListener("scroll", function () {
+      var chip = document.getElementById("installChip");
+      if (chip && !chip.hidden) chip.classList.toggle("tuck", main.scrollTop > 60);
+    }, { passive: true });
+    main.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var row = e.target.closest && e.target.closest(".me-ev");
+      if (!row || (e.target.tagName === "BUTTON")) return;
+      e.preventDefault();
+      openDay(row.getAttribute("data-day"));
+    });
     main.addEventListener("touchstart", function (e) { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
     main.addEventListener("touchend", function (e) {
       var dx = e.changedTouches[0].clientX - touchX;
@@ -535,6 +611,8 @@
     if (!show) return;
     var tab = document.getElementById("tab");
     chip.style.bottom = ((tab ? tab.offsetHeight : 56) + 10) + "px";
+    var mm = document.getElementById("main");
+    chip.classList.toggle("tuck", !!(mm && mm.scrollTop > 60));
     chip.innerHTML = '<button class="ic-main" data-install="go">' + ico("install") +
       "<span>" + esc(tr("Install app", "Cài app")) + "</span></button>" +
       '<button class="ic-x" data-install="off" aria-label="' + esc(tr("Hide", "Ẩn")) + '" title="' + esc(tr("Hide", "Ẩn")) + '">' + ico("close") + "</button>";
@@ -671,7 +749,9 @@
       }
       html += dayCell(yy, mm, dayNum, out, i % 7 === 6);
     }
-    html += "</div></div></div>";
+    html += "</div></div>";
+    html += monthEventsHTML(y, m);
+    html += "</div>";
     return html;
   }
 
@@ -693,7 +773,6 @@
       seen[h.kind] = 1;
       dots += '<i class="' + h.kind + '"></i>';
     });
-    if (ev.length) dots += '<i class="ev"></i>';
     if (isBDay(y, m, d)) {
       if (state.student) dots += '<i class="bdot"></i>';
       else cls += " bcrew";
@@ -707,10 +786,60 @@
     var thumb = "";
     var withImg = ev.filter(function (e) { return e.image; })[0];
     if (withImg && !out) thumb = '<img class="thumb-dot" alt="" src="' + esc(evImg(withImg)) + '">';
-    var dotRow = '<div class="dots">' + dots + "</div>";
+    var kinds = evTypesOf(ev);
+    var shownKinds = kinds.slice(0, dots ? 1 : 2);
+    var badges = shownKinds.map(function (t) {
+      return '<i class="evi t-' + t + '" title="' + esc(evTypeName(t)) + '">' + ico(EV_TYPES[t].icon) + "</i>";
+    }).join("");
+    if (ev.length - shownKinds.length > 0) dots += '<i class="ev"></i>';
+    var dotRow = '<div class="dots">' + dots + badges + thumb + "</div>";
     return '<button class="' + cls + '" data-date="' + iso(y, m, d) + '"><div class="n">' + d +
       '</div><div class="l' + (lun.day === 1 || lun.day === 15 ? " one" : "") + '">' + lunarTxt +
-      "</div>" + dotRow + thumb + "</button>";
+      "</div>" + dotRow + "</button>";
+  }
+
+  function monthEventsHTML(y, m) {
+    var last = daysIn(y, m);
+    var vt = today();
+    var groups = [], total = 0;
+    for (var d = 1; d <= last; d++) {
+      var lun = lunOf(y, m, d);
+      var ev = eventsOn(y, m, d, lun);
+      if (!ev.length) continue;
+      total += ev.length;
+      var past = (y < vt.y) || (y === vt.y && (m < vt.m || (m === vt.m && d < vt.d)));
+      groups.push({ d: d, ev: ev, today: vt.y === y && vt.m === m && vt.d === d, past: past });
+    }
+    var head = '<div class="me-head"><div class="me-tt"><h3>' + esc(tr("Events this month", "Sự kiện trong tháng")) + "</h3>" +
+      (total ? '<span class="me-count">' + total + "</span>" : "") + "</div>" +
+      '<button class="me-add" data-act="me-add" aria-label="' + esc(tr("Add an event", "Thêm sự kiện")) + '" title="' + esc(tr("Add an event", "Thêm sự kiện")) + '">' + ico("plus") + "<span>" + esc(tr("Add", "Thêm")) + "</span></button></div>";
+    if (!total) {
+      return '<section class="me">' + head +
+        '<div class="me-empty"><i class="me-empty-ico">' + ico("event") + "</i>" +
+        "<b>" + esc(tr("No events this month", "Tháng này chưa có sự kiện")) + "</b>" +
+        "<span>" + esc(tr("Press and hold any day to add one, or use Add.", "Nhấn giữ một ngày bất kỳ để thêm, hoặc bấm Thêm.")) + "</span></div></section>";
+    }
+    var rows = groups.map(function (g) {
+      var dt = new Date(y, m - 1, g.d);
+      var evs = g.ev.map(function (ev) {
+        var x = EV_TYPES[ev.type] || null;
+        var dtxt = pad(ev.day) + "/" + pad(ev.month) + (ev.repeat === "once" && ev.year ? "/" + ev.year : "");
+        var when = (ev.anchor === "lunar" ? tr("Lunar ", "Âm lịch ") : "") + dtxt +
+          (ev.repeat === "once" ? "" : " · " + tr("Yearly", "Hằng năm"));
+        return '<div class="me-ev' + (x ? " t-" + ev.type : "") + '" data-act="me-open" data-day="' + iso(y, m, g.d) + '" role="button" tabindex="0">' +
+          evIco(ev.type) +
+          '<div class="grow"><b>' + esc(ev.title) + "</b>" +
+          (ev.note ? "<small>" + esc(ev.note) + "</small>" : "") +
+          "<em>" + esc(x ? evTypeName(ev.type) : tr("Event", "Sự kiện")) + " · " + esc(when) + "</em></div>" +
+          (ev.image ? '<img class="me-thumb" alt="" src="' + esc(evImg(ev)) + '">' : "") +
+          '<button class="me-edit" data-act="edit-event" data-id="' + esc(ev.id) + '" aria-label="' + esc(tr("Edit", "Sửa")) + '" title="' + esc(tr("Edit", "Sửa")) + '">' + ico("pencil") + "</button>" +
+          "</div>";
+      }).join("");
+      return '<li class="me-day' + (g.today ? " today" : "") + (g.past ? " past" : "") + '">' +
+        '<div class="me-date"><b>' + pad(g.d) + "</b><span>" + esc(dowShort(dt.getDay())) + "</span></div>" +
+        '<div class="me-evs">' + evs + "</div></li>";
+    }).join("");
+    return '<section class="me">' + head + '<ol class="me-list">' + rows + "</ol></section>";
   }
 
   function yearHTML() {
@@ -769,7 +898,11 @@
 
   function onMain(e) {
     var date = e.target.closest && e.target.closest("[data-date]");
-    if (date && state.view === "cal") { openDay(date.getAttribute("data-date")); return; }
+    if (date && state.view === "cal") {
+      if (Date.now() - lpFiredAt < 700) return; /* the long-press already opened the event form */
+      openDay(date.getAttribute("data-date"));
+      return;
+    }
     var ypage = e.target.closest && e.target.closest("[data-ypage]");
     if (ypage) {
       state.ymFocus = (+ypage.getAttribute("data-ypage")) * yearPerPage() + 1;
@@ -793,6 +926,17 @@
     if (act === "prev") move(-1);
     if (act === "next") move(1);
     if (act === "back-year") { state.ymFocus = state.m; state.mode = "year"; render(); return; }
+    if (act === "me-open") {
+      var mo = e.target.closest && e.target.closest("[data-day]");
+      if (mo) openDay(mo.getAttribute("data-day"));
+      return;
+    }
+    if (act === "me-add") {
+      var mnow = today();
+      var mday = (state.y === mnow.y && state.m === mnow.m) ? mnow.d : 1;
+      openEventForm(iso(state.y, state.m, mday));
+      return;
+    }
     if (act === "today") {
       var t = today();
       state.y = t.y; state.m = t.m; state.day = null; state.ymFocus = t.m; render(); return;
@@ -1092,7 +1236,8 @@
     var evHtml = "";
     if (ev.length) {
       evHtml = '<div class="day-events">' + ev.slice(0, 2).map(function (item) {
-        return '<div class="day-ev"><span class="day-dot"></span><div class="grow"><b>' + esc(item.title) + '</b>' +
+        var eic = EV_TYPES[item.type] ? evIco(item.type, "sm") : '<span class="day-dot"></span>';
+        return '<div class="day-ev">' + eic + '<div class="grow"><b>' + esc(item.title) + '</b>' +
           (item.note ? '<small>' + esc(item.note) + '</small>' : "") + "</div>" +
           '<button class="ghost icononly" data-act="edit-event" data-id="' + item.id + '" aria-label="' + esc(tr("Edit", "Sửa")) + '" title="' + esc(tr("Edit", "Sửa")) + '">' + ico("pencil") + "</button></div>";
       }).join("") + (ev.length > 2 ? '<span class="day-ev-more">+' + (ev.length - 2) + "</span>" : "") + "</div>";
@@ -1155,6 +1300,7 @@
 
   function openEventForm(dateId, eventId) {
     var ev = eventId ? state.events.filter(function (x) { return x.id === eventId; })[0] : null;
+    evBack = state.day || "";
     var parts = (dateId || iso(state.y, state.m, 1)).split("-");
     var lun = lunOf(+parts[0], +parts[1], +parts[2]);
     var anchor = ev ? ev.anchor : "solar";
@@ -1163,9 +1309,22 @@
     state.sheet = "form";
     var sheet = document.getElementById("sheet");
     sheet.hidden = false;
+    var whenHtml = "";
+    if (!ev) {
+      var wp = [+parts[0], +parts[1], +parts[2]];
+      var wd = new Date(wp[0], wp[1] - 1, wp[2]);
+      whenHtml = '<p class="ev-form-date">' + esc(dowName(wd.getDay()) + " · " + pad(wp[2]) + "/" + pad(wp[1]) + "/" + wp[0]) +
+        " · " + esc((isVi() ? "Âm lịch " : "Lunar ") + lun.day + "/" + lun.month) + "</p>";
+    }
+    var typeChips = EV_ORDER.map(function (t) {
+      var x = EV_TYPES[t];
+      return '<button type="button" class="evtype t-' + t + (ev && ev.type === t ? " on" : "") + '" data-evtype="' + t + '">' +
+        evIco(t, "sm") + "<span>" + esc(isVi() ? x.vi : x.en) + "</span></button>";
+    }).join("");
     sheet.innerHTML = '<div class="sheet"><div class="grab"></div><h2>' + (ev ? tr("Edit event", "Sửa sự kiện") : tr("Event", "Sự kiện")) +
-      '</h2><label class="fld">' + esc(tr("Name", "Tên")) + '</label><input id="evTitle" value="' + esc(ev ? ev.title : "") + '">' +
+      "</h2>" + whenHtml + '<label class="fld">' + esc(tr("Name", "Tên")) + '</label><input id="evTitle" value="' + esc(ev ? ev.title : "") + '">' +
       '<label class="fld">' + esc(tr("Note", "Ghi chú")) + '</label><textarea id="evNote">' + esc(ev ? ev.note : "") + "</textarea>" +
+      '<label class="fld">' + esc(tr("Kind", "Loại sự kiện")) + '</label><div class="evtypes" id="evTypes">' + typeChips + "</div>" +
       '<div class="seg" style="margin-top:10px"><button type="button" data-anchor="solar" class="' + (anchor === "solar" ? "on" : "") +
       '">' + esc(tr("Solar", "Dương lịch")) + '</button><button type="button" data-anchor="lunar" class="' + (anchor === "lunar" ? "on" : "") + '">' + esc(tr("Lunar", "Âm lịch")) + '</button></div>' +
       '<div class="row3"><div><label class="fld">' + esc(tr("Day", "Ngày")) + '</label><input id="evDay" type="number" min="1" max="31" value="' + day +
@@ -1192,7 +1351,14 @@
         b.classList.add("on");
       };
     });
-    sheet.querySelector("#evCancel").onclick = function () { if (dateId && dateId !== "form") openDay(dateId); else closeSheet(); };
+    box.querySelectorAll("[data-evtype]").forEach(function (b) {
+      b.onclick = function () {
+        var was = b.classList.contains("on");
+        box.querySelectorAll("[data-evtype]").forEach(function (x) { x.classList.remove("on"); });
+        if (!was) b.classList.add("on");
+      };
+    });
+    sheet.querySelector("#evCancel").onclick = function () { if (evBack) { var cb = evBack; evBack = ""; openDay(cb); } else closeSheet(); };
     sheet.querySelector("#evSave").onclick = function () { saveEvent(ev && ev.id, dateId); };
     var del = sheet.querySelector("#evDel");
     if (del) del.onclick = function () { deleteEvent(ev.id); };
@@ -1217,9 +1383,11 @@
     var box = document.querySelector(".sheet");
     var anchorBtn = box.querySelector("[data-anchor].on");
     var repeatBtn = box.querySelector("[data-repeat].on");
+    var typeBtn = box.querySelector("[data-evtype].on");
     var body = {
       title: box.querySelector("#evTitle").value.trim() || tr("Event", "Sự kiện"),
       note: box.querySelector("#evNote").value.trim(),
+      type: typeBtn ? typeBtn.getAttribute("data-evtype") : "",
       anchor: anchorBtn ? anchorBtn.getAttribute("data-anchor") : "solar",
       day: +box.querySelector("#evDay").value,
       month: +box.querySelector("#evMonth").value,
@@ -1233,6 +1401,7 @@
         var ev = {
           id: id || ("e" + Date.now().toString(36)),
           title: body.title, note: body.note, anchor: body.anchor,
+          type: body.type,
           day: body.day, month: body.month, year: body.year,
           leap: body.leap, repeat: body.repeat,
           image: dataUrl || ((state.events.filter(function (x) { return x.id === id; })[0] || {}).image || "")
@@ -1248,7 +1417,7 @@
       return req.then(function () { return api("/api/events"); });
     }).then(function (list) {
       state.events = list;
-      if (backDate && backDate !== "form") openDay(backDate);
+      if (evBack) { var bd = evBack; evBack = ""; openDay(bd); }
       else { closeSheet(); render(); }
     }).catch(function (err) { alert(err.message || tr("Could not save", "Không lưu được")); });
   }
@@ -1835,7 +2004,8 @@
           : (ev.anchor === "lunar" ? "Lunar " : "") + ev.day + "/" + ev.month + (ev.leap ? " leap" : "") + (ev.repeat === "yearly" ? " · yearly" : " · " + (ev.year || ""));
         html += '<div class="evrow">' +
           (ev.image ? '<img class="ev-thumb" alt="" src="' + esc(evImg(ev)) + '">' : '<div class="ev-date"><b>' + ev.day + '</b><span>' + esc(monthShort(ev.month)) + "</span></div>") +
-          '<div class="grow"><b>' + esc(ev.title) + '</b><div class="ev-when">' + esc(when) + (ev.note ? " · " + esc(ev.note) : "") +
+          (EV_TYPES[ev.type] ? evIco(ev.type, "sm") : "") +
+          '<div class="grow"><b>' + esc(ev.title) + '</b><div class="ev-when">' + esc((EV_TYPES[ev.type] ? evTypeName(ev.type) + " · " : "") + when) + (ev.note ? " · " + esc(ev.note) : "") +
           '</div></div><button class="ev-edit" data-act="edit-event" data-id="' + ev.id + '" aria-label="' + esc(tr("Edit", "Sửa")) + '" title="' + esc(tr("Edit", "Sửa")) + '">' + ico("pencil") + "</button></div>";
       });
       html += "</div>";

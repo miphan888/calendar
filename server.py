@@ -348,6 +348,9 @@ class App(BaseHTTPRequestHandler):
 def clean_event(body):
     anchor = body.get("anchor") if body.get("anchor") in ("solar", "lunar") else "solar"
     repeat = body.get("repeat") if body.get("repeat") in ("yearly", "once") else "yearly"
+    etype = body.get("type")
+    if etype not in ("birthday", "gio", "travel", "anniversary", "party", "other"):
+        etype = ""
     month = int(body.get("month") or 1)
     day = int(body.get("day") or 1)
     year = body.get("year")
@@ -361,6 +364,7 @@ def clean_event(body):
     return {
         "title": str(body.get("title") or "Sự kiện")[:80],
         "note": str(body.get("note") or "")[:500],
+        "type": etype,
         "anchor": anchor,
         "month": month,
         "day": day,
