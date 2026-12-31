@@ -95,10 +95,30 @@ html, body { background: var(--card); }
   background: #FFFCF6;
   border-top: 1px solid var(--gold-line);
   padding-top: 6px;
-  padding-bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) - 16px));
+  /* one constant bottom edge on every iPhone: above the home indicator, but
+     never a taller band on one device than on another */
+  padding-bottom: 16px;
   padding-left: max(6px, env(safe-area-inset-left, 0px));
   padding-right: max(6px, env(safe-area-inset-right, 0px));
   box-shadow: 0 -6px 18px rgba(94, 27, 27, .035);
+}
+
+/* The page canvas is exactly the tab colour, and a fixed underlay paints the
+   bottom 140 px of the viewport in that colour too. iOS 26/27 Home Screen apps
+   can be laid out a status bar shorter than the screen (WebKit 313800/336512);
+   the orphan strip is drawn outside the page by iOS with this same colour, so
+   the bar reads as one continuous piece down to the screen edge. */
+@media (max-width: 899px) {
+  body::after {
+    content: "";
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: calc(140px + env(safe-area-inset-bottom, 0px));
+    background: #FFFCF6;
+    z-index: 1;
+    pointer-events: none;
+  }
+  html.deskframe body::after { display: none; }
 }
 .tabbtn { height: 50px; gap: 2px; color: var(--muted); font-size: 10px; font-weight: 600; }
 .tabbtn .ico { width: 23px; height: 23px; stroke-width: 1.6; }
@@ -1144,6 +1164,7 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
 .in-cta { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .in-cta .ico { flex: none; }
 .in-hint { margin: 8px 0 0; font: 500 11px/1.4 var(--ui); color: var(--faint); }
+.in-gap { margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: #FBF1DE; color: var(--copper); font-weight: 600; line-height: 1.45; }
 .in-url { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--line); font: 500 10.5px/1.45 var(--ui); color: var(--muted); }
 
 @media print {

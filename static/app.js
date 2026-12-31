@@ -2026,7 +2026,8 @@
     var langSeg = '<div class="seg" style="margin-left:0"><button type="button" data-act="set-lang" data-lang="en" class="' + (!isVi() ? "on" : "") + '">English</button><button type="button" data-act="set-lang" data-lang="vi" class="' + (isVi() ? "on" : "") + '">Tiếng Việt</button></div>';
     var installPanel = '<section class="panel install-panel"><h2>' + esc(tr("Install as an app", "Cài như ứng dụng")) + "</h2>" +
       (isStandalone()
-        ? '<p class="in-ok">' + ico("check") + "<span>" + esc(tr("Running as an app on this device.", "Đang chạy như ứng dụng trên máy này.")) + "</span></p>"
+        ? '<p class="in-ok">' + ico("check") + "<span>" + esc(tr("Running as an app on this device.", "Đang chạy như ứng dụng trên máy này.")) + "</span></p>" +
+          (IOS ? '<p class="in-hint in-gap">' + esc(tr("Gap below the tab bar? On iPhone, delete this Home Screen icon and add it again. iOS 26/27 keeps the screen shape from the first install; a re-added icon sits flush with the bottom.", "Có khoảng trống dưới thanh tab? Trên iPhone, hãy xoá biểu tượng này trên Màn hình chính rồi Thêm lại. iOS 26/27 giữ hình màn hình của lần cài đầu; cài lại thì thanh tab sẽ sát đáy.")) + "</p>" : "")
         : '<p class="muted">' + esc(tr("Add the calendar to the home screen. It then opens full screen, without the browser bar.", "Thêm lịch ra màn hình chính. Khi mở sẽ chạy toàn màn hình, không có thanh trình duyệt.")) + "</p>" +
           '<button class="primary in-cta" data-act="install">' + ico("install") + "<span>" + esc(tr("Add to Home Screen", "Thêm vào màn hình chính")) + "</span></button>" +
           '<p class="in-hint">' + esc(IOS ? tr("Safari → Share → Add to Home Screen.", "Safari → Chia sẻ → Thêm vào màn hình chính.") : tr("The browser will show its install steps.", "Trình duyệt sẽ hiện các bước cài đặt.")) + "</p>") +
