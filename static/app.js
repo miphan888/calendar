@@ -317,6 +317,57 @@
     return out;
   }
 
+  /* Month calendar holiday rule: US federal + US observances stay, every
+     Vietnamese date is hidden except Tết Nguyên Đán (lunar 1/1), which gets
+     its own treatment. */
+  function holBase(name) { return String(name).replace(/ \(observed\)$/, ""); }
+  function holIsObserved(name) { return / \(observed\)$/.test(String(name)); }
+  function isMonthHol(h) {
+    if (!h) return false;
+    if (h.kind === "us" || h.kind === "observe") return true;
+    return h.kind === "lunar" && h.name === "Tết Nguyên Đán";
+  }
+  var HOL_SHORT = {
+    en: {
+      "New Year's Day": "NEW YEAR", "Martin Luther King Jr. Day": "MLK DAY",
+      "Presidents Day": "PRESIDENTS", "Memorial Day": "MEMORIAL", "Juneteenth": "JUNETEENTH",
+      "Independence Day": "JULY 4", "Labor Day": "LABOR DAY", "Columbus Day": "COLUMBUS",
+      "Veterans Day": "VETERANS", "Thanksgiving": "THANKS", "Day after Thanksgiving": "BLACK FRI",
+      "Christmas Day": "CHRISTMAS", "Christmas Eve": "XMAS EVE", "New Year's Eve": "YEAR END",
+      "Easter": "EASTER", "Good Friday": "GOOD FRI", "Mother's Day": "MOTHER'S", "Father's Day": "FATHER'S"
+    },
+    vi: {
+      "New Year's Day": "TẾT DƯƠNG", "Martin Luther King Jr. Day": "MLK", "Presidents Day": "TỔNG THỐNG",
+      "Memorial Day": "TƯỞNG NIỆM", "Juneteenth": "JUNETEENTH", "Independence Day": "4/7",
+      "Labor Day": "LAO ĐỘNG", "Columbus Day": "COLUMBUS", "Veterans Day": "CỰU BINH",
+      "Thanksgiving": "TẠ ƠN", "Day after Thanksgiving": "BLACK FRI", "Christmas Day": "GIÁNG SINH",
+      "Christmas Eve": "ĐÊM NOEL", "New Year's Eve": "GIAO THỪA", "Easter": "PHỤC SINH",
+      "Good Friday": "THỨ SÁU", "Mother's Day": "CỦA MẸ", "Father's Day": "CỦA CHA"
+    }
+  };
+  function holShort(name) {
+    var base = holBase(name);
+    var m = isVi() ? HOL_SHORT.vi : HOL_SHORT.en;
+    return (m[base] || holBase(holName(base))).toUpperCase();
+  }
+  function monthHolList(y, m) {
+    var last = daysIn(y, m), out = [];
+    for (var d = 1; d <= last; d++) {
+      var lun = lunOf(y, m, d);
+      var seen = {};
+      holsOf(y, m, d, lun).forEach(function (h) {
+        if (!isMonthHol(h) || seen[h.name]) return;
+        seen[h.name] = 1;
+        out.push({ d: d, name: h.name, kind: h.kind, lun: lun, tet: h.name === "Tết Nguyên Đán" });
+      });
+    }
+    return out;
+  }
+  function daysFromToday(y, m, d) {
+    var t = today();
+    return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(t.y, t.m - 1, t.d)) / 86400000);
+  }
+
   function api(path, opt) {
     opt = opt || {};
     return fetch(url(path), {
@@ -750,6 +801,7 @@
       html += dayCell(yy, mm, dayNum, out, i % 7 === 6);
     }
     html += "</div></div>";
+    html += monthHolidaysHTML(y, m);
     html += monthEventsHTML(y, m);
     html += "</div>";
     return html;
@@ -758,21 +810,24 @@
   function dayCell(y, m, d, out, sun) {
     var lun = lunOf(y, m, d);
     var hol = holsOf(y, m, d, lun);
+    var mh = hol.filter(isMonthHol);
     var ev = eventsOn(y, m, d, lun);
     var t = today();
     var cls = "day" + (out ? " out" : "") + (sun ? " sun" : "");
     if (t.y === y && t.m === m && t.d === d) cls += " today";
     var tet = !lun.leap && lun.month === 1 && lun.day === 1;
-    if (tet) cls += " tet";
-    else if (!lun.leap && ((lun.month === 12 && lun.day === 23) || (lun.month === 12 && lun.day >= 29))) cls += " gold";
-    var lunarTxt = tet ? tr("Tết", "Mùng 1") : (lun.day === 1 ? ("1/" + lun.month + (lun.leap ? "*" : "")) : String(lun.day));
+    var holLab = "";
+    if (tet) {
+      cls += " tet";
+      holLab = '<div class="hol-lab tet-lab">Tết</div>';
+    } else if (!out) {
+      var fed = mh.filter(function (h) { return h.kind === "us"; })[0];
+      var obs = mh.filter(function (h) { return h.kind === "observe"; })[0];
+      if (fed) { cls += " hol-us"; holLab = '<div class="hol-lab">' + esc(holShort(fed.name)) + "</div>"; }
+      else if (obs) { cls += " hol-ob"; holLab = '<div class="hol-lab ob">' + esc(holShort(obs.name)) + "</div>"; }
+    }
+    var lunarTxt = tet ? "1/1" : (lun.day === 1 ? ("1/" + lun.month + (lun.leap ? "*" : "")) : String(lun.day));
     var dots = "";
-    var seen = {};
-    hol.forEach(function (h) {
-      if (seen[h.kind]) return;
-      seen[h.kind] = 1;
-      dots += '<i class="' + h.kind + '"></i>';
-    });
     if (isBDay(y, m, d)) {
       if (state.student) dots += '<i class="bdot"></i>';
       else cls += " bcrew";
@@ -783,19 +838,74 @@
       else if (info && info.off) cls += " sch-off";
       else if (info && info.kind === "school") cls += " sch-day";
     }
-    var thumb = "";
-    var withImg = ev.filter(function (e) { return e.image; })[0];
-    if (withImg && !out) thumb = '<img class="thumb-dot" alt="" src="' + esc(evImg(withImg)) + '">';
+    var thumb = "", badges = "";
     var kinds = evTypesOf(ev);
-    var shownKinds = kinds.slice(0, dots ? 1 : 2);
-    var badges = shownKinds.map(function (t) {
-      return '<i class="evi t-' + t + '" title="' + esc(evTypeName(t)) + '">' + ico(EV_TYPES[t].icon) + "</i>";
-    }).join("");
-    if (ev.length - shownKinds.length > 0) dots += '<i class="ev"></i>';
-    var dotRow = '<div class="dots">' + dots + badges + thumb + "</div>";
-    return '<button class="' + cls + '" data-date="' + iso(y, m, d) + '"><div class="n">' + d +
+    if (holLab) {
+      /* the holiday name owns the card; an event still shows as a quiet dot */
+      if (ev.length) dots += '<i class="ev"></i>';
+    } else {
+      var withImg = ev.filter(function (e) { return e.image; })[0];
+      if (withImg && !out) thumb = '<img class="thumb-dot" alt="" src="' + esc(evImg(withImg)) + '">';
+      var shownKinds = kinds.slice(0, dots ? 1 : 2);
+      badges = shownKinds.map(function (k) {
+        return '<i class="evi t-' + k + '" title="' + esc(evTypeName(k)) + '">' + ico(EV_TYPES[k].icon) + "</i>";
+      }).join("");
+      if (ev.length - shownKinds.length > 0) dots += '<i class="ev"></i>';
+    }
+    var decor = "";
+    if (tet) {
+      decor = '<span class="tet-bloom" aria-hidden="true">' + TET_BLOOM + '</span>' +
+        '<span class="tet-petals" aria-hidden="true"><i></i><i></i><i></i></span>';
+    }
+    var dotRow = (!holLab || dots || badges || thumb) ? '<div class="dots">' + dots + badges + thumb + "</div>" : "";
+    return '<button class="' + cls + '" data-date="' + iso(y, m, d) + '">' + decor + '<div class="n">' + d +
       '</div><div class="l' + (lun.day === 1 || lun.day === 15 ? " one" : "") + '">' + lunarTxt +
-      "</div>" + dotRow + "</button>";
+      "</div>" + holLab + dotRow + "</button>";
+  }
+
+  var TET_BLOOM = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="5.4" r="3.1"/><circle cx="18.2" cy="9.9" r="3.1"/><circle cx="15.8" cy="17.2" r="3.1"/><circle cx="8.2" cy="17.2" r="3.1"/><circle cx="5.8" cy="9.9" r="3.1"/></g><circle cx="12" cy="12" r="2.1" fill="#C9A45C"/></svg>';
+
+  function monthHolidaysHTML(y, m) {
+    var list = monthHolList(y, m);
+    if (!list.length) return "";
+    var total = list.length;
+    var tet = list.filter(function (h) { return h.tet; })[0] || null;
+    var rows = list.filter(function (h) { return !h.tet; });
+    var head = '<div class="mh-head"><div class="mh-tt"><h3>' + esc(tr("Holidays this month", "Ngày lễ trong tháng")) + "</h3>" +
+      '<span class="mh-count">' + total + "</span></div></div>";
+    var html = '<section class="mh">' + head;
+    if (tet) {
+      var n = daysFromToday(y, m, tet.d);
+      var can = L.yearCanChi(tet.lun.year).text;
+      var when = n === 0 ? tr("Today", "Hôm nay")
+        : (n > 0 ? tr(n + (n === 1 ? " day to go" : " days to go"), "Còn " + n + " ngày") : "");
+      var dt = new Date(y, m - 1, tet.d);
+      html += '<button class="mh-tet" data-act="me-open" data-day="' + iso(y, m, tet.d) + '" ' +
+        'aria-label="' + esc(tr("Lunar New Year", "Tết Nguyên Đán")) + '">' +
+        '<span class="mh-tet-seal" aria-hidden="true">Tết</span>' +
+        '<span class="mh-tet-txt">' +
+          '<em>' + esc(tr("Lunar New Year", "Tết Nguyên Đán")) + "</em>" +
+          '<b>' + esc(tr("First day of the first lunar month", "Mùng 1 tháng Giêng")) + " · " + esc(can) + "</b>" +
+          '<small>' + esc(dowName(dt.getDay()) + " · " + pad(tet.d) + "/" + pad(m) + "/" + y) + "</small>" +
+        "</span>" +
+        (when ? '<span class="mh-tet-count">' + esc(when) + "</span>" : "") +
+        '<span class="mh-tet-petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' +
+        "</button>";
+    }
+    if (rows.length) {
+      html += '<div class="mh-list">' + rows.map(function (h) {
+        var dt = new Date(y, m - 1, h.d);
+        var tag = holIsObserved(h.name)
+          ? tr("day off", "nghỉ bù")
+          : (h.kind === "observe" ? tr("observance", "lễ") : tr("US", "Hoa Kỳ"));
+        return '<button class="mh-row' + (h.kind === "observe" ? " ob" : "") + '" data-act="me-open" data-day="' + iso(y, m, h.d) + '">' +
+          '<i class="mh-star" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z" fill="currentColor"/></svg></i>' +
+          '<span class="mh-txt"><b>' + esc(holName(holBase(h.name))) + "</b>" +
+          '<small>' + esc(dowName(dt.getDay()) + " · " + pad(h.d) + "/" + pad(m)) + "</small></span>" +
+          '<em class="mh-tag">' + esc(tag) + "</em></button>";
+      }).join("") + "</div>";
+    }
+    return html + "</section>";
   }
 
   function monthEventsHTML(y, m) {
@@ -886,7 +996,7 @@
         else if (sinfo && sinfo.off) cls += " sch-off";
         else if (sinfo && sinfo.kind === "school") cls += " sch-day";
         var bdot = isBDay(y, m, d) ? '<i class="bdot"></i>' : "";
-        var mark = holsOf(y, m, d, lun).length || eventsOn(y, m, d, lun).length;
+        var mark = holsOf(y, m, d, lun).some(isMonthHol) || eventsOn(y, m, d, lun).length;
         html += '<div class="' + cls + '"><div class="n">' + d + '</div><div class="l">' + (lun.day === 1 ? "1/" + lun.month : lun.day) +
           '</div>' + bdot + '<div class="dots">' + (mark ? '<i class="lunar"></i>' : "") + "</div></div>";
       }
