@@ -186,6 +186,7 @@
   var dayBgTimer = 0;
   var lpFiredAt = 0;
   var evBack = "";
+  var dayOrigin = null;
   var serverOn = false;
   var BASE = (function () {
     var s = document.currentScript && document.currentScript.src;
@@ -390,7 +391,7 @@
     });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
-        if (state.day) { state.day = null; render(); return; }
+        if (state.day) { closeDay(); return; }
         closeSheet();
       }
       if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
@@ -533,7 +534,7 @@
       if (!b) return;
       var view = b.getAttribute("data-view");
       if (view === "cal") {
-        if (state.day) { state.day = null; state.view = "cal"; state.mode = "month"; state.ymFocus = state.m; render(); return; }
+        if (state.day) { state.day = null; dayOrigin = null; state.view = "cal"; state.mode = "month"; state.ymFocus = state.m; render(); return; }
         if (state.view === "cal" && state.mode === "month") { state.mode = "year"; state.ymFocus = state.m; render(); return; }
         if (state.view === "cal" && state.mode === "year") {
           /* the tab is the home: bring the current month back */
@@ -1052,6 +1053,7 @@
       state.y = t.y; state.m = t.m; state.day = null; state.ymFocus = t.m; render(); return;
     }
     if (act === "school-list") { openSchoolList(); return; }
+    if (act === "close-day") { closeDay(); return; }
     if (act === "hb-prev") { stepDay(-1); return; }
     if (act === "hb-next") { stepDay(1); return; }
     if (act === "hb-today") {
@@ -1262,6 +1264,15 @@
       var prev = document.querySelector(".hb-sheet");
       if (prev) state.dayGhost = prev.outerHTML.replace(/\sid="hbHerb"/g, "");
     }
+    if (!state.day) {
+      var mm0 = document.getElementById("main");
+      dayOrigin = {
+        y: state.y, m: state.m,
+        mode: state.mode || "month",
+        view: state.view || "cal",
+        scroll: mm0 ? mm0.scrollTop : 0
+      };
+    }
     var changed = state.day !== id;
     state.day = id;
     var dp = id.split("-");
@@ -1273,6 +1284,26 @@
     document.getElementById("sheet").hidden = true;
     pickDayBg();
     render();
+  }
+  function closeDay() {
+    if (!state.day) return;
+    var o = dayOrigin;
+    dayOrigin = null;
+    state.day = null;
+    if (o) {
+      state.y = o.y; state.m = o.m;
+      state.mode = o.mode || "month";
+      state.view = o.view || "cal";
+      state.ymFocus = o.m;
+    } else {
+      state.mode = "month";
+      state.ymFocus = state.m;
+    }
+    render();
+    if (o && o.scroll > 0) {
+      var mm = document.getElementById("main");
+      if (mm) mm.scrollTop = o.scroll;
+    }
   }
   function stepDay(delta) {
     if (!state.day) return;
@@ -1366,7 +1397,8 @@
         '<div class="day-veil"></div>' +
         '<div class="day-layout">' +
           '<header class="day-head">' +
-            '<div class="day-topline"><span class="day-month">' + esc(tr("Month ", "Tháng ") + m + " · " + y) + '</span><span class="day-lunarline">' + esc(lunarLine) + '</span></div>' +
+            '<div class="day-topline"><span class="day-month">' + esc(tr("Month ", "Tháng ") + m + " · " + y) + '</span><span class="day-lunarline">' + esc(lunarLine) + '</span>' +
+              '<button class="day-close" data-act="close-day" aria-label="' + esc(tr("Close", "Đóng")) + '" title="' + esc(tr("Back to the calendar", "Về lịch")) + '">' + ico("close") + "</button></div>" +
             '<div class="day-daterow">' +
               '<div class="day-number">' + d + '</div>' +
               '<div class="day-datecopy">' +
