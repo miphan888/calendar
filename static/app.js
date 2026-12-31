@@ -125,7 +125,7 @@
   var vnNow = calNow();
   var state = {
     view: "cal",
-    mode: "year",
+    mode: "month",
     lang: "en",
     y: vnNow.year,
     m: vnNow.month,
@@ -406,9 +406,15 @@
       if (!b) return;
       var view = b.getAttribute("data-view");
       if (view === "cal") {
-        if (state.day) { state.day = null; state.ymFocus = state.m; state.view = "cal"; render(); return; }
+        if (state.day) { state.day = null; state.view = "cal"; state.mode = "month"; state.ymFocus = state.m; render(); return; }
         if (state.view === "cal" && state.mode === "month") { state.mode = "year"; state.ymFocus = state.m; render(); return; }
-        state.view = "cal"; state.mode = "year"; closeSheet(); render(); return;
+        if (state.view === "cal" && state.mode === "year") {
+          /* the tab is the home: bring the current month back */
+          var tt = today();
+          state.y = tt.y; state.m = tt.m; state.ymFocus = tt.m;
+          state.mode = "month"; render(); return;
+        }
+        state.view = "cal"; state.mode = "month"; state.ymFocus = state.m; closeSheet(); render(); return;
       }
       if (view === "prayer") state.prayerId = null;
       state.view = view;
