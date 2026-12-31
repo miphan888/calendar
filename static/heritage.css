@@ -337,6 +337,18 @@ html, body { background: var(--card); }
 }
 .me-ev .evi { width: 30px; height: 30px; margin-left: 3px; }
 .me-ev .evi .ico { width: 16px; height: 16px; }
+/* a birthday is the one row that should stop the eye */
+.me-ev.t-birthday {
+  background: linear-gradient(135deg, rgba(255, 248, 250, .97), rgba(255, 232, 240, .9));
+  border-color: rgba(201, 164, 92, .5);
+  box-shadow: 0 6px 18px rgba(216, 69, 60, .14);
+}
+.me-ev.t-birthday .me-thumb {
+  border-radius: 12px;
+  box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px rgba(201, 164, 92, .72);
+}
+.me-ev.t-birthday .evi { box-shadow: 0 0 0 1.5px #fff, 0 0 10px rgba(216, 69, 60, .42); }
+.me-ev.t-birthday b { color: #A22B41; }
 .me-ev .grow { min-width: 0; flex: 1; }
 .me-ev b {
   display: block; font: 700 13.5px/1.3 var(--ui); color: var(--maroon);
@@ -500,6 +512,21 @@ html, body { background: var(--card); }
 .ev-date b { font-family: var(--serif); font-size: 18px; line-height: 1; color: var(--maroon); }
 .ev-date span { margin-top: 2px; font-family: var(--ui); font-size: 8.5px; font-weight: 700; color: var(--copper); text-transform: uppercase; }
 .ev-thumb { width: 46px; height: 46px; flex: none; border-radius: 12px; object-fit: cover; }
+/* birthdays in the events list */
+.evrow.t-birthday {
+  background: linear-gradient(135deg, #FFF8FA, #FFE9F0);
+  border-top-color: rgba(201, 164, 92, .38);
+}
+.evrow.t-birthday .ev-thumb {
+  border-radius: 14px;
+  box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px rgba(201, 164, 92, .7);
+}
+.evrow.t-birthday .ev-date {
+  background: linear-gradient(150deg, #FFF2F6, #FFD9E4);
+  border-color: rgba(201, 164, 92, .55);
+}
+.evrow.t-birthday .evi { box-shadow: 0 0 0 1.5px #fff, 0 0 10px rgba(216, 69, 60, .38); }
+.evrow.t-birthday .grow b { color: #A22B41; }
 .evrow .grow b { font-family: var(--ui); font-size: 14.5px; font-weight: 700; color: var(--maroon); }
 .ev-when { margin-top: 3px; font-family: var(--sans); font-size: 13.5px; color: var(--copper); }
 .ev-edit {
@@ -744,6 +771,10 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
   display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; gap: 8px;
 }
 .day-gap { min-height: 0; pointer-events: none; }
+/* the day cards must be able to shrink inside the grid - without this the
+   birthday medallion's padding turns into a min-content width and the whole
+   page grows past the screen */
+.day-layout > * { min-width: 0; }
 .day-head {
   position: relative; padding: 9px 13px 10px; border-radius: 18px;
   background: linear-gradient(135deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, .13));
@@ -939,6 +970,22 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
   background: rgba(255, 255, 255, .26); color: var(--copper); font: 600 10px/1 var(--ui);
 }
 .de-empty .ico { width: 12px; height: 12px; }
+/* a birthday row in the day card is the hero of that day */
+.de-row.is-bday {
+  background: linear-gradient(135deg, rgba(255, 246, 249, .95), rgba(255, 219, 230, .8));
+  border-color: rgba(201, 164, 92, .58);
+  box-shadow: 0 5px 16px rgba(216, 69, 60, .16);
+}
+.de-row.is-bday .de-main b { color: #A22B41; }
+.de-row.is-bday .de-tag { color: #8E6210; }
+.de-row.is-bday .de-ico { width: 34px; height: 34px; }
+.de-row.is-bday .de-ico .evi { width: 28px; height: 28px; }
+.de-row.is-bday .de-ico .evi .ico { width: 16px; height: 16px; }
+.de-ico.de-photo {
+  padding: 0; overflow: hidden; background: #fff;
+  box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px rgba(201, 164, 92, .78);
+}
+.de-ico.de-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .day-footrow .day-almanac { flex: 1 1 auto; }
 .day-brand {
   flex: none; align-self: center; margin-left: auto;
@@ -1012,6 +1059,9 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
   .de-ico { width: 20px; height: 20px; }
   .de-ico .evi { width: 18px; height: 18px; }
   .de-ico .evi .ico { width: 11px; height: 11px; }
+  html:not(.deskframe) .bd-medal { width: 64px; height: 64px; }
+  html:not(.deskframe) .bd-medal .ico { width: 28px; height: 28px; }
+  html:not(.deskframe) .day-daterow.has-medal .day-datecopy { padding-right: 72px; }
   .day-events { padding: 6px 9px 7px; }
   .day-foot { padding: 7px 9px 6px; }
 }
@@ -1042,6 +1092,11 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
   html:not(.deskframe) .de-ico { width: 16px; height: 16px; }
   html:not(.deskframe) .de-ico .evi { width: 14px; height: 14px; }
   html:not(.deskframe) .de-ico .evi .ico { width: 9px; height: 9px; }
+  html:not(.deskframe) .de-row.is-bday .de-ico { width: 20px; height: 20px; }
+  html:not(.deskframe) .de-row.is-bday .de-ico .evi { width: 17px; height: 17px; }
+  html:not(.deskframe) .bd-medal { width: 56px; height: 56px; right: 4px; }
+  html:not(.deskframe) .bd-medal .ico { width: 26px; height: 26px; }
+  html:not(.deskframe) .day-daterow.has-medal .day-datecopy { padding-right: 64px; }
   html:not(.deskframe) .de-main b { font-size: 10.5px; }
   html:not(.deskframe) .de-main small { font-size: 8.5px; }
   html:not(.deskframe) .de-tag { font-size: 6.6px; }
@@ -1420,13 +1475,76 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
 
 /* the same twinkles on the day card when that day has a birthday */
 .day-head.has-bday {
-  background: linear-gradient(135deg, rgba(255, 241, 246, .52), rgba(255, 214, 226, .26));
-  box-shadow: 0 10px 28px rgba(216, 69, 60, .15), inset 0 1px 0 rgba(255, 255, 255, .6);
+  background:
+    radial-gradient(130% 160% at 100% 0%, rgba(255, 224, 168, .4) 0%, rgba(255, 224, 168, 0) 56%),
+    linear-gradient(140deg, rgba(255, 242, 246, .7), rgba(255, 213, 226, .52) 55%, rgba(255, 233, 214, .48));
+  box-shadow: 0 16px 36px rgba(216, 69, 60, .17),
+              inset 0 0 0 1px rgba(201, 164, 92, .52),
+              inset 0 1px 0 rgba(255, 255, 255, .8);
 }
-.day-bday-spark i:nth-child(1) { right: 14px; bottom: 12px; width: 12px; height: 12px; color: #E4574C; }
-.day-bday-spark i:nth-child(2) { right: 36px; bottom: 24px; width: 8px; height: 8px; color: #F0A93C; animation-delay: 1.2s; }
-.day-bday-spark i:nth-child(3) { right: 12px; bottom: 34px; width: 5px; height: 5px; color: #F2C46A; animation-delay: 2.2s; }
-.day-bday-spark i:nth-child(4) { right: 54px; bottom: 10px; width: 5px; height: 5px; color: #E4574C; animation-delay: 3.1s; }
+.day-head.has-bday .day-number { color: #B1304A; text-shadow: 0 2px 12px rgba(216, 69, 60, .22); }
+.day-head.has-bday .day-weekday { color: #8E2338; }
+.day-badge.bday {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: linear-gradient(150deg, #FFF3DA, #FBD9A6);
+  border: 1px solid rgba(201, 164, 92, .68); color: #7E5310; font-weight: 700;
+  box-shadow: 0 3px 10px rgba(201, 164, 92, .26);
+}
+.day-badge.bday .ico { width: 11px; height: 11px; }
+.day-daterow { position: relative; }
+.day-daterow.has-medal .day-datecopy { padding-right: 88px; }
+.bd-medal {
+  position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+  width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 32% 26%, #FFF9FB, #FFDCE6 58%, #F2B4C6);
+  box-shadow: 0 0 0 2px #fffdf8, 0 0 0 3.5px rgba(201, 164, 92, .8), 0 10px 22px rgba(216, 69, 60, .24);
+  overflow: hidden;
+}
+.bd-medal .ico { width: 36px; height: 36px; color: #C0334A; }
+.bd-medal img { width: 100%; height: 100%; object-fit: cover; }
+.day-bday-spark i:nth-child(1) { left: 12px; top: 6px; width: 12px; height: 12px; color: #E4574C; }
+.day-bday-spark i:nth-child(2) { left: 40%; top: 9px; width: 8px; height: 8px; color: #F0A93C; animation-delay: 1.2s; }
+.day-bday-spark i:nth-child(3) { right: 46px; top: 7px; width: 5px; height: 5px; color: #F2C46A; animation-delay: 2.2s; }
+.day-bday-spark i:nth-child(4) { left: 10px; bottom: 9px; width: 5px; height: 5px; color: #E4574C; animation-delay: 3.1s; }
+/* a birthday with a photo: the date card becomes a portrait header */
+.day-head.has-photo {
+  background: #40121F;
+  box-shadow: 0 18px 40px rgba(58, 10, 24, .34),
+              inset 0 0 0 1px rgba(232, 198, 132, .58),
+              inset 0 1px 0 rgba(255, 255, 255, .3);
+  overflow: hidden;
+}
+.day-head.has-photo .bd-photo,
+.day-head.has-photo .bd-veil {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+}
+.day-head.has-photo .bd-photo {
+  background-size: cover; background-position: center 26%; transform: scale(1.02);
+}
+.day-head.has-photo .bd-veil {
+  background: linear-gradient(100deg, rgba(38, 6, 15, .9) 0%, rgba(38, 6, 15, .68) 42%, rgba(38, 6, 15, .26) 76%, rgba(38, 6, 15, .07) 100%);
+}
+.day-head.has-photo > *:not(.bd-photo):not(.bd-veil):not(.bday-spark) { position: relative; z-index: 2; }
+.day-head.has-photo .bday-spark { z-index: 2; }
+.day-head.has-photo .day-number { color: #FFF7EC; text-shadow: 0 3px 18px rgba(20, 3, 8, .55); }
+.day-head.has-photo .day-weekday { color: #FFF9F1; text-shadow: 0 2px 10px rgba(20, 3, 8, .5); }
+.day-head.has-photo .day-canchi { color: rgba(255, 243, 230, .87); }
+.day-head.has-bday .day-meta {
+  white-space: normal; overflow: visible; text-overflow: clip;
+}
+.day-head.has-photo .day-meta { color: rgba(255, 240, 226, .74); }
+.day-head.has-photo .day-month,
+.day-head.has-photo .day-lunarline { color: rgba(255, 243, 230, .82); }
+.day-head.has-photo .day-close {
+  background: rgba(255, 255, 255, .16); color: #fff; border-color: rgba(255, 255, 255, .42);
+}
+.day-head.has-photo .day-feast {
+  background: rgba(255, 236, 210, .18); border-color: rgba(255, 214, 150, .58); color: #FFE3B2;
+}
+.day-head.has-photo .day-badge.hol {
+  background: rgba(255, 255, 255, .15); color: #fff; border-color: rgba(255, 255, 255, .32);
+}
+.day-head.has-photo .day-bday-spark i { color: #FFE1A8; }
 @media (prefers-reduced-motion: reduce) {
   .bday-spark i { animation: none; opacity: .55; }
   .wrap.month .day.has-bday::before { animation: none; opacity: 0; }

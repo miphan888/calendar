@@ -1344,6 +1344,11 @@
     var hol = holsOf(y, m, d, lun);
     var ev = eventsOn(y, m, d, lun);
     var bday = ev.some(function (e) { return e.type === "birthday"; });
+    var bdays = ev.filter(function (e) { return e.type === "birthday"; });
+    var bdayImg = "";
+    for (var bi = 0; bi < bdays.length; bi++) {
+      if (bdays[bi].image) { bdayImg = evImg(bdays[bi]); break; }
+    }
     var hi = HB.info(dt);
     var idx = HB.herbIndex(d, m);
     var hvn = HB.herbs[idx], hen = HB.herbsEn[idx] || hvn;
@@ -1378,6 +1383,9 @@
     var sceneFeastNames = hi.feasts.map(function (f) { return feastName(f); });
     var extraHols = hol.filter(function (h) { return sceneFeastNames.indexOf(holName(h.name)) < 0; });
     extraHols.forEach(function (h) { badges += '<span class="day-badge hol">' + esc(holName(h.name)) + "</span>"; });
+    if (bdays.length) {
+      badges += '<span class="day-badge bday">' + ico("cake") + esc(bdays.map(function (x) { return x.title; }).join(" · ")) + "</span>";
+    }
     var clash = isVi() ? HB.CHI[(hi.chi + 6) % 12] : ((HI18.chi && HI18.chi[HB.CHI[(hi.chi + 6) % 12]]) || HB.CHI[(hi.chi + 6) % 12]);
     var hyDir = isVi() ? HB.HY[hi.can % 5] : dirEn(HB.HY[hi.can % 5]);
     var taiDir = isVi() ? HB.TAI[hi.can] : dirEn(HB.TAI[hi.can]);
@@ -1389,12 +1397,15 @@
       var rows = ev.map(function (item) {
         var t = EV_TYPES[item.type] ? item.type : "other";
         var meta = evTypeName(t);
+        var isB = t === "birthday";
         var sub = item.note || [
           item.repeat === "yearly" ? tr("Every year", "Hằng năm") : tr("Once", "Một lần"),
           item.anchor === "lunar" ? tr("Lunar date", "Âm lịch") : ""
         ].filter(Boolean).join(" · ");
-        return '<button class="de-row t-' + t + '" data-act="edit-event" data-id="' + item.id + '">' +
-          '<span class="de-ico">' + evIco(t, "sm") + '</span>' +
+        return '<button class="de-row t-' + t + (isB ? " is-bday" : "") + '" data-act="edit-event" data-id="' + item.id + '">' +
+          (isB && item.image
+            ? '<span class="de-ico de-photo"><img src="' + esc(evImg(item)) + '" alt=""></span>'
+            : '<span class="de-ico">' + evIco(t, "sm") + '</span>') +
           '<span class="de-main"><b>' + esc(item.title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : "") + '</span>' +
           '<span class="de-tag">' + esc(meta) + '</span>' +
           '<span class="de-pen" aria-hidden="true">' + ico("pencil") + '</span>' +
@@ -1416,15 +1427,22 @@
     var lunarLine = tr("Lunar ", "Âm lịch ") + hL.d + " · " +
       (hL.m === 1 ? tr("month 1", "tháng Giêng") : hL.m === 12 ? tr("month 12", "tháng Chạp") : tr("month ", "tháng ") + hL.m) +
       (hL.leap ? (isVi() ? " nhuận" : " leap") : "") + " · " + yearCC;
+    var bdayMedal = (bdays.length && !bdayImg)
+      ? '<span class="bd-medal">' + ico("cake") + '</span>'
+      : "";
+    var bdayPhoto = bdayImg
+      ? '<span class="bd-photo" style="background-image:url(\'' + esc(bdayImg.replace(/'/g, "%27")) + '\')"></span><span class="bd-veil"></span>'
+      : "";
     return '<div class="day-page">' +
       '<div class="day-sheet' + (hi.red ? " day-red" : "") + '"' + bgStyle + '>' +
         '<div class="day-veil"></div>' +
         '<div class="day-layout">' +
-          '<header class="day-head' + (bday ? " has-bday" : "") + '">' +
+          '<header class="day-head' + (bday ? " has-bday" : "") + (bdayImg ? " has-photo" : "") + '">' +
+            bdayPhoto +
             '<div class="day-topline"><span class="day-month">' + esc(tr("Month ", "Tháng ") + m + " · " + y) + '</span><span class="day-lunarline">' + esc(lunarLine) + '</span>' +
               '<button class="day-close" data-act="close-day" aria-label="' + esc(tr("Close", "Đóng")) + '" title="' + esc(tr("Back to the calendar", "Về lịch")) + '">' + ico("close") + "</button></div>" +
             (bday ? '<span class="bday-spark day-bday-spark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' : "") +
-            '<div class="day-daterow">' +
+            '<div class="day-daterow' + (bdayMedal ? " has-medal" : "") + '">' +
               '<div class="day-number">' + d + '</div>' +
               '<div class="day-datecopy">' +
                 '<h1 class="day-weekday">' + esc(dowName(dt.getDay())) + '</h1>' +
@@ -1433,6 +1451,7 @@
                 (feasts ? '<div class="day-feasts">' + feasts + '</div>' : "") +
                 (badges ? '<div class="day-badges">' + badges + '</div>' : "") +
               '</div>' +
+              bdayMedal +
             '</div>' +
           '</header>' +
           evCard +
@@ -2184,7 +2203,7 @@
         var when = isVi()
           ? (ev.anchor === "lunar" ? "Âm " : "") + ev.day + "/" + ev.month + (ev.leap ? " nhuận" : "") + (ev.repeat === "yearly" ? " · hằng năm" : " · " + (ev.year || ""))
           : (ev.anchor === "lunar" ? "Lunar " : "") + ev.day + "/" + ev.month + (ev.leap ? " leap" : "") + (ev.repeat === "yearly" ? " · yearly" : " · " + (ev.year || ""));
-        html += '<div class="evrow">' +
+        html += '<div class="evrow' + (EV_TYPES[ev.type] ? " t-" + ev.type : "") + '">' +
           (ev.image ? '<img class="ev-thumb" alt="" src="' + esc(evImg(ev)) + '">' : '<div class="ev-date"><b>' + ev.day + '</b><span>' + esc(monthShort(ev.month)) + "</span></div>") +
           (EV_TYPES[ev.type] ? evIco(ev.type, "sm") : "") +
           '<div class="grow"><b>' + esc(ev.title) + '</b><div class="ev-when">' + esc((EV_TYPES[ev.type] ? evTypeName(ev.type) + " · " : "") + when) + (ev.note ? " · " + esc(ev.note) : "") +
