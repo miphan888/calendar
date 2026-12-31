@@ -970,6 +970,64 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
 .pds-foot .primary { background: var(--red); border: 1px solid var(--red); color: #fff; }
 .pds-foot .ico { width: 14px; height: 14px; }
 
+/* =====================================================================
+   Install as an app - chip above the tab bar + step sheet
+   ===================================================================== */
+.install-chip {
+  position: fixed; right: max(12px, env(safe-area-inset-right, 0px)); bottom: 70px; z-index: 6;
+  display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px;
+  background: rgba(255, 252, 246, .95);
+  border: 1px solid var(--gold-line);
+  box-shadow: 0 10px 26px rgba(94, 27, 27, .18), inset 0 1px 0 rgba(255, 255, 255, .8);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  animation: chipIn .4s cubic-bezier(.2, .7, .25, 1) both;
+}
+.install-chip[hidden] { display: none; }
+@keyframes chipIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .install-chip { animation: none; } }
+.install-chip .ic-main {
+  display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px 0 11px;
+  border: 0; border-radius: 999px; background: linear-gradient(145deg, #F47C6E, #E25045);
+  color: #fff; font: 700 12px/1 var(--ui); letter-spacing: .01em;
+  box-shadow: 0 3px 9px rgba(226, 80, 69, .28);
+}
+.install-chip .ic-main .ico { width: 16px; height: 16px; stroke: #fff; }
+.install-chip .ic-x {
+  width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center; background: transparent; color: var(--copper);
+}
+.install-chip .ic-x .ico { width: 13px; height: 13px; }
+
+.install-sheet .toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.install-sheet .toolbar h2 { margin: 0; }
+.install-sheet .toolbar .iconbtn { margin-left: auto; }
+.in-lede { margin: 2px 0 10px; font: 500 12.5px/1.45 var(--ui); color: var(--muted); }
+.in-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; counter-reset: ins; }
+.in-steps li {
+  position: relative; padding: 10px 12px 10px 41px; border-radius: 12px;
+  background: #FFFDF8; border: 1px solid var(--gold-line);
+  font: 500 12px/1.42 var(--ui); color: var(--muted);
+}
+.in-steps li::before {
+  counter-increment: ins; content: counter(ins);
+  position: absolute; left: 11px; top: 10px; width: 20px; height: 20px;
+  border-radius: 50%; background: var(--red); color: #fff;
+  font: 700 10px/20px var(--ui); text-align: center;
+}
+.in-steps b { display: block; margin-bottom: 2px; color: var(--maroon); font: 700 12.5px/1.35 var(--ui); }
+.in-steps .in-ico {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 6px;
+  border-radius: 6px; background: #F1E3C8; color: var(--copper); vertical-align: middle;
+}
+.in-steps .in-ico .ico { width: 14px; height: 14px; }
+.in-done { margin-top: 12px; }
+.in-ok { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 13px/1.4 var(--ui); color: #2F6B4F; }
+.in-ok .ico { width: 18px; height: 18px; flex: none; stroke: #2F6B4F; }
+.in-cta { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.in-cta .ico { flex: none; }
+.in-hint { margin: 8px 0 0; font: 500 11px/1.4 var(--ui); color: var(--faint); }
+.in-url { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--line); font: 500 10.5px/1.45 var(--ui); color: var(--muted); }
+
 @media print {
-  .read-tools, .prayer-datebar, .prayer-top { display: none !important; }
+  .read-tools, .prayer-datebar, .prayer-top, .install-chip { display: none !important; }
 }

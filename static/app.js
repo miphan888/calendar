@@ -99,6 +99,8 @@
     image: '<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.3"/><path d="m5.5 16 3.8-3 2.4 1.8 2.2-1.6L18.5 16"/>',
     print: '<path d="M7 8V4.5h10V8"/><path d="M6 14h12v5.5H6z"/><path d="M6 10.5h12a1 1 0 0 1 1 1V15H5v-3.5a1 1 0 0 1 1-1z"/>',
     lang: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 4 6 4 9s-1.4 6-4 9c-2.6-3-4-6-4-9s1.4-6 4-9z"/>',
+    install: '<path d="M12 3.5v10.5M8.4 10.4 12 14l3.6-3.6"/><path d="M4.5 15v3.6A1.4 1.4 0 0 0 5.9 20h12.2a1.4 1.4 0 0 0 1.4-1.4V15"/>',
+    shareios: '<rect x="7" y="9.5" width="10" height="10.5" rx="2"/><path d="M12 3.2v7.2M9.4 5.6 12 3l2.6 2.6"/>',
     list: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.1" fill="currentColor" stroke="none"/>'
   };
   function ico(name) {
@@ -299,6 +301,7 @@
 
   function boot() {
     bindTabs();
+    buildInstallChip();
     document.getElementById("sheet").addEventListener("click", function (e) {
       if (e.target.id === "sheet") closeSheet();
     });
@@ -442,6 +445,7 @@
       state.dayGhost = "";
       if (gh) setTimeout(function () { if (gh.parentNode) gh.parentNode.removeChild(gh); }, 620);
     }
+    syncInstallChip();
     clearInterval(dayBgTimer);
     dayBgTimer = 0;
     if (state.view === "cal" && state.day) {
@@ -502,6 +506,119 @@
       render();
     }
   }
+
+  /* ---------- install as an app (Add to Home Screen) ---------- */
+  var installEvt = null;
+  var IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  function isStandalone() {
+    try {
+      return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+  function installHintOff() {
+    try { return localStorage.getItem("vncal_install_hint") === "off"; } catch (e) { return false; }
+  }
+  function syncInstallChip() {
+    var chip = document.getElementById("installChip");
+    if (!chip) return;
+    var show = !isStandalone() && !installHintOff() && window.innerWidth < 900 &&
+      window.innerHeight > window.innerWidth &&
+      state.view === "cal" && !state.day;
+    chip.hidden = !show;
+    if (!show) return;
+    var tab = document.getElementById("tab");
+    chip.style.bottom = ((tab ? tab.offsetHeight : 56) + 10) + "px";
+    chip.innerHTML = '<button class="ic-main" data-install="go">' + ico("install") +
+      "<span>" + esc(tr("Install app", "Cài app")) + "</span></button>" +
+      '<button class="ic-x" data-install="off" aria-label="' + esc(tr("Hide", "Ẩn")) + '" title="' + esc(tr("Hide", "Ẩn")) + '">' + ico("close") + "</button>";
+  }
+  function buildInstallChip() {
+    if (document.getElementById("installChip")) return;
+    var chip = document.createElement("div");
+    chip.id = "installChip";
+    chip.className = "install-chip";
+    chip.hidden = true;
+    chip.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-install]");
+      if (!b) return;
+      if (b.getAttribute("data-install") === "off") {
+        try { localStorage.setItem("vncal_install_hint", "off"); } catch (err) { }
+        syncInstallChip();
+        return;
+      }
+      doInstall();
+    });
+    document.body.appendChild(chip);
+  }
+  function doInstall() {
+    if (isStandalone()) { openInstallSheet(true); return; }
+    if (installEvt) {
+      var ev = installEvt;
+      installEvt = null;
+      try {
+        ev.prompt();
+        ev.userChoice.then(function (res) {
+          if (res && res.outcome === "accepted") {
+            try { localStorage.setItem("vncal_install_hint", "off"); } catch (e) { }
+            syncInstallChip();
+          }
+        }).catch(function () { });
+      } catch (e) { openInstallSheet(); }
+      return;
+    }
+    openInstallSheet();
+  }
+  function openInstallSheet(already) {
+    var android = /Android/i.test(navigator.userAgent);
+    var steps;
+    if (IOS) {
+      steps = [
+        [tr("Open this page in Safari", "Mở trang này bằng Safari"), tr("Chrome or another browser cannot add it on iPhone.", "Trên iPhone, Chrome hoặc trình duyệt khác không thêm được.")],
+        [tr("Tap the Share button", "Bấm nút Chia sẻ"), '<span class="in-ico">' + ico("shareios") + "</span>" + esc(tr("The square with an arrow, at the bottom.", "Biểu tượng ô vuông có mũi tên, ở thanh dưới."))],
+        [tr('Choose "Add to Home Screen"', 'Chọn "Thêm vào màn hình chính"'), esc(tr("Scroll the share sheet if you do not see it.", "Kéo danh sách nếu chưa thấy."))],
+        [tr('Tap "Add"', 'Bấm "Thêm"'), esc(tr("The calendar then opens full screen like an app.", "Lịch sẽ mở toàn màn hình như một ứng dụng."))]
+      ];
+    } else if (android) {
+      steps = [
+        [tr("Open the Chrome menu", "Mở menu Chrome"), esc(tr("The three dots at the top right.", "Ba chấm ở góc phải trên."))],
+        [tr('Choose "Install app" or "Add to Home screen"', 'Chọn "Cài đặt ứng dụng" hoặc "Thêm vào màn hình chính"'), ""],
+        [tr("Confirm", "Xác nhận"), esc(tr("The calendar then opens full screen like an app.", "Lịch sẽ mở toàn màn hình như một ứng dụng."))]
+      ];
+    } else {
+      steps = [
+        [tr("Open the browser menu", "Mở menu trình duyệt"), esc(tr("Chrome shows an install icon in the address bar.", "Chrome hiện biểu tượng cài đặt trên thanh địa chỉ."))],
+        [tr('Choose "Install"', 'Chọn "Cài đặt"'), esc(tr("The calendar then opens in its own window.", "Lịch sẽ mở trong cửa sổ riêng."))]
+      ];
+    }
+    var sheet = document.getElementById("sheet");
+    sheet.hidden = false;
+    sheet.innerHTML = '<div class="sheet install-sheet"><div class="grab"></div>' +
+      '<div class="toolbar"><h2>' + esc(tr("Add to Home Screen", "Thêm vào màn hình chính")) + '</h2>' +
+      '<button class="iconbtn" id="inClose" aria-label="' + esc(tr("Close", "Đóng")) + '" title="' + esc(tr("Close", "Đóng")) + '">' + ico("close") + "</button></div>" +
+      '<p class="in-lede">' + esc(already
+        ? tr("This page is already open as an app.", "Trang này đang mở như một ứng dụng.")
+        : tr("Add the calendar to the phone once; from then on it opens full screen, with no browser bar.", "Thêm lịch vào điện thoại một lần; từ đó mở lên là toàn màn hình, không có thanh trình duyệt.")) + "</p>" +
+      '<ol class="in-steps">' + steps.map(function (s) {
+        return "<li><b>" + esc(s[0]) + "</b>" + (s[1] ? "<span>" + s[1] + "</span>" : "") + "</li>";
+      }).join("") + "</ol>" +
+      '<button class="primary in-done" id="inDone">' + esc(tr("Got it", "Đã hiểu")) + "</button></div>";
+    var box = sheet.querySelector(".sheet");
+    box.querySelector("#inClose").onclick = closeSheet;
+    box.querySelector("#inDone").onclick = closeSheet;
+    sheet.onclick = function (e) { if (e.target.id === "sheet") closeSheet(); };
+  }
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    installEvt = e;
+    syncInstallChip();
+  });
+  window.addEventListener("appinstalled", function () {
+    installEvt = null;
+    try { localStorage.setItem("vncal_install_hint", "off"); } catch (err) { }
+    syncInstallChip();
+  });
+  window.addEventListener("resize", function () { syncInstallChip(); });
 
   function legendHTML() {
     if (!state.student) return "";
@@ -716,6 +833,7 @@
     if (act === "rm-kid") { state.profile.children.splice(+e.target.getAttribute("data-i"), 1); saveProfile(); }
     if (act === "save-profile") saveProfile();
     if (act === "toggle-bg") toggleBg(e.target.closest("[data-bg]").getAttribute("data-bg"));
+    if (act === "install") { doInstall(); return; }
     if (act === "export-img") exportImage();
     if (act === "export-pdf") exportPdf();
     if (act === "export-docx") exportDocx();
@@ -1730,7 +1848,14 @@
         esc(bgUrl(b.id)) + '"><i>' + (on ? "✓" : "") + "</i></button>";
     }).join("");
     var langSeg = '<div class="seg" style="margin-left:0"><button type="button" data-act="set-lang" data-lang="en" class="' + (!isVi() ? "on" : "") + '">English</button><button type="button" data-act="set-lang" data-lang="vi" class="' + (isVi() ? "on" : "") + '">Tiếng Việt</button></div>';
-    return '<div class="page settings-page">' + ornTitle(tr("SETTINGS", "CÀI ĐẶT")) +
+    var installPanel = '<section class="panel install-panel"><h2>' + esc(tr("Install as an app", "Cài như ứng dụng")) + "</h2>" +
+      (isStandalone()
+        ? '<p class="in-ok">' + ico("check") + "<span>" + esc(tr("Running as an app on this device.", "Đang chạy như ứng dụng trên máy này.")) + "</span></p>"
+        : '<p class="muted">' + esc(tr("Add the calendar to the home screen. It then opens full screen, without the browser bar.", "Thêm lịch ra màn hình chính. Khi mở sẽ chạy toàn màn hình, không có thanh trình duyệt.")) + "</p>" +
+          '<button class="primary in-cta" data-act="install">' + ico("install") + "<span>" + esc(tr("Add to Home Screen", "Thêm vào màn hình chính")) + "</span></button>" +
+          '<p class="in-hint">' + esc(IOS ? tr("Safari → Share → Add to Home Screen.", "Safari → Chia sẻ → Thêm vào màn hình chính.") : tr("The browser will show its install steps.", "Trình duyệt sẽ hiện các bước cài đặt.")) + "</p>") +
+      '<p class="in-url"><b>miphan888.github.io/calendar</b> · ' + esc(tr("Names and events stay on each device.", "Tên và sự kiện lưu trên từng máy.")) + "</p></section>";
+    return '<div class="page settings-page">' + ornTitle(tr("SETTINGS", "CÀI ĐẶT")) + installPanel +
       '<section class="panel"><h2>' + esc(tr("Language", "Ngôn ngữ")) + "</h2>" + langSeg + "</section>" +
       '<section class="panel"><h2>' + esc(tr("Family", "Gia đình")) + '</h2><p class="muted">' + esc(tr("These names fill every prayer.", "Tên này được điền vào mọi bài văn khấn.")) + "</p>" +
       '<div class="row2"><div><label class="fld">' + esc(tr("Husband's name", "Tên chồng")) + '</label><input data-field="husband" value="' + esc(p.husband) + '"></div>' +
@@ -1742,10 +1867,7 @@
       '<div><label class="fld">' + esc(tr("Maternal family", "Họ ngoại")) + '</label><input data-field="hoNgoai" value="' + esc(p.hoNgoai) + '"></div></div>' +
       '<button class="primary icononly" data-act="save-profile" aria-label="' + esc(tr("Save family", "Lưu gia đình")) + '" title="' + esc(tr("Save family", "Lưu gia đình")) + '">' + ico("check") + '</button></section>' +
       '<section class="panel"><h2>' + esc(tr("Day backgrounds", "Hình nền ngày")) + '</h2><p class="muted">' + esc(tr("The library used for the day calendar background. A random picture is chosen for each day.", "Thư viện dùng làm nền cho trang lịch ngày. Mỗi ngày chọn ngẫu nhiên một hình.")) + '</p><div class="bgrid">' + bgs + "</div>" +
-      '<label class="fld">' + esc(tr("Add image", "Thêm hình")) + '</label><label class="filebtn icononly" aria-label="' + esc(tr("Choose an image", "Chọn hình ảnh")) + '" title="' + esc(tr("Choose an image", "Chọn hình ảnh")) + '">' + ico("upload") + '<input id="bgFile" type="file" accept="image/*"></label></section>' +
-      '<section class="panel"><h2>iPhone / iPad</h2>' +
-      "<p>" + esc(tr("Open this page, no home computer needed:", "Mở trang này, không cần máy nhà:")) + "</p><p><b>miphan888.github.io/calendar</b></p>" +
-      '<p class="muted">' + esc(tr("Share → Add to Home Screen. Names and events stay on each device.", "Share → Add to Home Screen. Tên và sự kiện lưu trên từng máy.")) + "</p></section></div>";
+      '<label class="fld">' + esc(tr("Add image", "Thêm hình")) + '</label><label class="filebtn icononly" aria-label="' + esc(tr("Choose an image", "Chọn hình ảnh")) + '" title="' + esc(tr("Choose an image", "Chọn hình ảnh")) + '">' + ico("upload") + '<input id="bgFile" type="file" accept="image/*"></label></section></div>';
   }
   function sel(n) { return state.prefs.interval === n ? " selected" : ""; }
   function saveProfile() {
