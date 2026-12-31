@@ -817,10 +817,15 @@
     var cls = "day" + (out ? " out" : "") + (sun ? " sun" : "");
     if (t.y === y && t.m === m && t.d === d) cls += " today";
     var tet = !lun.leap && lun.month === 1 && lun.day === 1;
+    var bday = ev.some(function (e) { return e.type === "birthday"; });
     var holLab = "";
     if (tet) {
       cls += " tet";
       holLab = '<div class="hol-lab tet-lab">Tết</div>';
+    } else if (bday && !out) {
+      /* a family birthday outranks a US holiday in the cell; the holiday is
+         still listed in "Holidays this month" below the grid */
+      cls += " has-bday";
     } else if (!out) {
       var fed = mh.filter(function (h) { return h.kind === "us"; })[0];
       var obs = mh.filter(function (h) { return h.kind === "observe"; })[0];
@@ -830,7 +835,7 @@
     var lunarTxt = tet ? "1/1" : (lun.day === 1 ? ("1/" + lun.month + (lun.leap ? "*" : "")) : String(lun.day));
     var dots = "";
     if (isBDay(y, m, d)) {
-      if (state.student) dots += '<i class="bdot"></i>';
+      if (state.student || bday || tet) dots += '<i class="bdot"></i>';
       else cls += " bcrew";
     }
     if (state.student) {
@@ -857,6 +862,9 @@
     if (tet) {
       decor = '<span class="tet-bloom" aria-hidden="true">' + TET_BLOOM + '</span>' +
         '<span class="tet-petals" aria-hidden="true"><i></i><i></i><i></i></span>';
+    }
+    if (bday && !out && !tet) {
+      decor += '<span class="bday-spark" aria-hidden="true"><i></i><i></i><i></i></span>';
     }
     var dotRow = (!holLab || dots || badges || thumb) ? '<div class="dots">' + dots + badges + thumb + "</div>" : "";
     return '<button class="' + cls + '" data-date="' + iso(y, m, d) + '">' + decor + '<div class="n">' + d +
@@ -1334,6 +1342,7 @@
     var lun = lunOf(y, m, d);
     var hol = holsOf(y, m, d, lun);
     var ev = eventsOn(y, m, d, lun);
+    var bday = ev.some(function (e) { return e.type === "birthday"; });
     var hi = HB.info(dt);
     var idx = HB.herbIndex(d, m);
     var hvn = HB.herbs[idx], hen = HB.herbsEn[idx] || hvn;
@@ -1396,9 +1405,10 @@
       '<div class="day-sheet' + (hi.red ? " day-red" : "") + '"' + bgStyle + '>' +
         '<div class="day-veil"></div>' +
         '<div class="day-layout">' +
-          '<header class="day-head">' +
+          '<header class="day-head' + (bday ? " has-bday" : "") + '">' +
             '<div class="day-topline"><span class="day-month">' + esc(tr("Month ", "Tháng ") + m + " · " + y) + '</span><span class="day-lunarline">' + esc(lunarLine) + '</span>' +
               '<button class="day-close" data-act="close-day" aria-label="' + esc(tr("Close", "Đóng")) + '" title="' + esc(tr("Back to the calendar", "Về lịch")) + '">' + ico("close") + "</button></div>" +
+            (bday ? '<span class="bday-spark day-bday-spark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' : "") +
             '<div class="day-daterow">' +
               '<div class="day-number">' + d + '</div>' +
               '<div class="day-datecopy">' +
