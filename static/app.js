@@ -1384,21 +1384,35 @@
     var medQ = MED_QUOTES[((hi.j % MED_QUOTES.length) + MED_QUOTES.length) % MED_QUOTES.length];
     var medQText = isVi() ? medQ.vi : medQ.en;
     var medQBy = isVi() ? medQ.by : medQ.byEn;
-    var evHtml = "";
-    if (ev.length) {
-      evHtml = '<div class="day-events">' + ev.slice(0, 2).map(function (item) {
-        var eic = EV_TYPES[item.type] ? evIco(item.type, "sm") : '<span class="day-dot"></span>';
-        return '<div class="day-ev">' + eic + '<div class="grow"><b>' + esc(item.title) + '</b>' +
-          (item.note ? '<small>' + esc(item.note) + '</small>' : "") + "</div>" +
-          '<button class="ghost icononly" data-act="edit-event" data-id="' + item.id + '" aria-label="' + esc(tr("Edit", "Sửa")) + '" title="' + esc(tr("Edit", "Sửa")) + '">' + ico("pencil") + "</button></div>";
-      }).join("") + (ev.length > 2 ? '<span class="day-ev-more">+' + (ev.length - 2) + "</span>" : "") + "</div>";
-    }
+    var evCard = "";
+    (function () {
+      var rows = ev.map(function (item) {
+        var t = EV_TYPES[item.type] ? item.type : "other";
+        var meta = evTypeName(t);
+        var sub = item.note || [
+          item.repeat === "yearly" ? tr("Every year", "Hằng năm") : tr("Once", "Một lần"),
+          item.anchor === "lunar" ? tr("Lunar date", "Âm lịch") : ""
+        ].filter(Boolean).join(" · ");
+        return '<button class="de-row t-' + t + '" data-act="edit-event" data-id="' + item.id + '">' +
+          '<span class="de-ico">' + evIco(t, "sm") + '</span>' +
+          '<span class="de-main"><b>' + esc(item.title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : "") + '</span>' +
+          '<span class="de-tag">' + esc(meta) + '</span>' +
+          '<span class="de-pen" aria-hidden="true">' + ico("pencil") + '</span>' +
+          '</button>';
+      }).join("");
+      evCard = '<section class="day-events' + (ev.length ? "" : " is-empty") + '">' +
+        (ev.length
+          ? '<div class="de-head"><span class="de-k">' + esc(tr("TODAY'S EVENTS", "SỰ KIỆN HÔM NAY")) + '</span>' +
+            '<span class="de-n">' + ev.length + '</span>' +
+            '<button class="de-add" data-act="add-event" aria-label="' + esc(tr("Add an event", "Thêm sự kiện")) + '" title="' + esc(tr("Add an event", "Thêm sự kiện")) + '">' + ico("plus") + '</button></div>' +
+            '<div class="de-list">' + rows + '</div>'
+          : '<button class="de-empty" data-act="add-event">' + ico("plus") + esc(tr("Add an event", "Thêm sự kiện")) + '</button>') +
+        '</section>';
+    })();
     var herbPhoto = hvn.photo || hen.photo || "";
     var artHtml = herbPhoto
       ? '<img src="' + esc(herbPhoto) + '" alt="' + esc(herbName) + '">'
       : '<svg viewBox="30 0 260 250" role="img" aria-label="' + esc(tr("Illustration of ", "Hình minh hoạ cây ") + herbName) + '">' + HB.draw(hvn, idx) + "</svg>";
-    var note = tr("For reference only - not medical advice. Ask a doctor or herbalist before use, especially for children, pregnant women, or anyone taking medicine. The almanac follows folk tradition.",
-      "Thông tin cây thuốc chỉ để tham khảo, không thay thế chẩn đoán hay điều trị. Hỏi bác sĩ hoặc lương y trước khi dùng, nhất là với trẻ nhỏ, phụ nữ mang thai, người đang uống thuốc. Phần xem ngày theo quan niệm dân gian.");
     var lunarLine = tr("Lunar ", "Âm lịch ") + hL.d + " · " +
       (hL.m === 1 ? tr("month 1", "tháng Giêng") : hL.m === 12 ? tr("month 12", "tháng Chạp") : tr("month ", "tháng ") + hL.m) +
       (hL.leap ? (isVi() ? " nhuận" : " leap") : "") + " · " + yearCC;
@@ -1421,6 +1435,7 @@
               '</div>' +
             '</div>' +
           '</header>' +
+          evCard +
           '<div class="day-gap" aria-hidden="true"></div>' +
           '<section class="day-quote">' +
             '<span class="dq-mark" aria-hidden="true">“</span>' +
@@ -1436,15 +1451,13 @@
               '<p class="hg-latin">' + esc(hvn.latin) + '</p>' +
               '<p class="hg-use"><b>' + esc(tr("Uses", "Công dụng")) + '</b> ' + esc(hUse) + '</p>' +
               '<div class="hg-chips"><span>' + esc(hPart) + '</span><span>' + esc(hTaste) + '</span><span>' + esc(hHow) + '</span></div>' +
-              '<p class="hg-warn"><b>' + esc(tr("Caution", "Lưu ý")) + '</b> ' + esc(hWarn) + '</p>' +
             '</div>' +
           '</section>' +
           '<footer class="day-foot">' +
             '<div class="day-footrow">' +
-              (evHtml || '<div class="day-empty">' + esc(tr("No events", "Không có sự kiện")) + '</div>') +
               '<div class="day-almanac"><span>' + esc(tr("Almanac", "Xem ngày")) + '</span><b>' + esc(trucName) + '</b><i>' + esc(napamName) + '</i><i>' + esc(tr("Clash ", "Xung ") + clash) + '</i><i>' + esc(tr("Joy ", "Hỷ ") + hyDir) + '</i><i>' + esc(tr("Wealth ", "Tài ") + taiDir) + '</i></div>' +
+              '<span class="day-brand">Lịch Gia Đình</span>' +
             '</div>' +
-            '<div class="day-legal"><span>' + esc(note) + '</span><span>' + esc(tr("Lich Gia Dinh", "Lịch Gia Đình")) + '</span></div>' +
           '</footer>' +
         '</div>' +
       '</div>' +

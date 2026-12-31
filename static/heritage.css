@@ -741,7 +741,7 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
   position: relative; z-index: 1; height: 100%; min-height: 0;
   max-width: 680px; margin: 0 auto;
   padding: 8px max(10px, calc(env(safe-area-inset-right, 0px) + 6px)) 8px max(10px, calc(env(safe-area-inset-left, 0px) + 6px));
-  display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; gap: 8px;
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; gap: 8px;
 }
 .day-gap { min-height: 0; pointer-events: none; }
 .day-head {
@@ -884,6 +884,67 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
   font: 500 7.5px/1.3 var(--ui); color: #A8937C;
 }
 
+/* today's events - a glass card under the date, not a footnote */
+.day-events {
+  position: relative; padding: 7px 10px 9px; border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .46), rgba(255, 255, 255, .18));
+  border: 0;
+  box-shadow: 0 10px 26px rgba(74, 40, 22, .12), inset 0 1px 0 rgba(255, 255, 255, .58);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1); backdrop-filter: blur(16px) saturate(1.1);
+}
+.de-head { display: flex; align-items: center; gap: 7px; padding: 1px 2px 6px; }
+.de-k { font: 700 8.5px/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-2); }
+.de-n {
+  display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+  background: linear-gradient(160deg, #F47C6E, #E25045); color: #fff;
+  font: 700 9px/1 var(--ui); box-shadow: 0 2px 6px rgba(226, 80, 69, .3);
+}
+.de-add {
+  margin-left: auto; width: 24px; height: 24px; padding: 0; border-radius: 8px;
+  display: grid; place-items: center; background: rgba(255, 255, 255, .74);
+  border: 1px solid rgba(201, 164, 92, .45); color: var(--copper);
+}
+.de-add .ico { width: 13px; height: 13px; }
+.de-list { display: flex; flex-direction: column; gap: 5px; max-height: 146px; overflow: auto; -webkit-overflow-scrolling: touch; }
+.de-row {
+  display: flex; align-items: center; gap: 9px; width: 100%; min-width: 0;
+  padding: 5px 8px 5px 6px; border-radius: 12px; text-align: left;
+  background: rgba(255, 255, 255, .46); border: 1px solid rgba(255, 255, 255, .55);
+}
+.de-row:active { background: rgba(255, 255, 255, .78); }
+.de-ico {
+  flex: none; display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%;
+  background: var(--evbg, #F4ECDE); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .75);
+}
+.de-ico .evi { width: 23px; height: 23px; background: transparent; }
+.de-ico .evi .ico { width: 14px; height: 14px; }
+.de-main { min-width: 0; flex: 1; }
+.de-main b {
+  display: block; font: 700 12.5px/1.25 var(--ui); color: var(--maroon);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.de-main small {
+  display: block; margin-top: 1px; font: 500 10px/1.25 var(--ui); color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.de-tag {
+  flex: none; font: 700 7.5px/1 var(--ui); letter-spacing: .05em; text-transform: uppercase;
+  color: var(--evc, var(--copper)); opacity: .92;
+}
+.de-pen { flex: none; display: grid; place-items: center; color: var(--copper); opacity: .5; }
+.de-pen .ico { width: 12px; height: 12px; }
+.de-empty {
+  display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+  padding: 7px 8px; border-radius: 12px; border: 1px dashed rgba(201, 164, 92, .5);
+  background: rgba(255, 255, 255, .26); color: var(--copper); font: 600 10px/1 var(--ui);
+}
+.de-empty .ico { width: 12px; height: 12px; }
+.day-footrow .day-almanac { flex: 1 1 auto; }
+.day-brand {
+  flex: none; align-self: center; margin-left: auto;
+  font: 700 7px/1 var(--ui); letter-spacing: .07em; text-transform: uppercase; color: #B98C3F;
+}
+
 /* footer */
 .day-foot {
   position: relative; padding: 8px 10px 7px; border-radius: 16px;
@@ -943,6 +1004,15 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
   .hg-body h2 { font-size: clamp(19px, 2.7vh, 24px); }
   .hg-use { font-size: 11.5px; line-height: 1.36; }
   .hg-warn { font-size: 9px; }
+  .de-list { max-height: 68px; }
+  .de-k { font-size: 7px; letter-spacing: .08em; }
+  .de-head { padding-bottom: 2px; }
+  .de-main small { display: none; }
+  .de-row { padding: 3px 7px 3px 5px; }
+  .de-ico { width: 20px; height: 20px; }
+  .de-ico .evi { width: 18px; height: 18px; }
+  .de-ico .evi .ico { width: 11px; height: 11px; }
+  .day-events { padding: 6px 9px 7px; }
   .day-foot { padding: 7px 9px 6px; }
 }
 
@@ -956,9 +1026,26 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
   }
   html:not(.deskframe) .day-gap { display: none; }
   html:not(.deskframe) .day-head {
-    grid-column: 1; grid-row: 1 / span 2; align-self: stretch; display: flex; flex-direction: column; justify-content: center;
+    grid-column: 1; grid-row: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: center;
     padding: 7px 10px 8px;
   }
+  html:not(.deskframe) .day-events {
+    grid-column: 1; grid-row: 2;
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+    padding: 5px 8px 6px; border-radius: 12px;
+  }
+  html:not(.deskframe) .de-head { padding: 0 1px 3px; }
+  html:not(.deskframe) .de-k { font-size: 7px; letter-spacing: .1em; }
+  html:not(.deskframe) .de-list { flex: 1; min-height: 0; max-height: none; gap: 3px; }
+  html:not(.deskframe) .de-row { padding: 2px 6px 2px 4px; gap: 6px; border-radius: 9px; }
+  html:not(.deskframe) .de-main small { display: none; }
+  html:not(.deskframe) .de-ico { width: 16px; height: 16px; }
+  html:not(.deskframe) .de-ico .evi { width: 14px; height: 14px; }
+  html:not(.deskframe) .de-ico .evi .ico { width: 9px; height: 9px; }
+  html:not(.deskframe) .de-main b { font-size: 10.5px; }
+  html:not(.deskframe) .de-main small { font-size: 8.5px; }
+  html:not(.deskframe) .de-tag { font-size: 6.6px; }
+  html:not(.deskframe) .de-empty { padding: 5px; font-size: 9px; }
   html:not(.deskframe) .day-quote {
     grid-column: 2; grid-row: 1; padding: 5px 10px 5px 26px; border-radius: 12px;
   }
@@ -1002,6 +1089,7 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
     grid-column: 1; grid-row: 1; align-self: start; display: flex; flex-direction: column; justify-content: flex-start;
     padding: 14px 18px;
   }
+  html:not(.deskframe) .day-events { grid-column: 1; grid-row: 2; align-self: start; }
   html:not(.deskframe) .day-quote { grid-column: 2; grid-row: 2; padding: 12px 18px 12px 44px; border-radius: 18px; }
   html:not(.deskframe) .dq-mark { left: 13px; top: 0; font-size: 44px; }
   html:not(.deskframe) .dq-text { font-size: 14px; }
