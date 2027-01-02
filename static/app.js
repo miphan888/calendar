@@ -107,7 +107,11 @@
     party: '<path d="M12 3.6c2.5 0 4.4 2.1 4.4 4.9 0 2.9-2 6.4-4.4 6.4s-4.4-3.5-4.4-6.4c0-2.8 1.9-4.9 4.4-4.9z"/><path d="M12 15v1.7"/><path d="M10.3 17.4 12 20.8l1.7-3.4"/>',
     install: '<path d="M12 3.5v10.5M8.4 10.4 12 14l3.6-3.6"/><path d="M4.5 15v3.6A1.4 1.4 0 0 0 5.9 20h12.2a1.4 1.4 0 0 0 1.4-1.4V15"/>',
     shareios: '<rect x="7" y="9.5" width="10" height="10.5" rx="2"/><path d="M12 3.2v7.2M9.4 5.6 12 3l2.6 2.6"/>',
-    list: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.1" fill="currentColor" stroke="none"/>'
+    list: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.1" fill="currentColor" stroke="none"/>',
+    sync: '<path d="M20 11a8 8 0 0 0-13.7-5.6L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 13.7 5.6L20 16"/><path d="M20 20v-4h-4"/>',
+    share: '<circle cx="18" cy="6" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>',
+    download: '<path d="M12 4v11"/><path d="m8 11.4 4 4 4-4"/><path d="M4.5 19.5h15"/>',
+    file: '<path d="M7 3.5h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5A1 1 0 0 1 7 3.5z"/><path d="M14 3.5V8h4"/><path d="M9 13h6M9 16.5h4"/>'
   };
   function ico(name) {
     return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
@@ -1102,6 +1106,7 @@
     if (act === "back-prayer") { state.prayerId = null; render(); return; }
     if (act === "open-pdate") { openPrayerDateSheet(); return; }
     if (act === "add-event") { openEventForm(state.day || null); return; }
+    if (act === "open-sync") { openSyncSheet(); return; }
     if (act === "save-event") saveEvent();
     if (act === "del-event") { var db = e.target.closest("[data-id]"); deleteEvent(db && db.getAttribute("data-id")); }
     if (act === "edit-event") { var eb = e.target.closest("[data-id]"); openEventForm(state.day || null, eb && eb.getAttribute("data-id")); return; }
@@ -2257,7 +2262,9 @@
     var rows = state.events.slice().sort(function (a, b) { return (a.month - b.month) || (a.day - b.day); });
     var html = '<div class="page events-page">' + ornTitle(tr("EVENTS", "SỰ KIỆN")) +
       '<section class="ev-card"><div class="ev-head"><h2>' + esc(tr("Event list", "Danh sách sự kiện")) + '</h2>' +
-      '<button class="ev-add" data-act="add-event" aria-label="' + esc(tr("Add event", "Thêm sự kiện")) + '" title="' + esc(tr("Add event", "Thêm sự kiện")) + '">' + ico("plus") + "</button></div>";
+      '<div class="ev-tools">' +
+      '<button class="ev-sync" data-act="open-sync" aria-label="' + esc(tr("Sync and share", "Đồng bộ và chia sẻ")) + '" title="' + esc(tr("Sync and share", "Đồng bộ và chia sẻ")) + '">' + ico("sync") + '</button>' +
+      '<button class="ev-add" data-act="add-event" aria-label="' + esc(tr("Add event", "Thêm sự kiện")) + '" title="' + esc(tr("Add event", "Thêm sự kiện")) + '">' + ico("plus") + "</button></div></div>";
     if (!rows.length) {
       html += '<div class="ev-empty">' +
         '<img class="ev-ill" src="' + url("images/events-empty.png?v=20261230d") + '" alt="">' +
@@ -2300,7 +2307,13 @@
           '<button class="primary in-cta" data-act="install">' + ico("install") + "<span>" + esc(tr("Add to Home Screen", "Thêm vào màn hình chính")) + "</span></button>" +
           '<p class="in-hint">' + esc(IOS ? tr("Safari → Share → Add to Home Screen.", "Safari → Chia sẻ → Thêm vào màn hình chính.") : tr("The browser will show its install steps.", "Trình duyệt sẽ hiện các bước cài đặt.")) + "</p>") +
       '<p class="in-url"><b>miphan888.github.io/calendar</b> · ' + esc(tr("Names and events stay on each device.", "Tên và sự kiện lưu trên từng máy.")) + "</p></section>";
-    return '<div class="page settings-page">' + ornTitle(tr("SETTINGS", "CÀI ĐẶT")) + installPanel +
+    var syncPanel = '<section class="panel sync-panel"><h2>' + esc(tr("Sync & share", "Đồng bộ & chia sẻ")) + "</h2>" +
+      '<p class="muted">' + esc(tr("Pull events in from your phone calendar (holidays are left out - this calendar already shows them) or hand your events to another phone.",
+        "Lấy sự kiện từ lịch điện thoại vào đây (bỏ qua ngày lễ vì lịch này đã hiển thị sẵn) hoặc chép sự kiện sang máy khác.")) + "</p>" +
+      '<button class="sy-row" data-act="open-sync"><span class="sy-ico">' + ico("sync") + '</span><span class="sy-tx"><b>' +
+      esc(tr("Import, share or receive", "Nhập, chia sẻ hoặc nhận")) + '</b><small>' + esc(tr("Phone calendar · link · backup file", "Lịch điện thoại · liên kết · tệp sao lưu")) +
+      '</small></span><span class="sy-go">' + ico("right") + "</span></button></section>";
+    return '<div class="page settings-page">' + ornTitle(tr("SETTINGS", "CÀI ĐẶT")) + installPanel + syncPanel +
       '<section class="panel"><h2>' + esc(tr("Language", "Ngôn ngữ")) + "</h2>" + langSeg + "</section>" +
       '<section class="panel"><h2>' + esc(tr("Family", "Gia đình")) + '</h2><p class="muted">' + esc(tr("These names fill every prayer.", "Tên này được điền vào mọi bài văn khấn.")) + "</p>" +
       '<div class="row2"><div><label class="fld">' + esc(tr("Husband's name", "Tên chồng")) + '</label><input data-field="husband" value="' + esc(p.husband) + '"></div>' +
@@ -2431,7 +2444,652 @@
     }, 180);
   });
 
-  window.__lich = { state: state, Lunar: L, School: S, openDay: openDay };
+  /* ======================================================================
+     Sync & share
+     - import a phone calendar (.ics): holidays are left out because this
+       calendar already draws them, and events you already have are skipped
+     - hand the whole list to another phone: a link (text) or a backup file
+       (with photos). Nothing is uploaded anywhere unless the user asks.
+     ====================================================================== */
+  var SHARE_TAG = "lichgiadinh";
+  var SHARE_VER = 1;
+  var HOL_ANYDAY = { "tet": 1, "giao thua": 1, "tat nien": 1, "ram": 1, "mung 1": 1, "mung 2": 1, "mung 3": 1 };
+  var HOL_ALIAS = (function () {
+    var list = ["washington s birthday", "lincoln s birthday", "juneteenth national independence day",
+      "independence day", "fourth of july", "4th of july", "new years day", "thanksgiving day",
+      "christmas", "xmas", "boxing day", "victoria day", "canada day", "remembrance day", "mlk day",
+      "labor day", "labour day", "memorial day", "veterans day", "columbus day", "presidents day",
+      "easter sunday", "good friday", "new year s eve", "christmas eve",
+      "gio to hung vuong", "quoc khanh", "ngay giai phong", "quoc te lao dong", "tet duong lich",
+      "tet nguyen dan", "ram thang gieng", "tet han thuc", "phat dan", "tet doan ngo", "le vu lan",
+      "tet trung thu", "ong cong ong tao", "ngay phu nu viet nam", "ngay nha giao viet nam",
+      "ngay thuong binh liet si", "quoc te thieu nhi", "quoc te phu nu"];
+    var o = {};
+    list.forEach(function (s) { o[s] = 1; });
+    return o;
+  })();
+
+  function normTxt(s) {
+    var t = String(s == null ? "" : s).toLowerCase();
+    try { t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) { }
+    return t.replace(/đ/g, "d").replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function holKey(s) {
+    return normTxt(String(s == null ? "" : s).replace(/\([^)]*\)/g, " "))
+      .replace(/\b(observed|holiday|holidays|day|us|usa|vn|vietnam)\b/g, " ")
+      .replace(/\b\d{1,4}\b/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
+  function holidayKeysAt(y, m, d) {
+    var out = {};
+    var H = window.Holidays || {};
+    try {
+      (H.solarOn ? H.solarOn(y, m, d) : []).forEach(function (h) { var k = holKey(h.name); if (k) out[k] = 1; });
+      var lun = lunOf(y, m, d);
+      (H.lunarOn ? H.lunarOn(lun) : []).forEach(function (h) { var k = holKey(h.name); if (k) out[k] = 1; });
+      var tn = H.tatNien ? H.tatNien(lun, L) : null;
+      if (tn) out[holKey(tn.name)] = 1;
+    } catch (e) { }
+    return out;
+  }
+  function isHolidayTitle(title, y, m, d) {
+    var k = holKey(title);
+    if (!k || k.length < 3) return false;
+    if (HOL_ANYDAY[k] || HOL_ALIAS[k]) return true;
+    if (!y) return false;
+    return !!holidayKeysAt(y, m, d)[k];
+  }
+  function evSolarDate(e, year) {
+    if (e.anchor !== "lunar") {
+      return { y: year, m: Math.max(1, Math.min(12, +e.month || 1)), d: Math.max(1, Math.min(31, +e.day || 1)) };
+    }
+    try {
+      var s = L.lunarToSolar(+e.day || 1, +e.month || 1, year, !!e.leap);
+      if (s) return { y: s.year, m: s.month, d: s.day };
+    } catch (err) { }
+    return null;
+  }
+  function eventIsHoliday(e) {
+    var y = (e.repeat === "once" && e.year) ? +e.year : today().y;
+    var k = holKey(e.title);
+    if (!k) return false;
+    if (HOL_ANYDAY[k] || HOL_ALIAS[k]) return true;
+    var dt = evSolarDate(e, y) || evSolarDate(e, today().y);
+    if (!dt) return false;
+    return isHolidayTitle(e.title, dt.y, dt.m, dt.d);
+  }
+
+  /* ---------------------------------------------------------------- .ics */
+  function icsUnesc(s) {
+    return String(s == null ? "" : s)
+      .replace(/\\n/gi, "\n").replace(/\\,/g, ",").replace(/\\;/g, ";").replace(/\\\\/g, "\\");
+  }
+  function icsDate(val) {
+    var m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/.exec(String(val || "").trim());
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (!m[4]) return { y: y, m: mo, d: d, hh: 0, mi: 0, allDay: true };
+    var hh = +m[4], mi = +m[5];
+    if (m[7]) {
+      var dt = new Date(Date.UTC(y, mo - 1, d, hh, mi, 0));
+      return { y: dt.getFullYear(), m: dt.getMonth() + 1, d: dt.getDate(), hh: dt.getHours(), mi: dt.getMinutes(), allDay: false };
+    }
+    return { y: y, m: mo, d: d, hh: hh, mi: mi, allDay: false };
+  }
+  function parseIcs(text) {
+    var src = String(text || "").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").replace(/\n[ \t]/g, "");
+    var out = [], cur = null;
+    src.split("\n").forEach(function (line) {
+      var up = line.toUpperCase();
+      if (up === "BEGIN:VEVENT") { cur = {}; return; }
+      if (up === "END:VEVENT") { if (cur) out.push(cur); cur = null; return; }
+      if (!cur) return;
+      var c = line.indexOf(":");
+      if (c < 0) return;
+      var head = line.slice(0, c), val = line.slice(c + 1);
+      var semi = head.indexOf(";");
+      var name = (semi < 0 ? head : head.slice(0, semi)).toUpperCase();
+      if (name === "SUMMARY") cur.summary = icsUnesc(val);
+      else if (name === "DESCRIPTION") cur.description = icsUnesc(val);
+      else if (name === "UID") cur.uid = String(val).trim();
+      else if (name === "DTSTART") cur.start = icsDate(val);
+      else if (name === "DTEND") cur.end = icsDate(val);
+      else if (name === "RRULE") cur.rrule = String(val).toUpperCase();
+      else if (name === "STATUS") cur.status = String(val).trim().toUpperCase();
+    });
+    return out;
+  }
+  function guessEvType(t) {
+    var f = normTxt(t);
+    if (/\bsinh nhat\b|\bbirthday\b|\bbday\b/.test(f)) return "birthday";
+    if (/\bgio\b|\bmemorial\b|death anniversary/.test(f)) return "gio";
+    if (/du lich|\btrip\b|vacation|resort|flight|tour\b/.test(f)) return "travel";
+    if (/ky niem|anniversary|wedding|ket hon/.test(f)) return "anniversary";
+    if (/\btiec\b|\bparty\b|gathering|celebration/.test(f)) return "party";
+    return "other";
+  }
+  function icsToEvent(v) {
+    if (!v || !v.start || !v.summary) return null;
+    if (v.status === "CANCELLED") return null;
+    var s = v.start;
+    var rule = v.rrule || "";
+    var yearly = /(^|;)FREQ=YEARLY(;|$)/.test(rule);
+    var otherRec = /FREQ=(DAILY|WEEKLY|MONTHLY|HOURLY|MINUTELY)/.test(rule) && !yearly;
+    var bits = [];
+    if (v.description) bits.push(String(v.description).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 220));
+    if (!s.allDay) bits.push(pad(s.hh) + ":" + pad(s.mi) + (v.end && !v.end.allDay ? "–" + pad(v.end.hh) + ":" + pad(v.end.mi) : ""));
+    if (v.end && v.end.y) {
+      var days = Math.round((Date.UTC(v.end.y, v.end.m - 1, v.end.d) - Date.UTC(s.y, s.m - 1, s.d)) / 86400000);
+      if (days > 0) bits.push(isVi() ? (days + 1) + " ngày" : (days + 1) + " days");
+    }
+    if (otherRec) bits.push(isVi() ? "lặp lại: chỉ lần đầu" : "repeating: first only");
+    return {
+      title: String(v.summary).replace(/\s+/g, " ").trim().slice(0, 80),
+      note: bits.filter(Boolean).join(" · ").slice(0, 300),
+      type: guessEvType(v.summary),
+      anchor: "solar",
+      day: s.d, month: s.m,
+      year: yearly ? null : s.y,
+      leap: false,
+      repeat: yearly ? "yearly" : "once",
+      uid: "ics:" + (v.uid || (normTxt(v.summary) + s.y + s.m + s.d)),
+      _start: { y: s.y, m: s.m, d: s.d }
+    };
+  }
+  function icsEvents(text) {
+    return parseIcs(text).map(icsToEvent).filter(Boolean);
+  }
+
+  /* -------------------------------------------------------------- merging */
+  function evSig(e) {
+    return [normTxt(e.title), e.anchor || "solar", +e.day, +e.month, (e.repeat === "once") ? (+e.year || "") : ""].join("|");
+  }
+  function planIncoming(items, opt) {
+    var seen = Object.create(null), res = { add: [], dup: [], hol: [], past: 0, total: items.length };
+    var t0 = today(), nowK = t0.y * 10000 + t0.m * 100 + t0.d;
+    state.events.forEach(function (e) {
+      seen["s:" + evSig(e)] = 1;
+      if (e.uid) seen["u:" + e.uid] = 1;
+    });
+    items.forEach(function (it) {
+      if (opt.hol && eventIsHoliday(it)) { res.hol.push(it); return; }
+      if (opt.dedupe && (seen["s:" + evSig(it)] || (it.uid && seen["u:" + it.uid]))) { res.dup.push(it); return; }
+      if (opt.past && it.repeat === "once" && it._start) {
+        var k = it._start.y * 10000 + it._start.m * 100 + it._start.d;
+        if (k < nowK) { res.past++; return; }
+      }
+      seen["s:" + evSig(it)] = 1;
+      if (it.uid) seen["u:" + it.uid] = 1;
+      res.add.push(it);
+    });
+    return res;
+  }
+  function cleanIncoming(e) {
+    var o = {
+      title: String(e.title || "").slice(0, 80),
+      note: String(e.note || "").slice(0, 500),
+      type: EV_TYPES[e.type] ? e.type : "",
+      anchor: e.anchor === "lunar" ? "lunar" : "solar",
+      day: Math.max(1, Math.min(31, +e.day || 1)),
+      month: Math.max(1, Math.min(12, +e.month || 1)),
+      year: e.year ? +e.year : null,
+      leap: !!e.leap,
+      repeat: e.repeat === "once" ? "once" : "yearly"
+    };
+    if (e.uid) o.uid = String(e.uid).slice(0, 120);
+    if (e.image) o.image = String(e.image);
+    return o;
+  }
+  function addEvents(items) {
+    if (!items.length) return Promise.resolve(state.events);
+    if (!serverOn) {
+      var list = state.events.slice();
+      items.forEach(function (e) {
+        e.id = "e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        list.push(e);
+      });
+      state.events = list;
+      saveStore({ events: list });
+      return Promise.resolve(list);
+    }
+    var body = items.map(function (e) {
+      var o = Object.assign({}, e);
+      if (o.image && o.image.indexOf("data:") === 0) { o.imageData = o.image; delete o.image; }
+      return o;
+    });
+    return api("/api/events/bulk", { method: "POST", body: { events: body } })
+      .then(function (list) { return Array.isArray(list) ? list : api("/api/events"); })
+      .catch(function () {
+        return body.reduce(function (p, e) {
+          return p.then(function () { return api("/api/events", { method: "POST", body: e }); });
+        }, Promise.resolve()).then(function () { return api("/api/events"); });
+      });
+  }
+  function saveIncoming(items) {
+    var clean = items.map(cleanIncoming);
+    return addEvents(clean).then(function (list) {
+      state.events = list;
+      closeSheet();
+      render();
+      toast(clean.length
+        ? (isVi() ? "Đã thêm " + clean.length + " sự kiện" : "Added " + clean.length + " events")
+        : (isVi() ? "Không có sự kiện nào để thêm" : "Nothing to add"));
+    }).catch(function (err) {
+      toast((err && err.message) || (isVi() ? "Không lưu được" : "Could not save"));
+    });
+  }
+
+  /* -------------------------------------------------------- share payload */
+  function b64url(bytes) {
+    var b = new Uint8Array(bytes), s = "", i;
+    for (i = 0; i < b.length; i += 4096) s += String.fromCharCode.apply(null, b.subarray(i, i + 4096));
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function unb64url(str) {
+    var t = String(str || "").replace(/-/g, "+").replace(/_/g, "/").replace(/\s+/g, "");
+    while (t.length % 4) t += "=";
+    var bin = atob(t), b = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+    return b.buffer;
+  }
+  function deflateRaw(bytes) {
+    if (!window.CompressionStream) return Promise.resolve(null);
+    try {
+      var cs = new CompressionStream("deflate-raw");
+      return new Response(new Blob([bytes]).stream().pipeThrough(cs)).arrayBuffer()
+        .catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  function inflateRaw(buf) {
+    if (!window.DecompressionStream) return Promise.reject(new Error("no inflate"));
+    var ds = new DecompressionStream("deflate-raw");
+    return new Response(new Blob([buf]).stream().pipeThrough(ds)).arrayBuffer();
+  }
+  function shareRows(withImages) {
+    return state.events.map(function (e) {
+      var row = [e.title, e.note || "", e.type || "", e.anchor || "solar", +e.day, +e.month, e.year ? +e.year : 0,
+        e.leap ? 1 : 0, e.repeat === "once" ? "once" : "yearly", e.uid || ""];
+      if (withImages) row.push(e.image || "");
+      return row;
+    });
+  }
+  function rowsToEvents(rows) {
+    return (rows || []).map(function (r) {
+      if (!r) return null;
+      var o = {
+        title: String(r[0] || "").trim().slice(0, 80),
+        note: String(r[1] || "").slice(0, 500),
+        type: EV_TYPES[r[2]] ? r[2] : "",
+        anchor: r[3] === "lunar" ? "lunar" : "solar",
+        day: +r[4] || 1, month: +r[5] || 1,
+        year: +r[6] || null,
+        leap: !!r[7],
+        repeat: r[8] === "once" ? "once" : "yearly",
+        uid: String(r[9] || "")
+      };
+      if (r.length > 10 && r[10]) o.image = String(r[10]);
+      if (!o.title) return null;
+      return o;
+    }).filter(Boolean);
+  }
+  function packShare(withImages) {
+    var body = { a: SHARE_TAG, v: SHARE_VER, t: Date.now(), e: shareRows(withImages) };
+    var bytes = new TextEncoder().encode(JSON.stringify(body));
+    return deflateRaw(bytes).then(function (z) {
+      if (z) return "1" + b64url(z);
+      return "0" + b64url(bytes);
+    });
+  }
+  function unpackShare(text) {
+    var s = String(text || "").trim();
+    var m = /[#?]share=([A-Za-z0-9\-_]+)/.exec(s);
+    if (m) s = m[1];
+    s = s.replace(/\s+/g, "");
+    if (!s) return Promise.reject(new Error("empty"));
+    var mode = s.charAt(0), body = s.slice(1);
+    if (mode !== "1" && mode !== "0") { body = s; mode = "0"; }
+    var buf;
+    try { buf = unb64url(body); } catch (e) { return Promise.reject(new Error("bad code")); }
+    var toJson = function (ab) {
+      var txt = new TextDecoder().decode(new Uint8Array(ab));
+      var obj = JSON.parse(txt);
+      if (!obj || !obj.e) throw new Error("bad payload");
+      return { events: rowsToEvents(obj.e), at: obj.t || 0 };
+    };
+    if (mode === "1") {
+      return inflateRaw(buf).then(toJson).catch(function () {
+        throw new Error("bad payload");
+      });
+    }
+    try { return Promise.resolve(toJson(buf)); } catch (e) { return Promise.reject(e); }
+  }
+  function shareBaseUrl() {
+    return location.origin + location.pathname;
+  }
+  function shareLink(payload) {
+    return shareBaseUrl() + "#share=" + payload;
+  }
+
+  /* --------------------------------------------------------------- sheets */
+  function sheetBase(html, kind) {
+    state.sheet = kind || "sync";
+    var sh = document.getElementById("sheet");
+    sh.hidden = false;
+    sh.innerHTML = '<div class="sheet sync"><div class="grab"></div>' + html + "</div>";
+    sh.onclick = function (e) { if (e.target.id === "sheet") closeSheet(); };
+    var box = sh.querySelector(".sheet");
+    var x = box.querySelector(".sy-x");
+    if (x) x.onclick = function () { closeSheet(); };
+    return box;
+  }
+  function syHead(title, sub) {
+    return '<div class="sy-head"><h2>' + esc(title) + '</h2><button class="iconbtn sy-x" aria-label="' +
+      esc(tr("Close", "Đóng")) + '" title="' + esc(tr("Close", "Đóng")) + '">' + ico("close") + "</button></div>" +
+      (sub ? '<p class="sy-sub">' + esc(sub) + "</p>" : "");
+  }
+  function syRow(icon, title, sub, go) {
+    return '<button class="sy-row"' + (go ? ' data-go="' + go + '"' : "") + '><span class="sy-ico">' + ico(icon) +
+      '</span><span class="sy-tx"><b>' + esc(title) + "</b><small>" + esc(sub) + "</small></span>" +
+      '<span class="sy-go">' + ico("right") + "</span></button>";
+  }
+  function toast(msg) {
+    var el = document.getElementById("vtoast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "vtoast";
+      el.className = "vtoast";
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add("on");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove("on"); }, 2800);
+  }
+  function copyText(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(txt);
+    }
+    return new Promise(function (res, rej) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        document.execCommand("copy");
+        ta.remove(); res();
+      } catch (e) { rej(e); }
+    });
+  }
+  function readTextFile(f) {
+    return new Promise(function (res, rej) {
+      var r = new FileReader();
+      r.onload = function () { res(String(r.result || "")); };
+      r.onerror = function () { rej(r.error || new Error("read")); };
+      r.readAsText(f, "utf-8");
+    });
+  }
+  function downloadBlob(blob, name) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+  }
+  function syWhen(e) {
+    var d = pad(+e.day) + "/" + pad(+e.month);
+    if (e.anchor === "lunar") return (isVi() ? "ÂL " : "L ") + d;
+    if (e.repeat === "once" && e.year) return d + "/" + String(e.year).slice(2);
+    return d;
+  }
+
+  /* ----------------------------------------------------------- sync sheet */
+  function openSyncSheet() {
+    var box = sheetBase(syHead(tr("Sync & share", "Đồng bộ & chia sẻ"),
+      tr("Events stay on this phone. Pull them in from your phone calendar, or copy them to another phone when you want to.",
+        "Sự kiện vẫn lưu trên máy này. Có thể lấy từ lịch điện thoại, hoặc chép sang máy khác khi cần.")) +
+      '<div class="sy-list">' +
+      syRow("file", tr("Import from phone calendar", "Nhập từ lịch điện thoại"),
+        tr("iPhone or Android · .ics file", "iPhone hoặc Android · tệp .ics"), "ics") +
+      syRow("share", tr("Share my events", "Chia sẻ sự kiện của tôi"),
+        tr("Send a link or a backup file", "Gửi liên kết hoặc tệp sao lưu"), "share") +
+      syRow("download", tr("Receive events", "Nhận sự kiện được chia sẻ"),
+        tr("Open a link, paste a code or pick a file", "Mở liên kết, dán mã hoặc chọn tệp"), "recv") +
+      "</div>" +
+      '<p class="sy-note">' + esc(tr("Holidays are never imported: this calendar already shows them.",
+        "Ngày lễ không bao giờ được nhập: lịch này đã hiển thị sẵn.")) + "</p>");
+    box.querySelector('[data-go="ics"]').onclick = function () { openIcsSheet(); };
+    box.querySelector('[data-go="share"]').onclick = function () { openShareSheet(); };
+    box.querySelector('[data-go="recv"]').onclick = function () { openReceiveSheet(); };
+  }
+
+  /* ----------------------------------------------------------- ICS import */
+  function openIcsSheet(items) {
+    if (!items) {
+      var box = sheetBase(syHead(tr("Import from phone calendar", "Nhập từ lịch điện thoại"),
+        tr("Export a calendar to an .ics file, then pick it here. Holidays and events you already have are skipped.",
+          "Xuất lịch ra tệp .ics rồi chọn tệp ở đây. Ngày lễ và sự kiện đã có sẽ được bỏ qua.")) +
+        '<div class="sy-help">' +
+        '<p><b>' + esc(tr("iPhone", "iPhone")) + '</b> ' + esc(tr("Calendar → Calendars → ⓘ → Share Calendar → Save to Files.",
+          "Lịch → Lịch → ⓘ → Chia sẻ lịch → Lưu vào Tệp.")) + "</p>" +
+        '<p><b>' + esc(tr("Android", "Android")) + '</b> ' + esc(tr("Google Calendar → Settings → Export → download the .ics.",
+          "Google Lịch → Cài đặt → Xuất → tải tệp .ics.")) + "</p>" +
+        "</div>" +
+        '<label class="primary sy-pick">' + ico("file") + "<span>" + esc(tr("Choose an .ics file", "Chọn tệp .ics")) +
+        '</span><input id="icsFile" type="file" accept=".ics,text/calendar,text/plain,application/octet-stream" hidden></label>');
+      var inp = box.querySelector("#icsFile");
+      inp.onchange = function () {
+        var f = inp.files && inp.files[0];
+        if (!f) return;
+        readTextFile(f).then(function (txt) {
+          var evs = icsEvents(txt);
+          if (!evs.length) {
+            toast(isVi() ? "Tệp này không có sự kiện nào" : "No events in that file");
+            return;
+          }
+          openIcsSheet(evs);
+        }).catch(function () {
+          toast(isVi() ? "Không đọc được tệp" : "Could not read the file");
+        });
+      };
+      return;
+    }
+    showPreview(items, "ics");
+  }
+
+  /* ------------------------------------------------------------ share out */
+  function openShareSheet() {
+    var n = state.events.length;
+    var withImg = state.events.filter(function (e) { return e.image; }).length;
+    var box = sheetBase(syHead(tr("Share my events", "Chia sẻ sự kiện của tôi"),
+      n ? (isVi() ? n + " sự kiện trên máy này. Gửi qua Zalo, Messages, AirDrop…"
+        : n + " events on this phone. Send them with Zalo, Messages, AirDrop…")
+        : tr("There are no events to share yet.", "Chưa có sự kiện nào để chia sẻ.")) +
+      '<div class="sy-list">' +
+      '<button class="sy-row" id="shLink" disabled><span class="sy-ico">' + ico("share") + '</span><span class="sy-tx"><b>' +
+      esc(tr("Send a link", "Gửi liên kết")) + '</b><small>' + esc(tr("Opens on the other phone in one tap", "Máy kia mở một chạm là xong")) +
+      '</small></span><span class="sy-go">' + ico("right") + "</span></button>" +
+      '<button class="sy-row" id="shCopy" disabled><span class="sy-ico">' + ico("file") + '</span><span class="sy-tx"><b>' +
+      esc(tr("Copy the link", "Sao chép liên kết")) + '</b><small>' + esc(tr("Paste it in any chat", "Dán vào bất kỳ cuộc trò chuyện")) +
+      '</small></span><span class="sy-go">' + ico("right") + "</span></button>" +
+      '<button class="sy-row" id="shFile" disabled><span class="sy-ico">' + ico("download") + '</span><span class="sy-tx"><b>' +
+      esc(tr("Send the full file", "Gửi tệp đầy đủ")) + "</b><small>" +
+      esc(withImg ? (isVi() ? "Kèm " + withImg + " hình ảnh" : "With " + withImg + " photos") : (isVi() ? "Bản sao lưu .json" : ".json backup")) +
+      '</small></span><span class="sy-go">' + ico("right") + "</span></button>" +
+      "</div>" +
+      '<p class="sy-note">' + esc(tr("The link carries the event text only. The file also carries the photos. Nothing is uploaded: you choose where to send it.",
+        "Liên kết chỉ chứa nội dung sự kiện. Tệp có thêm hình ảnh. Không có gì được tải lên máy chủ: bạn tự chọn nơi gửi.")) + "</p>" +
+      '<p class="sy-note" id="shState">' + esc(tr("Preparing…", "Đang chuẩn bị…")) + "</p>");
+    if (!n) return;
+    var payload = "";
+    packShare(false).then(function (p) {
+      payload = p;
+      ["shLink", "shCopy", "shFile"].forEach(function (id) { var b = box.querySelector("#" + id); if (b) b.disabled = false; });
+      var st = box.querySelector("#shState");
+      if (st) st.textContent = "";
+      var url = shareLink(payload);
+      var len = url.length;
+      box.querySelector("#shLink").onclick = function () {
+        if (navigator.share) {
+          navigator.share({
+            title: "Lịch Gia Đình",
+            text: tr("My family calendar — tap to add these events", "Lịch Gia Đình — chạm để thêm các sự kiện này"),
+            url: url
+          }).catch(function () { });
+        } else {
+          copyText(url).then(function () { toast(isVi() ? "Đã sao chép liên kết" : "Link copied"); })
+            .catch(function () { toast(url); });
+        }
+      };
+      box.querySelector("#shCopy").onclick = function () {
+        copyText(url).then(function () { toast(isVi() ? "Đã sao chép liên kết" : "Link copied"); })
+          .catch(function () { toast(isVi() ? "Không sao chép được" : "Could not copy"); });
+      };
+      box.querySelector("#shFile").onclick = function () {
+        var body = { a: SHARE_TAG, v: SHARE_VER, t: Date.now(), e: shareRows(true) };
+        var name = "Lich-Gia-Dinh-" + iso(today().y, today().m, today().d) + ".lichgd";
+        var file;
+        try {
+          file = new File([JSON.stringify(body)], name, { type: "application/json" });
+        } catch (e) { file = null; }
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: "Lịch Gia Đình" }).catch(function () { });
+        } else {
+          downloadBlob(new Blob([JSON.stringify(body)], { type: "application/json" }), name);
+          toast(isVi() ? "Đã tải tệp" : "File downloaded");
+        }
+      };
+    }).catch(function () {
+      var st = box.querySelector("#shState");
+      if (st) st.textContent = isVi() ? "Không tạo được liên kết trên máy này." : "Could not build the link on this device.";
+    });
+  }
+
+  /* --------------------------------------------------------------- receive */
+  function openReceiveSheet(parsed, fileName) {
+    if (parsed) { showPreview(parsed, fileName || "share"); return; }
+    var box = sheetBase(syHead(tr("Receive events", "Nhận sự kiện được chia sẻ"),
+      tr("Open the link you were sent, paste it here, or pick the backup file.",
+        "Mở liên kết được gửi, dán vào đây, hoặc chọn tệp sao lưu.")) +
+      '<label class="fld">' + esc(tr("Link or code", "Liên kết hoặc mã")) + "</label>" +
+      '<textarea id="syIn" class="sy-in" rows="3" placeholder="' +
+      esc(tr("https://…/#share=…", "https://…/#share=…")) + '"></textarea>' +
+      '<div class="sy-actions"><button class="primary" id="syGet">' + esc(tr("Open", "Mở")) + "</button>" +
+      '<label class="filebtn" id="syPick">' + esc(tr("Pick a file", "Chọn tệp")) +
+      '<input id="syFileIn" type="file" accept=".lichgd,.json,.ics,text/calendar,application/json" hidden></label></div>' +
+      '<p class="sy-note">' + esc(tr("Holidays are skipped here too, and events you already have are not added twice.",
+        "Ngày lễ cũng được bỏ qua, và sự kiện đã có sẽ không bị thêm trùng.")) + "</p>");
+    var run = function (txt, name) {
+      var s = String(txt || "").trim();
+      if (!s) return;
+      if (/BEGIN:VCALENDAR/i.test(s)) {
+        var evs = icsEvents(s);
+        if (evs.length) { openIcsSheet(evs); return; }
+        toast(isVi() ? "Tệp này không có sự kiện nào" : "No events in that file");
+        return;
+      }
+      if (s.charAt(0) === "{" || /"e"\s*:/.test(s)) {
+        try {
+          var obj = JSON.parse(s);
+          var evs2 = rowsToEvents(obj && obj.e ? obj.e : (Array.isArray(obj) ? obj : []));
+          if (evs2.length) { showPreview(evs2, name || "share"); return; }
+        } catch (e) { }
+      }
+      unpackShare(s).then(function (res) {
+        if (res.events.length) showPreview(res.events, name || "share");
+        else toast(isVi() ? "Không có sự kiện nào trong liên kết này" : "No events in that link");
+      }).catch(function () {
+        toast(isVi() ? "Liên kết hoặc mã không hợp lệ" : "That link or code is not valid");
+      });
+    };
+    box.querySelector("#syGet").onclick = function () {
+      run(box.querySelector("#syIn").value, "share");
+    };
+    var fin = box.querySelector("#syFileIn");
+    fin.onchange = function () {
+      var f = fin.files && fin.files[0];
+      if (!f) return;
+      readTextFile(f).then(function (txt) { run(txt, f.name); })
+        .catch(function () { toast(isVi() ? "Không đọc được tệp" : "Could not read the file"); });
+    };
+  }
+
+  /* --------------------------------------------------------------- preview */
+  function showPreview(items, source) {
+    var opt = { hol: true, dedupe: true, past: source === "ics" };
+    var warn = (source === "link" && IOS && !isStandalone())
+      ? '<p class="sy-warn">' + esc(tr("You opened this in Safari. If you use the app from the Home Screen, open the app, tap Receive and paste the link there - a Home Screen app keeps its own events.",
+        "Bạn đang mở trong Safari. Nếu dùng app ngoài màn hình chính, hãy mở app, vào Nhận sự kiện và dán liên kết ở đó - app ngoài màn hình chính lưu sự kiện riêng.")) + "</p>"
+      : "";
+    var box = sheetBase(syHead(tr("Ready to import", "Sẵn sàng nhập"),
+      tr("Have a look, then add the ones you want.", "Xem qua rồi thêm những mục bạn muốn.")) +
+      warn +
+      '<div class="sy-sum" id="sySum"></div>' +
+      '<div class="sy-opts">' +
+      '<button class="sy-tog" data-opt="hol"><i>' + ico("check") + "</i>" + esc(tr("Skip holidays", "Bỏ qua ngày lễ")) + "</button>" +
+      '<button class="sy-tog" data-opt="dedupe"><i>' + ico("check") + "</i>" + esc(tr("Skip events I already have", "Bỏ qua sự kiện đã có")) + "</button>" +
+      '<button class="sy-tog" data-opt="past"><i>' + ico("check") + "</i>" + esc(tr("Skip events that already passed", "Bỏ qua sự kiện đã qua")) + "</button>" +
+      "</div>" +
+      '<div class="sy-preview" id="syPrev"></div>' +
+      '<div class="sy-actions"><button class="primary" id="syGo"></button>' +
+      '<button class="ghost" id="syBack">' + esc(tr("Back", "Quay lại")) + "</button></div>");
+    var sumEl = box.querySelector("#sySum"), prevEl = box.querySelector("#syPrev"),
+      goEl = box.querySelector("#syGo"), plan = null;
+
+    function pill(cls, n, label) {
+      return n ? '<span class="sy-pill ' + cls + '">' + n + " " + esc(label) + "</span>" : "";
+    }
+    function paint() {
+      plan = planIncoming(items, opt);
+      sumEl.innerHTML = pill("add", plan.add.length, tr("to add", "sẽ thêm")) +
+        pill("hol", plan.hol.length, tr("holidays", "ngày lễ")) +
+        pill("dup", plan.dup.length, tr("already have", "đã có")) +
+        pill("past", plan.past, tr("passed", "đã qua"));
+      var rows = plan.add.slice(0, 14).map(function (e) {
+        return '<div class="sy-item"><span>' + esc(syWhen(e)) + "</span><b>" + esc(e.title) + "</b></div>";
+      }).join("");
+      if (!plan.add.length) rows = '<div class="sy-empty">' + esc(tr("Nothing new to add.", "Không có gì mới để thêm.")) + "</div>";
+      else if (plan.add.length > 14) rows += '<div class="sy-more">+ ' + (plan.add.length - 14) + " " + esc(tr("more", "mục nữa")) + "</div>";
+      prevEl.innerHTML = rows;
+      goEl.textContent = plan.add.length
+        ? (isVi() ? "Thêm " + plan.add.length + " sự kiện" : "Add " + plan.add.length + " events")
+        : (isVi() ? "Không có gì để thêm" : "Nothing to add");
+      goEl.disabled = !plan.add.length;
+    }
+    box.querySelectorAll("[data-opt]").forEach(function (b) {
+      var k = b.getAttribute("data-opt");
+      b.classList.toggle("on", !!opt[k]);
+      b.onclick = function () {
+        opt[k] = !opt[k];
+        b.classList.toggle("on", opt[k]);
+        paint();
+      };
+    });
+    goEl.onclick = function () { if (plan && plan.add.length) saveIncoming(plan.add); };
+    box.querySelector("#syBack").onclick = function () { openSyncSheet(); };
+    paint();
+  }
+
+  /* ------------------------------------------------------- share link boot */
+  function checkShareHash() {
+    var m = /[#&]share=([A-Za-z0-9\-_]+)/.exec(location.hash || "");
+    if (!m) return;
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { }
+    unpackShare(m[1]).then(function (res) {
+      if (!res.events.length) return;
+      setTimeout(function () { openReceiveSheet(res.events, "link"); }, 300);
+    }).catch(function () { });
+  }
+  window.addEventListener("hashchange", checkShareHash);
+  setTimeout(checkShareHash, 700);
+
+  window.__lich = { state: state, Lunar: L, School: S, openDay: openDay,
+    sync: {
+      open: openSyncSheet, ics: openIcsSheet, share: openShareSheet, receive: openReceiveSheet,
+      parseIcs: parseIcs, icsEvents: icsEvents, plan: planIncoming, add: addEvents,
+      pack: packShare, unpack: unpackShare, link: shareLink, rows: rowsToEvents,
+      isHol: isHolidayTitle, evHol: eventIsHoliday, preview: showPreview, clean: cleanIncoming
+    } };
   document.getElementById("bgA").style.opacity = "1";
   document.getElementById("bgB").style.opacity = "0";
   boot();

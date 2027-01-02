@@ -179,6 +179,9 @@ class App(BaseHTTPRequestHandler):
             if path == "/api/events":
                 self.create_event()
                 return
+            if path == "/api/events/bulk":
+                self.create_events_bulk()
+                return
             if path == "/api/profile":
                 body = self.json_body()
                 if body is None:
@@ -300,6 +303,35 @@ class App(BaseHTTPRequestHandler):
             write_json("events.json", events)
         self.send(200, json.dumps(ev), "application/json")
 
+    def create_events_bulk(self):
+        """Append a batch of events (import from a phone calendar / another
+        phone). Returns the full list so the page can repaint at once."""
+        body = self.json_body()
+        if body is None:
+            self.send(413, "Too large", "text/plain")
+            return
+        items = body.get("events") if isinstance(body, dict) else None
+        if not isinstance(items, list):
+            self.send(400, "Bad request", "text/plain")
+            return
+        with LOCK:
+            events = read_json("events.json", [])
+            for raw in items[:500]:
+                if not isinstance(raw, dict):
+                    continue
+                ev = clean_event(raw)
+                ev["id"] = uuid.uuid4().hex[:12]
+                ev["created"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+                image = raw.get("imageData")
+                if image:
+                    try:
+                        ev["image"] = save_image(image, ev["id"])
+                    except (ValueError, OSError):
+                        pass
+                events.append(ev)
+            write_json("events.json", events)
+        self.send(200, json.dumps(events), "application/json")
+
     def attach_image(self, eid):
         body = self.json_body()
         if not body or not body.get("imageData"):
@@ -361,7 +393,7 @@ def clean_event(body):
     else:
         month = max(1, min(12, month))
         day = max(1, min(31, day))
-    return {
+    out = {
         "title": str(body.get("title") or "Sự kiện")[:80],
         "note": str(body.get("note") or "")[:500],
         "type": etype,
@@ -372,6 +404,10 @@ def clean_event(body):
         "leap": bool(body.get("leap")),
         "repeat": repeat,
     }
+    uid = str(body.get("uid") or "")[:120]
+    if uid:
+        out["uid"] = uid
+    return out
 
 
 def decode_image(data_url):
