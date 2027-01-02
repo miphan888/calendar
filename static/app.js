@@ -3042,7 +3042,7 @@
     function paint() {
       plan = planIncoming(items, opt);
       sumEl.innerHTML = pill("add", plan.add.length, tr("to add", "sẽ thêm")) +
-        pill("hol", plan.hol.length, tr("holidays", "ngày lễ")) +
+        pill("hol", plan.hol.length, plan.hol.length === 1 ? tr("holiday", "ngày lễ") : tr("holidays", "ngày lễ")) +
         pill("dup", plan.dup.length, tr("already have", "đã có")) +
         pill("past", plan.past, tr("passed", "đã qua"));
       var rows = plan.add.slice(0, 14).map(function (e) {
