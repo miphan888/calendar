@@ -3650,21 +3650,100 @@
   }
 
   /* ----------------------------------------------------------- ICS import */
+  /* Where each calendar keeps its export. Labels are the ones the English
+     phone/browser UI actually shows, because that is what the family sees. */
+  function sySources() {
+    return [
+      {
+        id: "apple",
+        name: "Apple iCloud",
+        open: "https://www.icloud.com/calendar/",
+        openLabel: tr("Open iCloud Calendar", "Mở iCloud Calendar"),
+        steps: [
+          tr("On a computer, open <b>icloud.com</b> and sign in to <b>Calendar</b>.",
+            "Trên máy tính, mở <b>icloud.com</b> rồi vào <b>Calendar</b>."),
+          tr("Click the <b>share icon</b> beside the calendar → turn on <b>Public Calendar</b> → <b>Copy Link</b>.",
+            "Bấm <b>biểu tượng chia sẻ</b> cạnh lịch → bật <b>Public Calendar</b> → <b>Copy Link</b>."),
+          tr("Open that link in a new tab and change <b>webcal://</b> to <b>https://</b> - the .ics file downloads.",
+            "Mở liên kết đó ở tab mới, đổi <b>webcal://</b> thành <b>https://</b> - tệp .ics sẽ tải xuống."),
+          tr("Turn <b>Public Calendar</b> off again: while it is on, anyone holding the link can read the calendar.",
+            "Tắt lại <b>Public Calendar</b>: khi còn bật, ai có liên kết đều đọc được lịch.")
+        ],
+        warn: tr("The iPhone Calendar app has no export at all. On the phone alone you can reach <b>Calendars</b> → <b>ⓘ</b> → <b>Public Calendar</b> → <b>Share Link</b>, but iOS hands an .ics straight to Calendar instead of saving a file - so do this on a computer.",
+          "App Lịch trên iPhone không có chức năng xuất. Nếu chỉ có điện thoại, bạn vào được <b>Calendars</b> → <b>ⓘ</b> → <b>Public Calendar</b> → <b>Share Link</b>, nhưng iOS đưa .ics thẳng vào Lịch chứ không lưu thành tệp - nên làm trên máy tính.")
+      },
+      {
+        id: "google",
+        name: "Google",
+        open: "https://calendar.google.com/calendar/r/settings/export",
+        openLabel: tr("Open Google export", "Mở trang xuất của Google"),
+        steps: [
+          tr("On a computer, open <b>calendar.google.com</b> → <b>Settings</b> (the gear).",
+            "Trên máy tính, mở <b>calendar.google.com</b> → <b>Settings</b> (bánh răng)."),
+          tr("<b>Import &amp; export</b> → <b>Export</b> downloads a .zip of every calendar. For one calendar: <b>My calendars</b> → ⋮ → <b>Settings and sharing</b> → <b>Export calendar</b>.",
+            "<b>Import &amp; export</b> → <b>Export</b> tải một .zip gồm mọi lịch. Muốn một lịch: <b>My calendars</b> → ⋮ → <b>Settings and sharing</b> → <b>Export calendar</b>."),
+          tr("Unzip it if needed, then send the .ics to this phone.",
+            "Giải nén nếu cần, rồi gửi tệp .ics sang điện thoại này.")
+        ],
+        warn: tr("Google says plainly that the Google Calendar app cannot export - it only works on the web. No computer? In Safari choose <b>Request Desktop Website</b>, run the same export, and the .zip lands in Files; tap it once to unzip.",
+          "Google ghi rõ app Google Lịch không xuất được, chỉ xuất trên web. Không có máy tính? Trong Safari chọn <b>Request Desktop Website</b>, làm đúng như trên, tệp .zip sẽ nằm trong Tệp; chạm một lần để giải nén.")
+      },
+      {
+        id: "outlook",
+        name: "Outlook",
+        open: "https://outlook.live.com/calendar/0/options/calendar/sharedcalendars",
+        openLabel: tr("Open Outlook calendar settings", "Mở cài đặt lịch Outlook"),
+        steps: [
+          tr("Open <b>outlook.com</b> → <b>Settings</b> → <b>Calendar</b> → <b>Shared calendars</b>.",
+            "Mở <b>outlook.com</b> → <b>Settings</b> → <b>Calendar</b> → <b>Shared calendars</b>."),
+          tr("Under <b>Publish a calendar</b> pick the calendar, choose <b>Can view all details</b>, then <b>Publish</b>.",
+            "Ở mục <b>Publish a calendar</b> chọn lịch, chọn <b>Can view all details</b>, rồi bấm <b>Publish</b>."),
+          tr("Copy the <b>ICS</b> link and open it in a browser on a computer - the .ics downloads.",
+            "Sao chép liên kết <b>ICS</b> và mở bằng trình duyệt trên máy tính - tệp .ics sẽ tải xuống."),
+          tr("Click <b>Unpublish</b> when you are done.",
+            "Bấm <b>Unpublish</b> khi xong.")
+        ],
+        warn: tr("A work or school Microsoft 365 calendar can be blocked from publishing by the admin.",
+          "Lịch Microsoft 365 của công ty/trường có thể bị quản trị viên chặn xuất bản.")
+      }
+    ];
+  }
   function openIcsSheet(items) {
     if (!items) {
-      var box = sheetBase(syHead(tr("Import from phone calendar", "Nhập từ lịch điện thoại"),
-        tr("Export a calendar to an .ics file, then pick it here. Holidays and events you already have are skipped.",
-          "Xuất lịch ra tệp .ics rồi chọn tệp ở đây. Ngày lễ và sự kiện đã có sẽ được bỏ qua.")) +
-        '<p class="sy-warn">' + esc(tr("iPhone and Android do not let a web page read the calendar inside the phone. Export it once instead - after that, sending this calendar the other way is one tap.",
-          "iPhone và Android không cho trang web đọc lịch bên trong máy. Hãy xuất lịch một lần - sau đó, gửi lịch này theo chiều ngược lại chỉ cần một chạm.")) + "</p>" +
+      var srcs = sySources();
+      var box = sheetBase(syHead(tr("Import from a calendar", "Nhập từ lịch khác"),
+        tr("iPhone and Android give a web page no way to read the calendar inside the phone, so it has to be exported once. Pick the calendar you use:",
+          "iPhone và Android không cho trang web đọc lịch bên trong máy, nên phải xuất lịch một lần. Chọn lịch bạn đang dùng:")) +
+        '<div class="seg sy-src" id="icsSrc">' + srcs.map(function (s, i) {
+          return '<button type="button" data-src="' + s.id + '" class="' + (i === 0 ? "on" : "") + '">' +
+            esc(s.name) + "</button>";
+        }).join("") + "</div>" +
+        '<div id="icsSteps"></div>' +
+        '<label class="primary sy-pick">' + ico("file") + "<span>" + esc(tr("Choose the .ics file", "Chọn tệp .ics")) +
+        '</span><input id="icsFile" type="file" hidden></label>' +
         '<div class="sy-help">' +
-        '<p><b>' + esc(tr("iPhone", "iPhone")) + '</b> ' + esc(tr("Calendar → Calendars → ⓘ → Share Calendar → Save to Files.",
-          "Lịch → Lịch → ⓘ → Chia sẻ lịch → Lưu vào Tệp.")) + "</p>" +
-        '<p><b>' + esc(tr("Android", "Android")) + '</b> ' + esc(tr("Google Calendar → Settings → Export → download the .ics.",
-          "Google Lịch → Cài đặt → Xuất → tải tệp .ics.")) + "</p>" +
+        "<p>" + tr("The file has to be in <b>Files</b> (<b>Downloads</b> or <b>iCloud Drive</b>) on this phone first. Sent by email? Long-press the attachment → <b>Save to Files</b> - tapping it opens Calendar instead.",
+          "Tệp phải nằm trong <b>Tệp</b> (<b>Downloads</b> hoặc <b>iCloud Drive</b>) trên máy này trước đã. Nếu nhận qua email, nhấn giữ tệp đính kèm → <b>Save to Files</b> - chạm vào sẽ mở Lịch.") + "</p>" +
         "</div>" +
-        '<label class="primary sy-pick">' + ico("file") + "<span>" + esc(tr("Choose an .ics file", "Chọn tệp .ics")) +
-        '</span><input id="icsFile" type="file" hidden></label>');
+        '<p class="sy-note">' + esc(tr("Holidays are skipped and events you already have are not added twice.",
+          "Ngày lễ được bỏ qua và sự kiện đã có không bị thêm trùng.")) + "</p>");
+      var stepsEl = box.querySelector("#icsSteps");
+      function paint(id) {
+        var s = srcs.filter(function (x) { return x.id === id; })[0] || srcs[0];
+        stepsEl.innerHTML =
+          '<ol class="sy-steps">' + s.steps.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ol>" +
+          (s.warn ? '<p class="sy-warn">' + s.warn + "</p>" : "") +
+          '<a class="sy-link" href="' + s.open + '" target="_blank" rel="noopener">' + ico("right") +
+          "<span>" + esc(s.openLabel) + "</span></a>";
+      }
+      box.querySelectorAll("#icsSrc [data-src]").forEach(function (b) {
+        b.onclick = function () {
+          box.querySelectorAll("#icsSrc [data-src]").forEach(function (x) { x.classList.remove("on"); });
+          b.classList.add("on");
+          paint(b.getAttribute("data-src"));
+        };
+      });
+      paint(srcs[0].id);
       var inp = box.querySelector("#icsFile");
       inp.onchange = function () {
         var f = inp.files && inp.files[0];
