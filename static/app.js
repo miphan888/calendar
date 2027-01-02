@@ -2713,6 +2713,56 @@
       return row;
     });
   }
+  /* an event photo is a data URL when the app runs on localStorage, but the
+     desktop server keeps a file name under /uploads - turn both into a data
+     URL so the backup file really carries the picture to the other phone */
+  function imageToDataUrl(src) {
+    if (!src) return Promise.resolve("");
+    var s = String(src);
+    if (s.indexOf("data:") === 0) return Promise.resolve(s);
+    return fetch(url("uploads/" + encodeURIComponent(s)))
+      .then(function (r) {
+        if (!r.ok) throw new Error("img " + r.status);
+        return r.blob();
+      })
+      .then(function (b) {
+        return new Promise(function (res) {
+          var fr = new FileReader();
+          fr.onload = function () { res(String(fr.result || "")); };
+          fr.onerror = function () { res(""); };
+          fr.readAsDataURL(b);
+        });
+      })
+      .catch(function () { return ""; });
+  }
+  function shareRowsFull() {
+    return Promise.all(state.events.map(function (e) {
+      return imageToDataUrl(e.image).then(function (img) {
+        var row = [e.title, e.note || "", e.type || "", e.anchor || "solar", +e.day, +e.month,
+          e.year ? +e.year : 0, e.leap ? 1 : 0, e.repeat === "once" ? "once" : "yearly", e.uid || ""];
+        row.push(img);
+        return row;
+      });
+    }));
+  }
+  function fullBackup() {
+    return shareRowsFull().then(function (rows) {
+      var body = { a: SHARE_TAG, v: SHARE_VER, t: Date.now(), e: rows };
+      var json = JSON.stringify(body);
+      return {
+        blob: new Blob([json], { type: "application/json" }),
+        name: "Lich-Gia-Dinh-" + iso(today().y, today().m, today().d) + ".lichgd",
+        size: json.length,
+        photos: rows.filter(function (r) { return r[10]; }).length
+      };
+    });
+  }
+  function fmtBytes(n) {
+    if (!n) return "0 B";
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return Math.round(n / 1024) + " KB";
+    return (n / 1024 / 1024).toFixed(1).replace(".", isVi() ? "," : ".") + " MB";
+  }
   function rowsToEvents(rows) {
     return (rows || []).map(function (r) {
       if (!r) return null;
@@ -2907,7 +2957,10 @@
         : tr("There are no events to share yet.", "Chưa có sự kiện nào để chia sẻ.")) +
       '<div class="sy-list">' +
       '<button class="sy-row" id="shLink" disabled><span class="sy-ico">' + ico("share") + '</span><span class="sy-tx"><b>' +
-      esc(tr("Send a link", "Gửi liên kết")) + '</b><small>' + esc(tr("Opens on the other phone in one tap", "Máy kia mở một chạm là xong")) +
+      esc(tr("Send a link", "Gửi liên kết")) + '</b><small>' +
+      esc(withImg
+        ? (isVi() ? "Mở một chạm · không kèm " + withImg + " hình ảnh" : "One tap · no photos (" + withImg + ")")
+        : tr("Opens on the other phone in one tap", "Máy kia mở một chạm là xong")) +
       '</small></span><span class="sy-go">' + ico("right") + "</span></button>" +
       '<button class="sy-row" id="shCopy" disabled><span class="sy-ico">' + ico("file") + '</span><span class="sy-tx"><b>' +
       esc(tr("Copy the link", "Sao chép liên kết")) + '</b><small>' + esc(tr("Paste it in any chat", "Dán vào bất kỳ cuộc trò chuyện")) +
@@ -2921,14 +2974,17 @@
         "Liên kết chỉ chứa nội dung sự kiện. Tệp có thêm hình ảnh. Không có gì được tải lên máy chủ: bạn tự chọn nơi gửi.")) + "</p>" +
       '<p class="sy-note" id="shState">' + esc(tr("Preparing…", "Đang chuẩn bị…")) + "</p>");
     if (!n) return;
-    var payload = "";
-    packShare(false).then(function (p) {
+    var st = box.querySelector("#shState");
+    var say = function (t) { if (st) st.textContent = t || ""; };
+    var enable = function (ids, on) {
+      ids.forEach(function (id) { var b = box.querySelector("#" + id); if (b) b.disabled = !on; });
+    };
+    var payload = "", backup = null;
+    say(tr("Preparing…", "Đang chuẩn bị…"));
+    var linkReady = packShare(false).then(function (p) {
       payload = p;
-      ["shLink", "shCopy", "shFile"].forEach(function (id) { var b = box.querySelector("#" + id); if (b) b.disabled = false; });
-      var st = box.querySelector("#shState");
-      if (st) st.textContent = "";
+      enable(["shLink", "shCopy"], true);
       var url = shareLink(payload);
-      var len = url.length;
       box.querySelector("#shLink").onclick = function () {
         if (navigator.share) {
           navigator.share({
@@ -2945,23 +3001,29 @@
         copyText(url).then(function () { toast(isVi() ? "Đã sao chép liên kết" : "Link copied"); })
           .catch(function () { toast(isVi() ? "Không sao chép được" : "Could not copy"); });
       };
+    });
+    var fileReady = fullBackup().then(function (b) {
+      backup = b;
+      enable(["shFile"], true);
       box.querySelector("#shFile").onclick = function () {
-        var body = { a: SHARE_TAG, v: SHARE_VER, t: Date.now(), e: shareRows(true) };
-        var name = "Lich-Gia-Dinh-" + iso(today().y, today().m, today().d) + ".lichgd";
-        var file;
-        try {
-          file = new File([JSON.stringify(body)], name, { type: "application/json" });
-        } catch (e) { file = null; }
+        if (!backup) return;
+        var file = null;
+        try { file = new File([backup.blob], backup.name, { type: "application/json" }); } catch (e) { file = null; }
         if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
           navigator.share({ files: [file], title: "Lịch Gia Đình" }).catch(function () { });
         } else {
-          downloadBlob(new Blob([JSON.stringify(body)], { type: "application/json" }), name);
+          downloadBlob(backup.blob, backup.name);
           toast(isVi() ? "Đã tải tệp" : "File downloaded");
         }
       };
     }).catch(function () {
-      var st = box.querySelector("#shState");
-      if (st) st.textContent = isVi() ? "Không tạo được liên kết trên máy này." : "Could not build the link on this device.";
+      say(isVi() ? "Không tạo được tệp sao lưu trên máy này." : "Could not build the backup file on this device.");
+    });
+    Promise.all([linkReady, fileReady]).then(function () {
+      if (!backup) return;
+      say((backup.photos
+        ? (isVi() ? "Tệp " : "File ") + fmtBytes(backup.size) + " · " + backup.photos + (isVi() ? " hình ảnh" : " photos")
+        : (isVi() ? "Tệp " : "File ") + fmtBytes(backup.size) + (isVi() ? " · không có hình ảnh" : " · no photos")));
     });
   }
 
@@ -3088,6 +3150,7 @@
       open: openSyncSheet, ics: openIcsSheet, share: openShareSheet, receive: openReceiveSheet,
       parseIcs: parseIcs, icsEvents: icsEvents, plan: planIncoming, add: addEvents,
       pack: packShare, unpack: unpackShare, link: shareLink, rows: rowsToEvents,
+      backup: fullBackup, photo: imageToDataUrl,
       isHol: isHolidayTitle, evHol: eventIsHoliday, preview: showPreview, clean: cleanIncoming
     } };
   document.getElementById("bgA").style.opacity = "1";
