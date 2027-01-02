@@ -2751,7 +2751,7 @@
       var json = JSON.stringify(body);
       return {
         blob: new Blob([json], { type: "application/json" }),
-        name: "Lich-Gia-Dinh-" + iso(today().y, today().m, today().d) + ".lichgd",
+        name: "Lich-Gia-Dinh-" + iso(today().y, today().m, today().d) + ".json",
         size: json.length,
         photos: rows.filter(function (r) { return r[10]; }).length
       };
@@ -2926,15 +2926,19 @@
           "Google Lịch → Cài đặt → Xuất → tải tệp .ics.")) + "</p>" +
         "</div>" +
         '<label class="primary sy-pick">' + ico("file") + "<span>" + esc(tr("Choose an .ics file", "Chọn tệp .ics")) +
-        '</span><input id="icsFile" type="file" accept=".ics,text/calendar,text/plain,application/octet-stream" hidden></label>');
+        '</span><input id="icsFile" type="file" hidden></label>');
       var inp = box.querySelector("#icsFile");
       inp.onchange = function () {
         var f = inp.files && inp.files[0];
         if (!f) return;
         readTextFile(f).then(function (txt) {
+          if (!/BEGIN:VCALENDAR/i.test(txt)) {
+            toast(isVi() ? "Tệp này không phải lịch .ics" : "That is not an .ics calendar file");
+            return;
+          }
           var evs = icsEvents(txt);
           if (!evs.length) {
-            toast(isVi() ? "Tệp này không có sự kiện nào" : "No events in that file");
+            toast(isVi() ? "Tệp lịch này không có sự kiện nào" : "That calendar has no events");
             return;
           }
           openIcsSheet(evs);
@@ -3038,9 +3042,9 @@
       esc(tr("https://…/#share=…", "https://…/#share=…")) + '"></textarea>' +
       '<div class="sy-actions"><button class="primary" id="syGet">' + esc(tr("Open", "Mở")) + "</button>" +
       '<label class="filebtn" id="syPick">' + esc(tr("Pick a file", "Chọn tệp")) +
-      '<input id="syFileIn" type="file" accept=".lichgd,.json,.ics,text/calendar,application/json" hidden></label></div>' +
-      '<p class="sy-note">' + esc(tr("Holidays are skipped here too, and events you already have are not added twice.",
-        "Ngày lễ cũng được bỏ qua, và sự kiện đã có sẽ không bị thêm trùng.")) + "</p>");
+      '<input id="syFileIn" type="file" hidden></label></div>' +
+      '<p class="sy-note">' + esc(tr("The backup file ends with .json (older .lichgd files still open). Holidays are skipped and events you already have are not added twice.",
+        "Tệp sao lưu có đuôi .json (tệp .lichgd cũ vẫn mở được). Ngày lễ được bỏ qua và sự kiện đã có không bị thêm trùng.")) + "</p>");
     var run = function (txt, name) {
       var s = String(txt || "").trim();
       if (!s) return;
