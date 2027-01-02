@@ -111,28 +111,149 @@
     sync: '<path d="M20 11a8 8 0 0 0-13.7-5.6L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 13.7 5.6L20 16"/><path d="M20 20v-4h-4"/>',
     share: '<circle cx="18" cy="6" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>',
     download: '<path d="M12 4v11"/><path d="m8 11.4 4 4 4-4"/><path d="M4.5 19.5h15"/>',
-    file: '<path d="M7 3.5h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5A1 1 0 0 1 7 3.5z"/><path d="M14 3.5V8h4"/><path d="M9 13h6M9 16.5h4"/>'
+    file: '<path d="M7 3.5h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5A1 1 0 0 1 7 3.5z"/><path d="M14 3.5V8h4"/><path d="M9 13h6M9 16.5h4"/>',
+    /* Vietnamese ceremonies: betel & areca, an altar, a two-tier cake, the
+       first-birthday tray, a white chrysanthemum, plus plain shapes for the
+       kinds a family adds itself */
+    wedding: '<path d="M12 20.6s-6.4-4-6.4-8.3A3.7 3.7 0 0 1 12 9.5a3.7 3.7 0 0 1 6.4 2.8c0 4.3-6.4 8.3-6.4 8.3z"/><circle cx="12" cy="13.6" r="2.1"/><path d="M10.4 6.4c.4-1.3 1-2 1.6-2s1.2.7 1.6 2"/>',
+    altar: '<path d="M4 20h16"/><path d="M6.5 20v-5h11v5"/><path d="M12 15v-3.2"/><path d="M12 11.8c.9-.8.9-1.7 0-2.5-.9.8-.9 1.7 0 2.5z"/><path d="M8.6 15v-3.6"/><path d="M8.6 11.4c.8-.7.8-1.5 0-2.2-.8.7-.8 1.5 0 2.2z"/><path d="M15.4 15v-3.6"/><path d="M15.4 11.4c.8-.7.8-1.5 0-2.2-.8.7-.8 1.5 0 2.2z"/>',
+    cakeParty: '<path d="M4.4 20.6h15.2"/><path d="M6 20.6v-5.4h12v5.4"/><path d="M8 15.2v-3.4h8v3.4"/><path d="M12 11.8V9.4"/><path d="M12 9.4c.85-.75.85-1.6 0-2.35-.85.75-.85 1.6 0 2.35z"/><path d="M9.3 9.2V7.6M14.7 9.2V7.6"/>',
+    tray: '<ellipse cx="12" cy="17.3" rx="7.8" ry="2.7"/><path d="m12 5.6 1.1 2.25 2.5.36-1.8 1.75.43 2.47L12 11.25l-2.23 1.18.43-2.47-1.8-1.75 2.5-.36z"/>',
+    flower: '<circle cx="12" cy="10.2" r="2.1"/><path d="M12 8.1V5.6M12 12.3v2.2M9.9 10.2H7.4M14.1 10.2h2.5M10.5 8.7 8.7 6.9M13.5 8.7l1.8-1.8M10.5 11.7l-1.8 1.8M13.5 11.7l1.8 1.8"/><path d="M12 14.5v6"/><path d="M12 17.8c1.9 0 3.1-1 3.5-2.5"/>',
+    heart: '<path d="M12 20s-7-4.3-7-9a3.9 3.9 0 0 1 7-2.5A3.9 3.9 0 0 1 19 11c0 4.7-7 9-7 9z"/>',
+    star: '<path d="m12 4 2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7L6.9 19.4l1-5.6-4-3.9 5.6-.8z"/>',
+    gift: '<path d="M4.5 9.5h15V20h-15z"/><path d="M3.5 9.5h17M12 9.5V20"/><path d="M12 9.5C10.5 6.5 8.2 5.6 7.2 6.8c-1 1.2.4 2.7 4.8 2.7zM12 9.5c1.5-3 3.8-3.9 4.8-2.7 1 1.2-.4 2.7-4.8 2.7z"/>',
+    house: '<path d="m4 10.5 8-6.5 8 6.5"/><path d="M6.5 9.2V20h11V9.2"/><path d="M10.5 20v-5.5h3V20"/>',
+    briefcase: '<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V5.2h6v2.3"/><path d="M3.5 12.5h17"/>',
+    medical: '<path d="M12 5.5v13M5.5 12h13"/>',
+    music: '<path d="M9 18V6.2l9-2v11.6"/><circle cx="6.6" cy="18" r="2.4"/><circle cx="15.6" cy="15.8" r="2.4"/>',
+    car: '<path d="M4.5 16.5v-4l1.8-4.2h11.4l1.8 4.2v4"/><path d="M4.5 16.5h15"/><circle cx="7.8" cy="17.6" r="1.5"/><circle cx="16.2" cy="17.6" r="1.5"/><path d="M6.6 12.5h10.8"/>'
   };
   function ico(name) {
     return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
   }
 
   /* Event kinds: one small premium glyph per date, used on the month grid,
-     the month agenda, the day page and the Events tab. */
-  var EV_TYPES = {
+     the month agenda, the day page and the Events tab. The Vietnamese
+     ceremonies sit next to the everyday kinds; the family can rename any of
+     them and add their own (stored in localStorage "vncal_types"). */
+  var EV_BASE = {
     birthday: { vi: "Sinh nhật", en: "Birthday", icon: "cake", c: "#D8453C", bg: "#FBE4DF" },
-    gio: { vi: "Ngày giỗ", en: "Memorial", icon: "incense", c: "#A9762F", bg: "#F7EBD5" },
+    wedding: { vi: "Lễ cưới", en: "Wedding", icon: "wedding", c: "#C2437C", bg: "#FBE4EF" },
+    giatien: { vi: "Lễ Gia Tiên", en: "Ancestor rite", icon: "altar", c: "#A9762F", bg: "#F7EBD5" },
+    thoinoi: { vi: "Tiệc Thôi Nôi", en: "First birthday", icon: "tray", c: "#0F766E", bg: "#E2F1EE" },
+    bdayparty: { vi: "Tiệc Sinh Nhật", en: "Birthday party", icon: "cakeParty", c: "#C2410C", bg: "#FDE9DA" },
+    funeral: { vi: "Đám tang", en: "Funeral", icon: "flower", c: "#4B5563", bg: "#ECEFF3" },
+    gio: { vi: "Ngày giỗ", en: "Memorial", icon: "incense", c: "#8A6A47", bg: "#F2E9DB" },
     travel: { vi: "Du lịch", en: "Travel", icon: "plane", c: "#2F6F7E", bg: "#E2F0F1" },
     anniversary: { vi: "Kỷ niệm", en: "Anniversary", icon: "rings", c: "#B5477F", bg: "#FAE7F1" },
     party: { vi: "Tiệc", en: "Party", icon: "party", c: "#7A4C9E", bg: "#F1E8F8" },
     other: { vi: "Khác", en: "Other", icon: "event", c: "#8A6A47", bg: "#F2E9DB" }
   };
-  var EV_ORDER = ["birthday", "gio", "travel", "anniversary", "party", "other"];
+  var EV_TYPES = {};
+  var EV_ORDER = [];
+  var EV_ICON_CHOICES = ["wedding", "altar", "cakeParty", "tray", "flower", "cake", "incense", "rings",
+    "party", "plane", "heart", "star", "gift", "house", "briefcase", "medical", "music", "car", "event", "student"];
+  var EV_COLOUR_CHOICES = ["#D8453C", "#C2437C", "#C2410C", "#A9762F", "#B5477F", "#7A4C9E",
+    "#2F6F7E", "#0F766E", "#4B5563", "#8A6A47"];
+
+  function tintOf(hex) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
+    if (!m) return "#F2E9DB";
+    var n = parseInt(m[1], 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    function mix(v) { return Math.round(v + (255 - v) * 0.88); }
+    return "#" + [mix(r), mix(g), mix(b)].map(function (v) { return ("0" + v.toString(16)).slice(-2); }).join("");
+  }
+  function applyTypes(list) {
+    EV_TYPES = {};
+    EV_ORDER = [];
+    (list || []).forEach(function (t) {
+      if (!t || !t.id) return;
+      EV_TYPES[t.id] = {
+        vi: t.vi || t.en || t.id,
+        en: t.en || t.vi || t.id,
+        icon: ICONS[t.icon] ? t.icon : "event",
+        c: /^#[0-9a-f]{6}$/i.test(t.c || "") ? t.c : "#8A6A47",
+        bg: /^#[0-9a-f]{6}$/i.test(t.bg || "") ? t.bg : tintOf(t.c),
+        builtin: !!t.builtin,
+        hidden: !!t.hidden
+      };
+      EV_ORDER.push(t.id);
+    });
+    if (!EV_TYPES.other) {
+      EV_TYPES.other = Object.assign({ builtin: true }, EV_BASE.other);
+      EV_ORDER.push("other");
+    }
+  }
+  function loadTypes() {
+    var list = null;
+    try {
+      var raw = JSON.parse(localStorage.getItem("vncal_types") || "null");
+      if (raw && raw.list && raw.list.length) list = raw.list;
+    } catch (e) { }
+    if (!list) {
+      list = Object.keys(EV_BASE).map(function (k) { return Object.assign({ id: k, builtin: true }, EV_BASE[k]); });
+    } else {
+      var have = {};
+      list.forEach(function (t) { if (t && t.id) have[t.id] = 1; });
+      Object.keys(EV_BASE).forEach(function (k) {
+        if (!have[k]) list.push(Object.assign({ id: k, builtin: true }, EV_BASE[k]));
+      });
+    }
+    applyTypes(list);
+  }
+  function saveTypes() {
+    var list = EV_ORDER.map(function (id) {
+      var t = EV_TYPES[id];
+      return { id: id, vi: t.vi, en: t.en, icon: t.icon, c: t.c, bg: t.bg, builtin: !!t.builtin, hidden: !!t.hidden };
+    });
+    try { localStorage.setItem("vncal_types", JSON.stringify({ v: 1, list: list })); } catch (e) { }
+  }
+  function typeAdd(name, icon, colour) {
+    var id = "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    var c = colour || EV_COLOUR_CHOICES[EV_ORDER.length % EV_COLOUR_CHOICES.length];
+    EV_TYPES[id] = {
+      vi: String(name).trim().slice(0, 30), en: String(name).trim().slice(0, 30),
+      icon: ICONS[icon] ? icon : "star", c: c, bg: tintOf(c), builtin: false, hidden: false
+    };
+    EV_ORDER.push(id);
+    saveTypes();
+    return id;
+  }
+  function typeRename(id, name) {
+    var t = EV_TYPES[id];
+    var n = String(name || "").trim();
+    if (!t || !n) return;
+    t.vi = n.slice(0, 30);
+    t.en = t.vi;
+    saveTypes();
+  }
+  function typeUpdate(id, name, icon, colour) {
+    var t = EV_TYPES[id];
+    if (!t) return;
+    var n = String(name || "").trim();
+    if (n) { t.vi = n.slice(0, 30); t.en = t.vi; }
+    if (ICONS[icon]) t.icon = icon;
+    if (/^#[0-9a-f]{6}$/i.test(colour || "")) { t.c = colour; t.bg = tintOf(colour); }
+    saveTypes();
+  }
+  function typeHide(id) {    var t = EV_TYPES[id];
+    if (!t || t.builtin) return;
+    t.hidden = !t.hidden;
+    saveTypes();
+  }
+  function typePickerOrder() {
+    return EV_ORDER.filter(function (id) { return EV_TYPES[id] && !EV_TYPES[id].hidden; });
+  }
   function evType(t) { return EV_TYPES[t] || null; }
   function evTypeName(t) { var x = EV_TYPES[t]; return x ? (isVi() ? x.vi : x.en) : ""; }
+  function evVars(t) {
+    var x = EV_TYPES[t];
+    return x ? ' style="--evc:' + x.c + ";--evbg:" + x.bg + '"' : "";
+  }
   function evIco(t, extra) {
     var x = EV_TYPES[t];
-    return '<i class="evi' + (t ? " t-" + t : "") + (extra ? " " + extra : "") + '">' +
+    return '<i class="evi' + (t ? " t-" + t : "") + (extra ? " " + extra : "") + '"' + evVars(t) + ">" +
       ico(x ? x.icon : "event") + "</i>";
   }
   function evTypesOf(list) {
@@ -141,6 +262,7 @@
     EV_ORDER.forEach(function (t) { if (has[t]) out.push(t); });
     return out;
   }
+  loadTypes();
 
   /* The calendar's "today" follows Northern California (America/Los_Angeles),
      so the highlighted day matches the family's day even when Vietnam has
@@ -260,6 +382,59 @@
     var n = Math.floor((Date.UTC(y, m - 1, d) - BCAL_REF) / 604800000);
     return (n % 2) !== 0;
   }
+
+  /* ---------------------------------------------------------- work schedule
+     mode "off"  -> no work markers at all
+     mode "b"    -> the B-shift rule above (kept silent on the calendar)
+     mode "custom" -> a 2-week pattern anchored on a Monday, so any AWS or
+                     alternating shift repeats for ever. Only a fill/dot is
+                     painted: the day cell keeps its normal tap + long-press. */
+  var WORK_KEY = "vncal_work";
+  function mondayISO(t) {
+    var d = new Date(t.y, t.m - 1, t.d);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return iso(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  }
+  function defaultWork() {
+    return {
+      mode: "b",
+      anchor: mondayISO(today()),
+      weeks: [[0, 0, 1, 1, 1, 0, 0], [0, 0, 1, 1, 1, 0, 0]]
+    };
+  }
+  function loadWork() {
+    var w = null;
+    try { w = JSON.parse(localStorage.getItem(WORK_KEY) || "null"); } catch (e) { }
+    var d = defaultWork();
+    if (!w || typeof w !== "object") return d;
+    var mode = w.mode === "off" || w.mode === "b" || w.mode === "custom" ? w.mode : "b";
+    var weeks = [[], []];
+    for (var k = 0; k < 2; k++) {
+      var src = (w.weeks && w.weeks[k]) || d.weeks[k];
+      for (var i = 0; i < 7; i++) weeks[k][i] = src[i] ? 1 : 0;
+    }
+    return {
+      mode: mode,
+      anchor: /^\d{4}-\d{2}-\d{2}$/.test(w.anchor || "") ? w.anchor : d.anchor,
+      weeks: weeks
+    };
+  }
+  function saveWork() {
+    try { localStorage.setItem(WORK_KEY, JSON.stringify(state.work)); } catch (e) { }
+  }
+  function workMode() { return (state.work && state.work.mode) || "off"; }
+  function workDay(y, m, d) {
+    var w = state.work;
+    if (!w || w.mode === "off") return false;
+    if (w.mode === "b") return isBDay(y, m, d);
+    var a = String(w.anchor || "").split("-");
+    if (a.length !== 3) return false;
+    var days = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(+a[0], +a[1] - 1, +a[2])) / 86400000);
+    var idx = ((days % 14) + 14) % 14;
+    var arr = w.weeks[idx < 7 ? 0 : 1] || [];
+    return !!arr[idx % 7];
+  }
+  state.work = loadWork();
   function holsOf(y, m, d, lun) {
     var list = H.solarOn(y, m, d).slice();
     H.lunarOn(lun).forEach(function (h) { list.push(h); });
@@ -396,6 +571,8 @@
     });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
+        var td = document.getElementById("typeDlg");
+        if (td && !td.hidden) { td.hidden = true; td.innerHTML = ""; return; }
         if (state.sheet) { closeSheet(); return; }
         if (state.view === "prayer" && state.prayerId) { state.prayerId = null; render(); return; }
         if (state.day) { closeDay(); return; }
@@ -767,11 +944,16 @@
   window.addEventListener("resize", function () { syncInstallChip(); });
 
   function legendHTML() {
-    if (!state.student) return "";
-    return '<div class="school-legend" aria-label="' + esc(tr("School calendar colours", "Màu lịch học")) + '">' +
-      '<span><i class="school"></i>' + esc(tr("School day", "Ngày đi học")) + "</span>" +
-      '<span><i class="off"></i>' + esc(tr("Days off", "Nghỉ học")) + "</span>" +
-      '<span><i class="early"></i>' + esc(tr("Early dismissal", "Về sớm")) + "</span></div>";
+    var work = workMode() === "custom";
+    if (!state.student && !work) return "";
+    var html = '<div class="school-legend" aria-label="' + esc(tr("Calendar colours", "Màu lịch")) + '">';
+    if (state.student) {
+      html += '<span><i class="school"></i>' + esc(tr("School day", "Ngày đi học")) + "</span>" +
+        '<span><i class="off"></i>' + esc(tr("Days off", "Nghỉ học")) + "</span>" +
+        '<span><i class="early"></i>' + esc(tr("Early dismissal", "Về sớm")) + "</span>";
+    }
+    if (work) html += '<span><i class="work"></i>' + esc(tr("Work day", "Ngày làm việc")) + "</span>";
+    return html + "</div>";
   }
   function monthHTML() {
     var y = state.y, m = state.m;
@@ -844,7 +1026,7 @@
     }
     var lunarTxt = tet ? "1/1" : (lun.day === 1 ? ("1/" + lun.month + (lun.leap ? "*" : "")) : String(lun.day));
     var dots = "";
-    if (isBDay(y, m, d)) {
+    if (workDay(y, m, d)) {
       if (state.student || bday || tet) dots += '<i class="bdot"></i>';
       else cls += " bcrew";
     }
@@ -864,7 +1046,8 @@
       if (withImg && !out) thumb = '<img class="thumb-dot" alt="" src="' + esc(evImg(withImg)) + '">';
       var shownKinds = kinds.slice(0, dots ? 1 : 2);
       badges = shownKinds.map(function (k) {
-        return '<i class="evi t-' + k + '" title="' + esc(evTypeName(k)) + '">' + ico(EV_TYPES[k].icon) + "</i>";
+        return '<i class="evi t-' + k + '"' + evVars(k) + ' title="' + esc(evTypeName(k)) + '">' +
+          ico(EV_TYPES[k].icon) + "</i>";
       }).join("");
       if (ev.length - shownKinds.length > 0) dots += '<i class="ev"></i>';
     }
@@ -1014,7 +1197,7 @@
         if (sinfo && sinfo.kind === "min") cls += " sch-min";
         else if (sinfo && sinfo.off) cls += " sch-off";
         else if (sinfo && sinfo.kind === "school") cls += " sch-day";
-        var bdot = isBDay(y, m, d) ? '<i class="bdot"></i>' : "";
+        var bdot = workDay(y, m, d) ? '<i class="bdot"></i>' : "";
         var mark = holsOf(y, m, d, lun).some(isMonthHol) || eventsOn(y, m, d, lun).length;
         html += '<div class="' + cls + '"><div class="n">' + d + '</div><div class="l">' + (lun.day === 1 ? "1/" + lun.month : lun.day) +
           '</div>' + bdot + '<div class="dots">' + (mark ? '<i class="lunar"></i>' : "") + "</div></div>";
@@ -1107,6 +1290,33 @@
     if (act === "open-pdate") { openPrayerDateSheet(); return; }
     if (act === "add-event") { openEventForm(state.day || null); return; }
     if (act === "open-sync") { openSyncSheet(); return; }
+    if (act === "work-mode") {
+      var wm = e.target.closest("[data-work-mode]");
+      if (wm) { state.work.mode = wm.getAttribute("data-work-mode"); saveWork(); render(); }
+      return;
+    }
+    if (act === "work-day") {
+      var wd = e.target.closest("[data-week]");
+      if (!wd) return;
+      var wk = +wd.getAttribute("data-week"), wdi = +wd.getAttribute("data-dow");
+      state.work.weeks[wk][wdi] = state.work.weeks[wk][wdi] ? 0 : 1;
+      saveWork();
+      wd.classList.toggle("on", !!state.work.weeks[wk][wdi]);
+      var wh = document.querySelector(".work-hint");
+      if (wh) wh.textContent = workPreview(state.work);
+      return;
+    }
+    if (act === "type-add") { openTypeDialog(null, function () { render(); }); return; }
+    if (act === "type-edit") {
+      var te = e.target.closest("[data-type]");
+      openTypeDialog(te && te.getAttribute("data-type"), function () { render(); });
+      return;
+    }
+    if (act === "type-unhide") {
+      var tu = e.target.closest("[data-type]");
+      if (tu) { typeHide(tu.getAttribute("data-type")); render(); }
+      return;
+    }
     if (act === "save-event") saveEvent();
     if (act === "del-event") { var db = e.target.closest("[data-id]"); deleteEvent(db && db.getAttribute("data-id")); }
     if (act === "edit-event") { var eb = e.target.closest("[data-id]"); openEventForm(state.day || null, eb && eb.getAttribute("data-id")); return; }
@@ -1149,6 +1359,18 @@
   }
   function onMainChange(e) {
     if (e.target.id === "pq") { state.q = e.target.value; renderListOnly(); return; }
+    if (e.target.id === "workAnchor") {
+      var wv = e.target.value;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(wv)) {
+        var wp = wv.split("-");
+        state.work.anchor = mondayISO({ y: +wp[0], m: +wp[1], d: +wp[2] });
+        saveWork();
+        e.target.value = state.work.anchor;
+        var wh = document.querySelector(".work-hint");
+        if (wh) wh.textContent = workPreview(state.work);
+      }
+      return;
+    }
     if (e.target.id === "convDay" || e.target.id === "convMonth" || e.target.id === "convYear") { convPick(); return; }
     if (e.target.id === "hbPick") {
       if (e.target.value) {
@@ -1511,11 +1733,7 @@
       whenHtml = '<p class="ev-form-date">' + esc(dowName(wd.getDay()) + " · " + pad(wp[2]) + "/" + pad(wp[1]) + "/" + wp[0]) +
         " · " + esc((isVi() ? "Âm lịch " : "Lunar ") + lun.day + "/" + lun.month) + "</p>";
     }
-    var typeChips = EV_ORDER.map(function (t) {
-      var x = EV_TYPES[t];
-      return '<button type="button" class="evtype t-' + t + (ev && ev.type === t ? " on" : "") + '" data-evtype="' + t + '">' +
-        evIco(t, "sm") + "<span>" + esc(isVi() ? x.vi : x.en) + "</span></button>";
-    }).join("");
+    var typeChips = typeChipHTML(ev ? ev.type : "");
     sheet.innerHTML = '<div class="sheet"><div class="grab"></div><h2>' + (ev ? tr("Edit event", "Sửa sự kiện") : tr("Event", "Sự kiện")) +
       "</h2>" + whenHtml + '<label class="fld">' + esc(tr("Name", "Tên")) + '</label><input id="evTitle" value="' + esc(ev ? ev.title : "") + '">' +
       '<label class="fld">' + esc(tr("Note", "Ghi chú")) + '</label><textarea id="evNote">' + esc(ev ? ev.note : "") + "</textarea>" +
@@ -1546,13 +1764,25 @@
         b.classList.add("on");
       };
     });
-    box.querySelectorAll("[data-evtype]").forEach(function (b) {
-      b.onclick = function () {
-        var was = b.classList.contains("on");
-        box.querySelectorAll("[data-evtype]").forEach(function (x) { x.classList.remove("on"); });
-        if (!was) b.classList.add("on");
+    var typeBox = box.querySelector("#evTypes");
+    function bindTypes() {
+      typeBox.querySelectorAll("[data-evtype]").forEach(function (b) {
+        b.onclick = function () {
+          var was = b.classList.contains("on");
+          typeBox.querySelectorAll("[data-evtype]").forEach(function (x) { x.classList.remove("on"); });
+          if (!was) b.classList.add("on");
+        };
+      });
+      var add = typeBox.querySelector("[data-evtype-add]");
+      if (add) add.onclick = function () {
+        openTypeDialog(null, function (id) {
+          if (!id) return;
+          typeBox.innerHTML = typeChipHTML(id);
+          bindTypes();
+        });
       };
-    });
+    }
+    bindTypes();
     sheet.querySelector("#evCancel").onclick = function () { if (evBack) { var cb = evBack; evBack = ""; openDay(cb); } else closeSheet(); };
     sheet.querySelector("#evSave").onclick = function () { saveEvent(ev && ev.id, dateId); };
     var del = sheet.querySelector("#evDel");
@@ -2314,6 +2544,7 @@
       esc(tr("Import, share or receive", "Nhập, chia sẻ hoặc nhận")) + '</b><small>' + esc(tr("Phone calendar · link · backup file", "Lịch điện thoại · liên kết · tệp sao lưu")) +
       '</small></span><span class="sy-go">' + ico("right") + "</span></button></section>";
     return '<div class="page settings-page">' + ornTitle(tr("SETTINGS", "CÀI ĐẶT")) + installPanel + syncPanel +
+      workPanelHTML() + typePanelHTML() +
       '<section class="panel"><h2>' + esc(tr("Language", "Ngôn ngữ")) + "</h2>" + langSeg + "</section>" +
       '<section class="panel"><h2>' + esc(tr("Family", "Gia đình")) + '</h2><p class="muted">' + esc(tr("These names fill every prayer.", "Tên này được điền vào mọi bài văn khấn.")) + "</p>" +
       '<div class="row2"><div><label class="fld">' + esc(tr("Husband's name", "Tên chồng")) + '</label><input data-field="husband" value="' + esc(p.husband) + '"></div>' +
@@ -2327,6 +2558,144 @@
       '<section class="panel"><h2>' + esc(tr("Day backgrounds", "Hình nền ngày")) + '</h2><p class="muted">' + esc(tr("The library used for the day calendar background. A random picture is chosen for each day.", "Thư viện dùng làm nền cho trang lịch ngày. Mỗi ngày chọn ngẫu nhiên một hình.")) + '</p><div class="bgrid">' + bgs + "</div>" +
       '<label class="fld">' + esc(tr("Add image", "Thêm hình")) + '</label><label class="filebtn icononly" aria-label="' + esc(tr("Choose an image", "Chọn hình ảnh")) + '" title="' + esc(tr("Choose an image", "Chọn hình ảnh")) + '">' + ico("upload") + '<input id="bgFile" type="file" accept="image/*"></label></section></div>';
   }
+  /* ------------------------------------------------------- work schedule UI */
+  function workPanelHTML() {
+    var w = state.work || defaultWork();
+    var seg = [["off", tr("Off", "Tắt")], ["b", tr("B shift", "Ca B")], ["custom", tr("Custom", "Tự đặt")]]
+      .map(function (x) {
+        return '<button type="button" data-act="work-mode" data-work-mode="' + x[0] + '" class="' +
+          (w.mode === x[0] ? "on" : "") + '">' + esc(x[1]) + "</button>";
+      }).join("");
+    return '<section class="panel work-panel"><h2>' + esc(tr("Work schedule", "Lịch làm việc")) + "</h2>" +
+      '<p class="muted">' + esc(tr("Shade the days you work. Off clears every work colour; Custom repeats a two-week pattern (AWS style) on any date.",
+        "Tô màu những ngày bạn đi làm. Tắt sẽ bỏ hết màu ngày làm việc; Tự đặt lặp lại một mẫu 2 tuần (kiểu AWS) cho mọi ngày.")) + "</p>" +
+      '<div class="seg work-seg">' + seg + "</div>" +
+      (w.mode === "custom" ? workEditorHTML(w) : "") + "</section>";
+  }
+  function workEditorHTML(w) {
+    var DOW = isVi() ? ["T2", "T3", "T4", "T5", "T6", "T7", "CN"] : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    function row(k, label) {
+      var days = "";
+      for (var i = 0; i < 7; i++) {
+        days += '<button type="button" class="wd' + (w.weeks[k][i] ? " on" : "") + '" data-act="work-day" data-week="' +
+          k + '" data-dow="' + i + '">' + esc(DOW[i]) + "</button>";
+      }
+      return '<div class="wg-row"><span class="wg-lab">' + esc(label) + '</span><div class="wg-days">' + days + "</div></div>";
+    }
+    return '<div class="work-grid">' + row(0, tr("Week 1", "Tuần 1")) + row(1, tr("Week 2", "Tuần 2")) + "</div>" +
+      '<label class="fld">' + esc(tr("Week 1 starts with the week of", "Tuần 1 bắt đầu từ tuần của ngày")) + "</label>" +
+      '<input id="workAnchor" type="date" value="' + esc(w.anchor) + '">' +
+      '<p class="work-hint">' + esc(workPreview(w)) + "</p>";
+  }
+  function workPreview(w) {
+    var t = today(), n = 0;
+    for (var i = 0; i < 14; i++) {
+      var d = new Date(t.y, t.m - 1, t.d + i);
+      if (workDay(d.getFullYear(), d.getMonth() + 1, d.getDate())) n++;
+    }
+    return isVi()
+      ? "Lặp lại mỗi 2 tuần · 14 ngày tới: " + n + " ngày làm việc"
+      : "Repeats every 2 weeks · next 14 days: " + n + " work days";
+  }
+
+  /* ---------------------------------------------------------- event kinds UI */
+  function typePanelHTML() {
+    var rows = typePickerOrder().map(function (t) {
+      var x = EV_TYPES[t];
+      return '<button class="ty-row" data-act="type-edit" data-type="' + esc(t) + '">' + evIco(t, "sm") +
+        '<span class="ty-name">' + esc(isVi() ? x.vi : x.en) + "</span>" +
+        (x.builtin ? "" : '<span class="ty-tag">' + esc(tr("own", "tự thêm")) + "</span>") +
+        '<span class="ty-pen">' + ico("pencil") + "</span></button>";
+    }).join("");
+    var hidden = EV_ORDER.filter(function (t) { return EV_TYPES[t] && EV_TYPES[t].hidden; });
+    var hidRow = hidden.length
+      ? '<p class="ty-hidden">' + esc(tr("Hidden:", "Đã ẩn:")) + " " + hidden.map(function (t) {
+          return '<button data-act="type-unhide" data-type="' + esc(t) + '">' + esc(evTypeName(t)) + "</button>";
+        }).join(" · ") + "</p>"
+      : "";
+    return '<section class="panel type-panel"><h2>' + esc(tr("Event kinds", "Loại sự kiện")) + "</h2>" +
+      '<p class="muted">' + esc(tr("Tap a kind to rename it or change its icon. Add your own when the list is missing one.",
+        "Chạm vào một loại để đổi tên hoặc đổi biểu tượng. Thêm loại riêng khi danh sách còn thiếu.")) + "</p>" +
+      '<div class="ty-list">' + rows + "</div>" +
+      '<button class="ghost ty-add" data-act="type-add">' + ico("plus") + "<span>" +
+      esc(tr("Add an event kind", "Thêm loại sự kiện")) + "</span></button>" + hidRow + "</section>";
+  }
+  function typeChipHTML(selected) {
+    return typePickerOrder().map(function (t) {
+      var x = EV_TYPES[t];
+      return '<button type="button" class="evtype t-' + t + (selected === t ? " on" : "") +
+        '" data-evtype="' + t + '"' + evVars(t) + ">" + evIco(t, "sm") + "<span>" +
+        esc(isVi() ? x.vi : x.en) + "</span></button>";
+    }).join("") +
+      '<button type="button" class="evtype evtype-add" data-evtype-add="1"><i class="evtype-plus">' +
+      ico("plus") + "</i><span>" + esc(tr("New kind", "Loại mới")) + "</span></button>";
+  }
+  function openTypeDialog(typeId, onDone) {
+    var editing = typeId && EV_TYPES[typeId] ? typeId : null;
+    var cur = editing ? EV_TYPES[editing] : null;
+    var pick = cur ? cur.icon : "star";
+    var colour = cur ? cur.c : EV_COLOUR_CHOICES[EV_ORDER.length % EV_COLOUR_CHOICES.length];
+    var el = document.getElementById("typeDlg");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "typeDlg";
+      el.className = "tdlg-wrap";
+      document.body.appendChild(el);
+    }
+    el.hidden = false;
+    el.innerHTML = '<div class="tdlg" role="dialog" aria-modal="true">' +
+      "<h3>" + esc(editing ? tr("Edit event kind", "Sửa loại sự kiện") : tr("New event kind", "Loại sự kiện mới")) + "</h3>" +
+      '<label class="fld">' + esc(tr("Name", "Tên loại")) + "</label>" +
+      '<input id="tdName" maxlength="30" value="' + esc(cur ? (isVi() ? cur.vi : cur.en) : "") + '" placeholder="' +
+      esc(tr("e.g. Grandma's memorial", "ví dụ: Giỗ bà ngoại")) + '">' +
+      '<label class="fld">' + esc(tr("Icon", "Biểu tượng")) + "</label>" +
+      '<div class="td-icons">' + EV_ICON_CHOICES.map(function (n) {
+        return '<button type="button" class="td-ico' + (n === pick ? " on" : "") + '" data-icon="' + n +
+          '" aria-label="' + n + '">' + ico(n) + "</button>";
+      }).join("") + "</div>" +
+      '<label class="fld">' + esc(tr("Colour", "Màu")) + "</label>" +
+      '<div class="td-colors">' + EV_COLOUR_CHOICES.map(function (c) {
+        return '<button type="button" class="td-color' + (c.toLowerCase() === colour.toLowerCase() ? " on" : "") +
+          '" data-colour="' + c + '" style="--c:' + c + '" aria-label="' + c + '"></button>';
+      }).join("") + "</div>" +
+      '<div class="td-actions"><button class="primary" id="tdSave">' + esc(tr("Save", "Lưu")) + "</button>" +
+      '<button class="ghost" id="tdCancel">' + esc(tr("Cancel", "Huỷ")) + "</button></div>" +
+      (editing && !cur.builtin ? '<button class="td-hide" id="tdHide">' + esc(tr("Hide this kind", "Ẩn loại này")) + "</button>" : "") +
+      "</div>";
+    var box = el.querySelector(".tdlg");
+    function close() { el.hidden = true; el.innerHTML = ""; }
+    el.onclick = function (e) { if (e.target === el) close(); };
+    box.querySelectorAll("[data-icon]").forEach(function (b) {
+      b.onclick = function () {
+        pick = b.getAttribute("data-icon");
+        box.querySelectorAll("[data-icon]").forEach(function (x) { x.classList.remove("on"); });
+        b.classList.add("on");
+      };
+    });
+    box.querySelectorAll("[data-colour]").forEach(function (b) {
+      b.onclick = function () {
+        colour = b.getAttribute("data-colour");
+        box.querySelectorAll("[data-colour]").forEach(function (x) { x.classList.remove("on"); });
+        b.classList.add("on");
+      };
+    });
+    box.querySelector("#tdCancel").onclick = close;
+    var hide = box.querySelector("#tdHide");
+    if (hide) hide.onclick = function () { typeHide(editing); close(); if (onDone) onDone(""); };
+    box.querySelector("#tdSave").onclick = function () {
+      var name = box.querySelector("#tdName").value.trim();
+      if (!name) { box.querySelector("#tdName").focus(); return; }
+      var id = editing;
+      if (id) typeUpdate(id, name, pick, colour);
+      else id = typeAdd(name, pick, colour);
+      close();
+      if (onDone) onDone(id);
+    };
+    var nm = box.querySelector("#tdName");
+    if (!editing) setTimeout(function () { try { nm.focus(); } catch (e) { } }, 60);
+    nm.onkeydown = function (e) { if (e.key === "Enter") box.querySelector("#tdSave").click(); };
+  }
+
   function sel(n) { return state.prefs.interval === n ? " selected" : ""; }
   function saveProfile() {
     if (!serverOn) { saveStore({ profile: state.profile }); render(); return; }
@@ -3150,6 +3519,9 @@
   setTimeout(checkShareHash, 700);
 
   window.__lich = { state: state, Lunar: L, School: S, openDay: openDay,
+    work: { day: workDay, mode: workMode, save: saveWork, preview: workPreview, monday: mondayISO },
+    types: { list: function () { return EV_ORDER.map(function (t) { return { id: t, name: evTypeName(t), hidden: !!EV_TYPES[t].hidden, builtin: !!EV_TYPES[t].builtin }; }); },
+      add: typeAdd, rename: typeRename, update: typeUpdate, hide: typeHide, dialog: openTypeDialog, chips: typeChipHTML },
     sync: {
       open: openSyncSheet, ics: openIcsSheet, share: openShareSheet, receive: openReceiveSheet,
       parseIcs: parseIcs, icsEvents: icsEvents, plan: planIncoming, add: addEvents,
