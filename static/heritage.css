@@ -1471,11 +1471,35 @@ html.deskframe .prayer-card, html.deskframe .ev-card, html.deskframe .panel { bo
 .ty-pen .ico { width: 13px; height: 13px; }
 .ty-add { width: 100%; margin-top: 2px; gap: 7px; }
 .ty-add .ico { width: 15px; height: 15px; }
+.ty-sub {
+  margin: 16px 2px 4px; font: 700 11px/1.3 var(--ui); letter-spacing: .07em;
+  text-transform: uppercase; color: var(--copper);
+}
+.ty-opts { margin-top: 8px; }
+.ty-opt .ty-sw {
+  flex: none; position: relative; width: 36px; height: 21px; border-radius: 999px;
+  background: #EFE6D4; border: 1px solid #E2D6BE;
+  transition: background .18s ease, border-color .18s ease;
+}
+.ty-opt .ty-sw::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px;
+  border-radius: 50%; background: #FFFDF8; box-shadow: 0 1px 3px rgba(94, 27, 27, .22);
+  transition: transform .18s ease;
+}
+.ty-opt.on { border-color: rgba(20, 154, 78, .42); background: linear-gradient(155deg, #FFFDF8, #F1FBF4); }
+.ty-opt.on .ty-sw { background: var(--bcrew-bg); border-color: var(--bcrew-dot); }
+.ty-opt.on .ty-sw::after { transform: translateX(15px); background: #fff; }
+.ty-opt .ty-pen { padding: 4px; cursor: pointer; }
+.ty-opt .ty-pen:hover { color: var(--maroon); opacity: 1; }
 .ty-hidden { margin: 10px 1px 0; font: 500 11px/1.5 var(--sans); color: var(--muted); }
 .ty-hidden button { color: var(--copper); font: 700 11px/1.5 var(--sans); text-decoration: underline; }
 .evtype-add { border-style: dashed !important; background: transparent !important; color: var(--copper) !important; }
 .evtype-add .evtype-plus { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #FBF1DE; color: var(--copper); }
 .evtype-add .evtype-plus .ico { width: 13px; height: 13px; }
+
+/* a hidden file input must stay hidden - a global input rule used to draw
+   the native "Choose File" row inside the backup sheet */
+#sheet input[type="file"][hidden], .sheet input[type="file"][hidden] { display: none !important; }
 
 /* kind editor dialog (sits above the sheet so the event form stays intact) */
 .tdlg-wrap {
